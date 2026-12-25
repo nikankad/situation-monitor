@@ -8,9 +8,11 @@
 		height?: number;
 		/** Top of the scale. Share one value across rows that should be compared. */
 		max?: number;
+		/** How many of the latest hours to emphasize. */
+		recent?: number;
 	}
 
-	let { values, now, height = 24, max }: Props = $props();
+	let { values, now, height = 24, max, recent = 6 }: Props = $props();
 
 	const top = $derived(Math.max(1, max ?? Math.max(...values)));
 </script>
@@ -25,7 +27,7 @@
 		<div class="slot" title="{hourLabel(i, now)}: {value} headlines">
 			<div
 				class="bar"
-				class:recent={i >= values.length - 6}
+				class:recent={i >= values.length - recent}
 				style="height: {(value / top) * 100}%"
 			></div>
 		</div>

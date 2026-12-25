@@ -4,7 +4,19 @@
 	const designs = [
 		{ path: 'briefing', name: 'A. Briefing', about: 'A ranked reading page' },
 		{ path: 'console', name: 'B. Console', about: 'One screen built around the map' },
-		{ path: 'topics', name: 'C. Topic board', about: 'A table of topics by hour' }
+		{ path: 'topics', name: 'C. Topic board', about: 'A table of topics by hour' },
+		{
+			path: 'day',
+			name: 'D. Day curve',
+			about: 'The last 24 hours as waves, in the order they peaked'
+		},
+		{
+			path: 'catch-up',
+			name: 'E. Catch-up',
+			about: 'What changed since your last visit, for a phone'
+		},
+		{ path: 'wall', name: 'F. Wallboard', about: 'Readable from across the room' },
+		{ path: 'outlets', name: 'G. Coverage', about: 'Which outlets carry each story' }
 	];
 </script>
 

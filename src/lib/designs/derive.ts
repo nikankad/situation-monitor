@@ -137,6 +137,13 @@ export function topicName(id: string): string {
 	return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+const PROPER_NAMES = /^(AI|China|Fed|Iran|Israel|Russia)\b/;
+
+/** Topic name for use in the middle of a sentence. */
+export function inSentence(name: string): string {
+	return PROPER_NAMES.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1);
+}
+
 /** One row per tracked topic with at least one mention, busiest in the last 6 hours first. */
 export function topicRows(news: NewsItem[], now: number): TopicRow[] {
 	return CORRELATION_TOPICS.map((topic) => {
