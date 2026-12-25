@@ -6,6 +6,8 @@ export interface CorrelationTopic {
 	id: string;
 	patterns: RegExp[];
 	category: string;
+	/** GDELT search for the same topic, used to count worldwide coverage by hour */
+	query: string;
 }
 
 export interface NarrativePattern {
@@ -25,102 +27,146 @@ export const CORRELATION_TOPICS: CorrelationTopic[] = [
 	{
 		id: 'tariffs',
 		patterns: [/tariff/i, /trade war/i, /import tax/i, /customs duty/i],
-		category: 'Economy'
+		category: 'Economy',
+		query: '(tariff OR tariffs OR "trade war")'
 	},
 	{
 		id: 'fed-rates',
 		patterns: [/federal reserve/i, /interest rate/i, /rate cut/i, /rate hike/i, /powell/i, /fomc/i],
-		category: 'Economy'
+		category: 'Economy',
+		query: '("federal reserve" OR "interest rate" OR "rate cut" OR "rate hike" OR fomc)'
 	},
 	{
 		id: 'inflation',
-		patterns: [/inflation/i, /cpi/i, /consumer price/i, /cost of living/i],
-		category: 'Economy'
+		patterns: [/inflation/i, /\bcpi\b/i, /consumer price/i, /cost of living/i],
+		category: 'Economy',
+		query: '(inflation OR "consumer price" OR "cost of living")'
 	},
 	{
 		id: 'ai-regulation',
-		patterns: [/ai regulation/i, /artificial intelligence.*law/i, /ai safety/i, /ai governance/i],
-		category: 'Tech'
+		patterns: [
+			/\bai regulation/i,
+			/artificial intelligence.*law/i,
+			/\bai safety/i,
+			/\bai governance/i
+		],
+		category: 'Tech',
+		query:
+			'("ai regulation" OR "ai safety" OR "ai governance" OR "regulate artificial intelligence")'
 	},
 	{
 		id: 'china-tensions',
-		patterns: [/china.*taiwan/i, /south china sea/i, /us.*china/i, /beijing.*washington/i],
-		category: 'Geopolitics'
+		patterns: [
+			/china.*taiwan/i,
+			/south china sea/i,
+			/\b(US|U\.S\.).*China/,
+			/China.*\b(US|U\.S\.)/,
+			/beijing.*washington/i
+		],
+		category: 'Geopolitics',
+		query: '(taiwan OR "south china sea" OR "china tensions" OR "us china")'
 	},
 	{
 		id: 'russia-ukraine',
-		patterns: [/ukraine/i, /zelensky/i, /putin.*war/i, /crimea/i, /donbas/i],
-		category: 'Conflict'
+		patterns: [/ukrain/i, /\bkyiv\b|\bkiev\b/i, /zelensky/i, /putin.*war/i, /crimea/i, /donbas/i],
+		category: 'Conflict',
+		query: '(ukraine OR ukrainian OR kyiv OR zelensky OR crimea OR donbas)'
 	},
 	{
 		id: 'israel-gaza',
-		patterns: [/gaza/i, /hamas/i, /netanyahu/i, /israel.*attack/i, /hostage/i],
-		category: 'Conflict'
+		patterns: [/gaza/i, /hamas/i, /netanyahu/i, /israel.*(attack|strike)/i, /hostage/i],
+		category: 'Conflict',
+		query: '(gaza OR hamas OR netanyahu)'
 	},
 	{
 		id: 'iran',
-		patterns: [/iran.*nuclear/i, /tehran/i, /ayatollah/i, /iranian.*strike/i],
-		category: 'Geopolitics'
+		patterns: [/\biran/i, /tehran/i, /ayatollah/i, /\bhormuz/i],
+		category: 'Geopolitics',
+		query: '(iran OR tehran OR ayatollah OR hormuz)'
 	},
 	{
 		id: 'crypto',
-		patterns: [/bitcoin/i, /crypto.*regulation/i, /ethereum/i, /sec.*crypto/i],
-		category: 'Finance'
+		patterns: [/bitcoin/i, /crypto.*regulation/i, /ethereum/i, /\bSEC\b.*crypto/],
+		category: 'Finance',
+		query: '(bitcoin OR ethereum OR cryptocurrency)'
 	},
 	{
 		id: 'housing',
 		patterns: [/housing market/i, /mortgage rate/i, /home price/i, /real estate.*crash/i],
-		category: 'Economy'
+		category: 'Economy',
+		query: '("housing market" OR "mortgage rate" OR "home prices")'
 	},
 	{
 		id: 'layoffs',
 		patterns: [/layoff/i, /job cut/i, /workforce reduction/i, /downsizing/i],
-		category: 'Business'
+		category: 'Business',
+		query: '(layoffs OR "job cuts" OR "workforce reduction")'
 	},
 	{
 		id: 'bank-crisis',
 		patterns: [/bank.*fail/i, /banking crisis/i, /fdic/i, /bank run/i],
-		category: 'Finance'
+		category: 'Finance',
+		query: '("bank failure" OR "banking crisis" OR "bank run" OR fdic)'
 	},
 	{
 		id: 'election',
-		patterns: [/election/i, /polling/i, /campaign/i, /ballot/i, /voter/i],
-		category: 'Politics'
+		patterns: [
+			/election/i,
+			/polling/i,
+			/(election|presidential|political) campaign/i,
+			/campaign trail/i,
+			/ballot/i,
+			/voter/i
+		],
+		category: 'Politics',
+		query: '(election OR ballot OR voters)'
 	},
 	{
 		id: 'immigration',
-		patterns: [/immigration/i, /border.*crisis/i, /migrant/i, /deportation/i, /asylum/i],
-		category: 'Politics'
+		patterns: [/immigration/i, /border.*crisis/i, /migrant/i, /deport(ation|ed|ing)/i, /asylum/i],
+		category: 'Politics',
+		query: '(immigration OR migrants OR deportation OR asylum)'
 	},
 	{
 		id: 'climate',
 		patterns: [/climate change/i, /wildfire/i, /hurricane/i, /extreme weather/i, /flood/i],
-		category: 'Environment'
+		category: 'Environment',
+		query: '("climate change" OR wildfire OR hurricane OR "extreme weather" OR flooding)'
 	},
 	{
 		id: 'pandemic',
-		patterns: [/pandemic/i, /outbreak/i, /virus.*spread/i, /who.*emergency/i, /bird flu/i],
-		category: 'Health'
+		patterns: [/pandemic/i, /outbreak/i, /virus.*spread/i, /\bWHO\b.*emergency/, /bird flu/i],
+		category: 'Health',
+		query: '(pandemic OR outbreak OR "bird flu")'
 	},
 	{
 		id: 'nuclear',
 		patterns: [/nuclear.*threat/i, /nuclear weapon/i, /atomic/i, /icbm/i],
-		category: 'Security'
+		category: 'Security',
+		query: '("nuclear weapon" OR "nuclear weapons" OR "nuclear threat" OR icbm)'
 	},
 	{
 		id: 'supply-chain',
-		patterns: [/supply chain/i, /shipping.*delay/i, /port.*congestion/i, /logistics.*crisis/i],
-		category: 'Economy'
+		patterns: [
+			/supply chain/i,
+			/shipping.*delay/i,
+			/\bports?\b.*congestion/i,
+			/logistics.*crisis/i
+		],
+		category: 'Economy',
+		query: '("supply chain" OR "shipping delays" OR "port congestion")'
 	},
 	{
 		id: 'big-tech',
-		patterns: [/antitrust.*tech/i, /google.*monopoly/i, /meta.*lawsuit/i, /apple.*doj/i],
-		category: 'Tech'
+		patterns: [/antitrust.*tech/i, /google.*monopoly/i, /\bmeta\b.*lawsuit/i, /apple.*doj/i],
+		category: 'Tech',
+		query: '(antitrust OR "big tech")'
 	},
 	{
 		id: 'deepfake',
-		patterns: [/deepfake/i, /ai.*misinformation/i, /synthetic media/i],
-		category: 'Tech'
+		patterns: [/deepfake/i, /\bai\b.*misinformation/i, /synthetic media/i],
+		category: 'Tech',
+		query: '(deepfake OR deepfakes OR "synthetic media")'
 	}
 ];
 

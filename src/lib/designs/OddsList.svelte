@@ -6,6 +6,9 @@
 	}
 
 	let { predictions }: Props = $props();
+
+	/** "yes" reads better in lower case after a number; names keep their capitals. */
+	const answer = (title: string) => (/^(yes|no)$/i.test(title) ? title.toLowerCase() : title);
 </script>
 
 <ul class="odds">
@@ -16,7 +19,7 @@
 				<a href={prediction.url}>{prediction.question}</a>
 				<div class="row">
 					<div class="track"><div class="fill" style="width: {lead.price * 100}%"></div></div>
-					<span class="value">{Math.round(lead.price * 100)}% {lead.title.toLowerCase()}</span>
+					<span class="value">{Math.round(lead.price * 100)}% {answer(lead.title)}</span>
 				</div>
 			</li>
 		{/if}

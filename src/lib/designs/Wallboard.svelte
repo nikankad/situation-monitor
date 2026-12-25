@@ -3,23 +3,23 @@
 	Answers "do I need to look up?" The whole screen changes color with the busiest topic.
 -->
 <script lang="ts">
-	import { clock, formatChange, topicRows } from './derive';
+	import { clock, count, formatChange, topicRows } from './derive';
 	import type { DesignProps } from './types';
 
-	let { news, markets, now, sample = false }: DesignProps = $props();
+	let { news, markets, now, history, sample = false }: DesignProps = $props();
 
-	const topics = $derived(topicRows(news, now));
-	const lead = $derived(
-		[...topics].sort((a, b) => b.recent - b.previous - (a.recent - a.previous))[0]
-	);
+	const topics = $derived(topicRows(news, now, history));
+	const lead = $derived([...topics].sort((a, b) => b.pace - a.pace)[0]);
 	const others = $derived(topics.filter((t) => t.id !== lead?.id).slice(0, 5));
 
-	/** Needs a real jump in count as well as in ratio, so 1 to 3 headlines stays quiet. */
+	/** A few headlines are never a reason to change the room's color. */
+	const MIN_COUNT = 5;
+
+	/** Needs a jump in ratio that chance is unlikely to explain. */
 	const level = $derived.by(() => {
-		if (!lead) return 'quiet';
-		const change = lead.recent - lead.previous;
-		if (change >= 10 && lead.recent >= lead.previous * 3) return 'surging';
-		if (change >= 5) return 'rising';
+		if (!lead || lead.recent < MIN_COUNT) return 'quiet';
+		if (lead.ratio >= 2 && lead.pace >= 2.5) return 'surging';
+		if (lead.ratio >= 1.25 && lead.pace >= 1.25) return 'rising';
 		return 'quiet';
 	});
 
@@ -35,11 +35,11 @@
 
 	{#if lead}
 		<main>
-			<p class="number">{lead.recent}</p>
+			<p class="number">{count(lead.recent)}</p>
 			<div>
 				<h1>{lead.name}</h1>
-				<p class="compare">headlines in 6 hours, {lead.previous} in the 6 before</p>
-				<p class="headline">{lead.items[0].title}</p>
+				<p class="compare">{lead.unit} in 6 hours, {count(lead.previous)} in the 6 before</p>
+				{#if lead.items[0]}<p class="headline">{lead.items[0].title}</p>{/if}
 			</div>
 		</main>
 	{/if}
@@ -48,9 +48,15 @@
 		{#each others as topic (topic.id)}
 			{@const change = topic.recent - topic.previous}
 			<li>
-				<b>{topic.recent}</b>
+				<b>{count(topic.recent)}</b>
 				<span>{topic.name}</span>
-				<span>{change > 0 ? `up ${change}` : change < 0 ? `down ${-change}` : 'no change'}</span>
+				<span
+					>{change > 0
+						? `up ${count(change)}`
+						: change < 0
+							? `down ${count(-change)}`
+							: 'no change'}</span
+				>
 			</li>
 		{/each}
 	</ul>

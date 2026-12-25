@@ -53,3 +53,26 @@ export const FEEDS: Record<NewsCategory, FeedSource[]> = {
 		{ name: 'Bellingcat', url: 'https://www.bellingcat.com/feed/' }
 	]
 };
+
+/**
+ * More sections of outlets already in FEEDS. The design previews count headlines by hour, so
+ * they need more of them than the dashboard panels have room for.
+ */
+export const EXTRA_FEEDS: Array<FeedSource & { category: NewsCategory }> = [
+	{ category: 'finance', name: 'BBC', url: 'https://feeds.bbci.co.uk/news/business/rss.xml' },
+	{ category: 'tech', name: 'BBC', url: 'https://feeds.bbci.co.uk/news/technology/rss.xml' },
+	{ category: 'politics', name: 'BBC', url: 'https://feeds.bbci.co.uk/news/politics/rss.xml' },
+	{
+		category: 'politics',
+		name: 'BBC',
+		url: 'https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml'
+	},
+	{
+		category: 'politics',
+		name: 'BBC',
+		url: 'https://feeds.bbci.co.uk/news/world/middle_east/rss.xml'
+	},
+	{ category: 'politics', name: 'BBC', url: 'https://feeds.bbci.co.uk/news/world/europe/rss.xml' },
+	{ category: 'politics', name: 'BBC', url: 'https://feeds.bbci.co.uk/news/world/asia/rss.xml' },
+	{ category: 'politics', name: 'BBC', url: 'https://feeds.bbci.co.uk/news/world/africa/rss.xml' }
+];

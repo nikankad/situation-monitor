@@ -1,13 +1,5 @@
 <script lang="ts">
-	import { Coverage } from '$lib/designs';
-	import {
-		sampleNews,
-		SAMPLE_CONTRACTS,
-		SAMPLE_MARKETS,
-		SAMPLE_PREDICTIONS
-	} from '$lib/designs/sample';
-
-	const now = Date.now();
+	import { Coverage, LiveDesign } from '$lib/designs';
 </script>
 
 <svelte:head>
@@ -18,11 +10,8 @@
 	/>
 </svelte:head>
 
-<Coverage
-	news={sampleNews(now)}
-	markets={SAMPLE_MARKETS}
-	predictions={SAMPLE_PREDICTIONS}
-	contracts={SAMPLE_CONTRACTS}
-	{now}
-	sample
-/>
+<LiveDesign>
+	{#snippet children(props)}
+		<Coverage {...props} />
+	{/snippet}
+</LiveDesign>

@@ -3,11 +3,12 @@
 	Answers "who is reporting this, and who had it first?" One lonely dot is a reason to wait.
 -->
 <script lang="ts">
-	import { timeAgo } from '$lib/utils';
-	import { clock, groupStories, type Story } from './derive';
+	import { ago, clock, groupStories, lastDay, type Story } from './derive';
 	import type { DesignProps } from './types';
 
 	let { news, now, sample = false }: DesignProps = $props();
+
+	const today = $derived(lastDay(news, now));
 
 	const HOUR = 60 * 60 * 1000;
 	const MAX_OUTLETS = 12;
@@ -36,25 +37,29 @@
 	}
 
 	const rows = $derived(
-		groupStories(news, now).map((story) => {
+		groupStories(today, now).map((story) => {
 			const order = arrivals(story);
 			return { story, order, bySource: new Map(order.map((a) => [a.source, a.time])) };
 		})
 	);
 
 	const outlets = $derived.by(() => {
-		const totals = new Map<string, { carried: number; first: number }>();
+		const totals = new Map<string, { carried: number; shared: number; first: number }>();
 		for (const { order } of rows) {
 			order.forEach(({ source }, i) => {
-				const t = totals.get(source) ?? { carried: 0, first: 0 };
+				const t = totals.get(source) ?? { carried: 0, shared: 0, first: 0 };
 				t.carried++;
-				if (i === 0) t.first++;
+				// Only shared stories say anything about who was first
+				if (order.length > 1) {
+					t.shared++;
+					if (order[i].time === order[0].time) t.first++;
+				}
 				totals.set(source, t);
 			});
 		}
 		return [...totals.entries()]
 			.map(([name, t]) => ({ name, ...t }))
-			.sort((a, b) => b.carried - a.carried)
+			.sort((a, b) => b.shared - a.shared || b.carried - a.carried)
 			.slice(0, MAX_OUTLETS);
 	});
 
@@ -66,6 +71,14 @@
 			.slice(0, 14)
 	);
 	const chosen = $derived(shown.find((r) => r.story.id === chosenId) ?? shown[0]);
+
+	/** Times can tie, because GDELT finds articles in batches. */
+	function firstText(order: Array<{ source: string; time: number }>): string {
+		const tied = order.filter((o) => o.time === order[0].time);
+		return tied.length === 1
+			? `${tied[0].source} had it first.`
+			: `${tied.length} outlets share the earliest time.`;
+	}
 
 	/** How long after the first outlet, in three steps. */
 	function lag(row: (typeof rows)[number], time: number): 'first' | 'soon' | 'later' {
@@ -131,7 +144,7 @@
 			</tbody>
 			<tfoot>
 				<tr>
-					<th scope="row">Stories each outlet had first</th>
+					<th scope="row">Shared stories each outlet had first</th>
 					<td class="total"></td>
 					{#each outlets as outlet (outlet.name)}<td class="cell">{outlet.first}</td>{/each}
 				</tr>
@@ -144,8 +157,8 @@
 			<h2>{chosen.story.title}</h2>
 			<p>
 				{chosen.order.length === 1
-					? 'Only one outlet has this. Treat it as unconfirmed.'
-					: `${chosen.order[0].source} had it first. Latest mention ${timeAgo(chosen.story.lastSeen)} ago.`}
+					? 'Only one of the outlets we follow has this.'
+					: `${firstText(chosen.order)} Latest mention ${ago(chosen.story.lastSeen)}.`}
 			</p>
 			<ol>
 				{#each chosen.order as { source, time } (source)}
@@ -312,6 +325,7 @@
 
 	thead .cell {
 		padding-inline: 3px;
+		overflow-wrap: anywhere;
 	}
 
 	.cell {

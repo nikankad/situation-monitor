@@ -9,8 +9,9 @@
 import { fetchWithProxy } from '$lib/config/api';
 
 const MIN_INTERVAL_MS = 5500;
-// The proxy shares its outbound IP with other clients, so GDELT can answer 429 even
-// when this app is within its limit; back off and retry a couple of times.
+// GDELT limits requests per IP address. It allows browsers to call it directly, which uses the
+// visitor's own address; the proxy's address is shared with other clients and often refused, so
+// it is only the last attempt.
 const RETRY_DELAYS_MS = [8000, 15000];
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -32,8 +33,14 @@ async function send(url: string): Promise<Response> {
 		if (wait > 0) await sleep(wait);
 		lastRequestStart = Date.now();
 
-		const response = await fetchWithProxy(url);
-		if (response.status !== 429 || attempt >= RETRY_DELAYS_MS.length) return response;
+		const lastAttempt = attempt >= RETRY_DELAYS_MS.length;
+		if (lastAttempt) return fetchWithProxy(url);
+		try {
+			const response = await fetch(url);
+			if (response.status !== 429) return response;
+		} catch {
+			// Refusals carry no CORS header, so the browser reports them as a network error
+		}
 		await sleep(RETRY_DELAYS_MS[attempt]);
 	}
 }
@@ -78,6 +85,8 @@ export async function fetchGdeltArticles(options: {
 	timespan: string;
 	maxRecords: number;
 	priority?: 'high' | 'low';
+	/** 'date' lists the newest first, 'hybridrel' spreads over the timespan */
+	sort?: 'date' | 'hybridrel';
 }): Promise<GdeltArticle[]> {
 	const params = new URLSearchParams({
 		query: `${options.query} sourcelang:english`,
@@ -85,7 +94,7 @@ export async function fetchGdeltArticles(options: {
 		mode: 'artlist',
 		maxrecords: String(options.maxRecords),
 		format: 'json',
-		sort: 'date'
+		sort: options.sort ?? 'date'
 	});
 
 	const response = await fetchGdelt(

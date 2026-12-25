@@ -102,6 +102,14 @@ export function isAllowedProxyUrl(urlString: string): boolean {
 }
 
 /**
+ * Text of an HTML string. DOMParser makes an inert document, so images in the HTML aren't
+ * loaded and inline handlers such as onerror don't run, as they would with innerHTML.
+ */
+function htmlToText(html: string): string {
+	return new DOMParser().parseFromString(html, 'text/html').body.textContent || '';
+}
+
+/**
  * Sanitize HTML content by removing potentially dangerous tags and attributes
  * Uses a simple allowlist approach for safety
  * @param html - HTML string to sanitize
@@ -116,12 +124,8 @@ export function sanitizeHtml(html: string): string {
 		return html.replace(/<[^>]*>/g, '').trim();
 	}
 
-	// Browser-side: Use DOM parser for reliable HTML parsing
-	const container = document.createElement('div');
-	container.innerHTML = html;
-
-	// Extract text content only (removes all HTML)
-	return container.textContent || '';
+	// Browser-side: extract text content only (removes all HTML)
+	return htmlToText(html);
 }
 
 /**
@@ -155,9 +159,7 @@ export function sanitizeArticleTitle(title: string): string {
 	// Decode HTML entities
 	let decoded = cleaned;
 	if (browser) {
-		const div = document.createElement('div');
-		div.innerHTML = cleaned;
-		decoded = div.textContent || cleaned;
+		decoded = htmlToText(cleaned) || cleaned;
 	}
 
 	// Trim and limit length

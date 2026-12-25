@@ -1,13 +1,5 @@
 <script lang="ts">
-	import { DayCurve } from '$lib/designs';
-	import {
-		sampleNews,
-		SAMPLE_CONTRACTS,
-		SAMPLE_MARKETS,
-		SAMPLE_PREDICTIONS
-	} from '$lib/designs/sample';
-
-	const now = Date.now();
+	import { DayCurve, LiveDesign } from '$lib/designs';
 </script>
 
 <svelte:head>
@@ -18,11 +10,8 @@
 	/>
 </svelte:head>
 
-<DayCurve
-	news={sampleNews(now)}
-	markets={SAMPLE_MARKETS}
-	predictions={SAMPLE_PREDICTIONS}
-	contracts={SAMPLE_CONTRACTS}
-	{now}
-	sample
-/>
+<LiveDesign>
+	{#snippet children(props)}
+		<DayCurve {...props} />
+	{/snippet}
+</LiveDesign>

@@ -2,6 +2,8 @@
  * Keyword configuration for alerts and categorization
  */
 
+import { mentions } from './match';
+
 export const ALERT_KEYWORDS = [
 	'war',
 	'invasion',
@@ -86,11 +88,10 @@ export function containsAlertKeyword(
 	text: string,
 	customKeywords?: string[]
 ): { isAlert: boolean; keyword?: string } {
-	const lowerText = text.toLowerCase();
 	const keywordsToCheck = customKeywords || ALERT_KEYWORDS;
 
 	for (const keyword of keywordsToCheck) {
-		if (lowerText.includes(keyword)) {
+		if (mentions(text, keyword)) {
 			return { isAlert: true, keyword };
 		}
 	}
@@ -101,9 +102,8 @@ export function containsAlertKeyword(
  * Detect region from text
  */
 export function detectRegion(text: string): string | null {
-	const lowerText = text.toLowerCase();
 	for (const [region, keywords] of Object.entries(REGION_KEYWORDS)) {
-		if (keywords.some((k) => lowerText.includes(k))) {
+		if (keywords.some((k) => mentions(text, k))) {
 			return region;
 		}
 	}
@@ -114,10 +114,9 @@ export function detectRegion(text: string): string | null {
  * Detect topics from text
  */
 export function detectTopics(text: string): string[] {
-	const lowerText = text.toLowerCase();
 	const detected: string[] = [];
 	for (const [topic, keywords] of Object.entries(TOPIC_KEYWORDS)) {
-		if (keywords.some((k) => lowerText.includes(k))) {
+		if (keywords.some((k) => mentions(text, k))) {
 			detected.push(topic);
 		}
 	}

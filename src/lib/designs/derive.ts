@@ -1,14 +1,16 @@
 /**
  * Data shaping shared by the design previews.
  *
- * Everything is computed from the NewsItem list the app already holds, using publish
- * timestamps, so hourly charts work on the first load with no stored history.
+ * Stories, places and outlets come from the headline list. Topic counts come from GDELT's
+ * hourly history when it is available and from the headline list when it isn't.
  */
 
 import { analyzeSentiment } from '$lib/analysis/sentiment';
 import { CORRELATION_TOPICS } from '$lib/config/analysis';
 import { getNewsCoordinates } from '$lib/config/map';
 import type { MarketItem, NewsItem } from '$lib/types';
+import { timeAgo } from '$lib/utils';
+import type { CoverageHistory, StoryItem } from './types';
 
 const HOUR = 60 * 60 * 1000;
 export const HOURS = 24;
@@ -20,8 +22,9 @@ export interface Story {
 	title: string;
 	items: NewsItem[];
 	sources: string[];
-	/** Outlets that carried it in the last 6 hours. */
-	recentOutlets: number;
+	/** Different wordings. Copies of one agency text count once, so this is closer to how many
+	 *  newsrooms worked on the story. */
+	versions: number;
 	firstSeen: number;
 	lastSeen: number;
 	hourly: number[];
@@ -44,6 +47,12 @@ export interface TopicRow {
 	hourly: number[];
 	recent: number;
 	previous: number;
+	/** The change in count, allowing for more or less news overall. Above 1 is rising. */
+	ratio: number;
+	/** How sure the change is real and not chance. Useful for ranking topics of any size. */
+	pace: number;
+	/** What `hourly`, `recent` and `previous` count. */
+	unit: 'articles' | 'headlines';
 	tone: Tone;
 }
 
@@ -60,10 +69,26 @@ export interface Place {
 export function hourlyCounts(items: NewsItem[], now: number): number[] {
 	const bins = new Array<number>(HOURS).fill(0);
 	for (const item of items) {
-		const hoursAgo = Math.floor((now - item.timestamp) / HOUR);
-		if (hoursAgo >= 0 && hoursAgo < HOURS) bins[HOURS - 1 - hoursAgo]++;
+		const bin = hourBin(item.timestamp, now);
+		if (bin !== null) bins[bin]++;
 	}
 	return bins;
+}
+
+/** Which hourly bin a time falls in, or null outside the last 24 hours. */
+export function hourBin(time: number, now: number): number | null {
+	const hoursAgo = Math.floor((now - time) / HOUR);
+	return hoursAgo >= 0 && hoursAgo < HOURS ? HOURS - 1 - hoursAgo : null;
+}
+
+/** Hourly bin of a GDELT step. Steps are named by when they start, so one on the hour is the later hour's. */
+function stepBin(start: number, end: number): number | null {
+	return hourBin(start + 1, end);
+}
+
+/** Headlines from the last 24 hours. */
+export function lastDay<T extends NewsItem>(news: T[], now: number): T[] {
+	return news.filter((i) => hourBin(i.timestamp, now) !== null);
 }
 
 export function sum(values: number[]): number {
@@ -82,36 +107,52 @@ function titleKey(title: string): string {
 }
 
 /**
- * Merge copies of the same headline into one story, ranked by how many separate outlets
- * carried it, then by recency. Matching is on the normalised title only; near-duplicate
- * wording stays separate.
+ * GDELT stamps an article with the time it found it, often in one batch for many hours. Those
+ * articles are good for seeing who carried a story but would add false spikes to hourly counts.
  */
-export function groupStories(news: NewsItem[], now: number): Story[] {
-	const groups = new Map<string, NewsItem[]>();
+export function hasPublishTime(item: NewsItem): boolean {
+	return !item.id.startsWith('gdelt-');
+}
+
+/**
+ * Merge articles about the same event. Stories that most outlets wrote up in their own words
+ * come first, then those carried by most outlets, then the newest.
+ */
+export function groupStories(news: StoryItem[], now: number): Story[] {
+	const groups = new Map<string, StoryItem[]>();
 	for (const item of news) {
-		const key = titleKey(item.title);
+		const key = item.story ?? titleKey(item.title);
 		const group = groups.get(key);
 		if (group) group.push(item);
 		else groups.set(key, [item]);
 	}
 
 	return [...groups.entries()]
-		.map(([id, items]) => {
+		.map(([id, members]) => {
+			// Headlines from the feeds are cleaner than GDELT's, so they speak for the story
+			const items = [...members].sort(
+				(a, b) => Number(hasPublishTime(b)) - Number(hasPublishTime(a))
+			);
 			const times = items.map((i) => i.timestamp);
 			return {
 				id,
 				title: items[0].title,
 				items,
 				sources: uniqueSources(items),
-				recentOutlets: uniqueSources(items.filter((i) => now - i.timestamp < WINDOW * HOUR)).length,
+				versions: new Set(items.map((i) => titleKey(i.title))).size,
 				firstSeen: Math.min(...times),
 				lastSeen: Math.max(...times),
-				hourly: hourlyCounts(items, now),
+				hourly: hourlyCounts(items.filter(hasPublishTime), now),
 				isAlert: items.some((i) => i.isAlert),
 				region: items.find((i) => i.region)?.region
 			};
 		})
-		.sort((a, b) => b.sources.length - a.sources.length || b.lastSeen - a.lastSeen);
+		.sort(
+			(a, b) =>
+				Math.min(b.versions, b.sources.length) - Math.min(a.versions, a.sources.length) ||
+				b.sources.length - a.sources.length ||
+				b.lastSeen - a.lastSeen
+		);
 }
 
 function toneOf(items: NewsItem[]): Tone {
@@ -144,24 +185,113 @@ export function inSentence(name: string): string {
 	return PROPER_NAMES.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1);
 }
 
-/** One row per tracked topic with at least one mention, busiest in the last 6 hours first. */
-export function topicRows(news: NewsItem[], now: number): TopicRow[] {
-	return CORRELATION_TOPICS.map((topic) => {
-		const items = news.filter((i) => topic.patterns.some((p) => p.test(i.title)));
-		const hourly = hourlyCounts(items, now);
-		return {
-			id: topic.id,
-			name: topicName(topic.id),
-			items,
-			sources: uniqueSources(items),
-			hourly,
-			recent: sum(hourly.slice(-WINDOW)),
-			previous: sum(hourly.slice(-2 * WINDOW, -WINDOW)),
-			tone: toneOf(items)
-		};
-	})
-		.filter((row) => row.items.length > 0)
+/** When the topic counts end. GDELT can run hours behind, so charts end at its last count. */
+export function historyEnd(history: CoverageHistory | undefined, now: number): number {
+	if (!history) return now;
+	const last = Math.max(...Object.values(history).map((p) => p[p.length - 1]?.time ?? 0));
+	return last > 0 ? Math.min(now, last + 15 * 60 * 1000) : now;
+}
+
+/**
+ * Whether GDELT's counts cover the last day without holes. Its index sometimes skips hours, and
+ * a chart would show each gap as silence and each return as a spike.
+ */
+export function isComplete(history: CoverageHistory, now: number): boolean {
+	const end = historyEnd(history, now);
+	const hours = new Set<number>();
+	for (const points of Object.values(history)) {
+		for (const p of points) {
+			const bin = stepBin(p.time, end);
+			if (bin !== null) hours.add(bin);
+		}
+	}
+	return hours.size >= HOURS - 2;
+}
+
+/** All articles per hour. GDELT leaves out steps where a topic has none, so join every topic's. */
+function overallVolume(history: CoverageHistory, end: number): number[] {
+	const steps = new Map<number, number>();
+	for (const points of Object.values(history)) for (const p of points) steps.set(p.time, p.total);
+	const hourly = new Array<number>(HOURS).fill(0);
+	for (const [time, total] of steps) {
+		const bin = stepBin(time, end);
+		if (bin !== null) hourly[bin] += total;
+	}
+	return hourly;
+}
+
+/** Compare two counts, scaling the earlier one by how much news there was overall. */
+function compare(recent: number, previous: number, volume = 1): { ratio: number; pace: number } {
+	const expected = previous * volume;
+	return {
+		ratio: recent / Math.max(1, expected),
+		pace: (recent - expected) / Math.sqrt(Math.max(1, recent + expected))
+	};
+}
+
+/** Counts between two times, for a topic with or without GDELT history. */
+export function countBetween(
+	topic: TopicRow,
+	history: CoverageHistory | undefined,
+	from: number,
+	to: number
+): number {
+	const points = history?.[topic.id];
+	if (!points) {
+		return topic.items.filter((i) => hasPublishTime(i) && i.timestamp >= from && i.timestamp < to)
+			.length;
+	}
+	return sum(points.filter((p) => p.time >= from && p.time < to).map((p) => p.count));
+}
+
+/**
+ * One row per tracked topic with any coverage, busiest in the last 6 hours first.
+ * With `history`, only topics it covers are listed, so every row counts the same thing.
+ */
+export function topicRows(news: NewsItem[], now: number, history?: CoverageHistory): TopicRow[] {
+	const end = historyEnd(history, now);
+	let volume = 1;
+	if (history) {
+		const totals = overallVolume(history, end);
+		const before = sum(totals.slice(-2 * WINDOW, -WINDOW));
+		if (before > 0) volume = sum(totals.slice(-WINDOW)) / before;
+	}
+	return CORRELATION_TOPICS.filter((topic) => !history || history[topic.id])
+		.map((topic) => {
+			const items = news.filter((i) => topic.patterns.some((p) => p.test(i.title)));
+			const points = history?.[topic.id];
+			let hourly = hourlyCounts(items.filter(hasPublishTime), now);
+			if (points) {
+				hourly = new Array<number>(HOURS).fill(0);
+				for (const p of points) {
+					const bin = stepBin(p.time, end);
+					if (bin !== null) hourly[bin] += p.count;
+				}
+			}
+			const recent = sum(hourly.slice(-WINDOW));
+			const previous = sum(hourly.slice(-2 * WINDOW, -WINDOW));
+			return {
+				id: topic.id,
+				name: topicName(topic.id),
+				items,
+				sources: uniqueSources(items),
+				hourly,
+				recent,
+				previous,
+				...compare(recent, previous, volume),
+				unit: points ? ('articles' as const) : ('headlines' as const),
+				tone: toneOf(items)
+			};
+		})
+		.filter((row) => sum(row.hourly) > 0)
 		.sort((a, b) => b.recent - a.recent || b.items.length - a.items.length);
+}
+
+/** Markets with a price, biggest move first. */
+export function movers(markets: MarketItem[]): MarketItem[] {
+	return markets
+		.filter((m) => Number.isFinite(m.changePercent))
+		.sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent));
 }
 
 /** Group headlines by the place their title mentions. Headlines with no place are dropped. */
@@ -188,8 +318,15 @@ export function placesFrom(news: NewsItem[]): Place[] {
 	return [...places.values()].sort((a, b) => b.items.length - a.items.length);
 }
 
+const PLACE_NAMES: Record<string, string> = {
+	usa: 'United States',
+	uk: 'United Kingdom',
+	saudi: 'Saudi Arabia',
+	strait_hormuz: 'Strait of Hormuz'
+};
+
 function placeName(region: string): string {
-	if (region === 'usa') return 'United States';
+	if (region in PLACE_NAMES) return PLACE_NAMES[region];
 	return region
 		.split('_')
 		.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
@@ -219,6 +356,24 @@ export function formatChange(percent: number): string {
 
 export function formatMillions(amount: number): string {
 	return amount >= 1e9 ? `$${(amount / 1e9).toFixed(1)}B` : `$${(amount / 1e6).toFixed(0)}M`;
+}
+
+/** "8m ago", or "just now". */
+export function ago(timestamp: number): string {
+	const text = timeAgo(timestamp);
+	return text === 'just now' ? text : `${text} ago`;
+}
+
+export function count(n: number): string {
+	return n.toLocaleString('en-US');
+}
+
+/** Contract descriptions arrive in capitals and can run to a paragraph. */
+export function contractTitle(description: string): string {
+	const text = /[a-z]/.test(description)
+		? description
+		: description.charAt(0) + description.slice(1).toLowerCase();
+	return text.length > 90 ? `${text.slice(0, 88).trimEnd()}…` : text;
 }
 
 export function clock(timestamp: number): string {

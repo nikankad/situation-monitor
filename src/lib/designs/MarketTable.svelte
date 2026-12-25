@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { MarketItem } from '$lib/types';
-	import { formatChange, formatPrice } from './derive';
+	import { dayPosition, formatChange, formatPrice } from './derive';
 	import DayRange from './DayRange.svelte';
 
 	interface Props {
@@ -32,7 +32,9 @@
 		{/each}
 	</tbody>
 </table>
-<p class="key">Dot is the price now, tick is the previous close.</p>
+{#if markets.some((m) => dayPosition(m, m.price) !== null)}
+	<p class="key">Dot is the price now, tick is the previous close.</p>
+{/if}
 
 <style>
 	.markets {

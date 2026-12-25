@@ -148,7 +148,7 @@ function parseRssXml(xml: string, sourceName: string, category: NewsCategory): N
 /**
  * Fetch a single RSS feed
  */
-async function fetchRssFeed(
+export async function fetchRssFeed(
 	url: string,
 	sourceName: string,
 	category: NewsCategory
@@ -218,13 +218,18 @@ const GDELT_CATEGORY_QUERIES: Record<NewsCategory, string> = {
 /**
  * Fetch recent articles for a category from GDELT (rate limited, see ./gdelt)
  */
-async function fetchGdeltNews(category: NewsCategory): Promise<NewsItem[]> {
+export async function fetchGdeltNews(
+	category: NewsCategory,
+	options: { timespan: string; maxRecords: number; sort?: 'date' | 'hybridrel' } = {
+		timespan: '3d',
+		maxRecords: 50
+	}
+): Promise<NewsItem[]> {
 	try {
 		logger.log('News API', `Fetching ${category} from GDELT`);
 		const articles = await fetchGdeltArticles({
 			query: GDELT_CATEGORY_QUERIES[category],
-			timespan: '3d',
-			maxRecords: 50
+			...options
 		});
 		const defaultSource = FEEDS[category]?.[0]?.name || 'News';
 		return articles.map((article, index) =>
@@ -239,7 +244,7 @@ async function fetchGdeltNews(category: NewsCategory): Promise<NewsItem[]> {
 /**
  * Fetch all RSS feeds configured for a category
  */
-async function fetchRssNews(category: NewsCategory): Promise<NewsItem[]> {
+export async function fetchRssNews(category: NewsCategory): Promise<NewsItem[]> {
 	const results = await Promise.all(
 		(FEEDS[category] || []).map((feed) => fetchRssFeed(feed.url, feed.name, category))
 	);
@@ -269,7 +274,14 @@ export async function fetchCategoryNews(category: NewsCategory): Promise<NewsIte
 }
 
 /** All news categories in fetch order */
-const NEWS_CATEGORIES: NewsCategory[] = ['politics', 'tech', 'finance', 'gov', 'ai', 'intel'];
+export const NEWS_CATEGORIES: NewsCategory[] = [
+	'politics',
+	'tech',
+	'finance',
+	'gov',
+	'ai',
+	'intel'
+];
 
 /**
  * Fetch all news.

@@ -6,3 +6,4 @@ export { default as DayCurve } from './DayCurve.svelte';
 export { default as TopicBoard } from './TopicBoard.svelte';
 export { default as Wallboard } from './Wallboard.svelte';
 export type { DesignProps } from './types';
+export { default as LiveDesign } from './LiveDesign.svelte';

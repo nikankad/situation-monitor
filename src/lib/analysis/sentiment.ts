@@ -2,6 +2,7 @@
  * Sentiment Analysis - analyzes headlines for emotional tone and geopolitical implications
  */
 
+import { mentions } from '$lib/config/match';
 import type { NewsItem } from '$lib/types';
 
 export type SentimentType = 'positive' | 'negative' | 'neutral' | 'critical' | 'alarming';
@@ -200,7 +201,7 @@ const GEOPOLITICAL_THEMES = {
  * Analyze sentiment of a single headline
  */
 function analyzeHeadline(item: NewsItem): HeadlineSentiment {
-	const title = (item.title || '').toLowerCase();
+	const title = item.title || '';
 	const foundKeywords: string[] = [];
 	let score = 0;
 	let sentiment: SentimentType = 'neutral';
@@ -216,7 +217,7 @@ function analyzeHeadline(item: NewsItem): HeadlineSentiment {
 
 	for (const [sentimentKey, keywords] of Object.entries(SENTIMENT_KEYWORDS)) {
 		for (const keyword of keywords) {
-			if (title.includes(keyword)) {
+			if (mentions(title, keyword)) {
 				scores[sentimentKey as SentimentType]++;
 				foundKeywords.push(keyword);
 			}
@@ -244,7 +245,7 @@ function analyzeHeadline(item: NewsItem): HeadlineSentiment {
 	// Detect category/theme
 	let category = 'General';
 	for (const [theme, keywords] of Object.entries(GEOPOLITICAL_THEMES)) {
-		if (keywords.some((kw) => title.includes(kw))) {
+		if (keywords.some((kw) => mentions(title, kw))) {
 			category = theme;
 			break;
 		}

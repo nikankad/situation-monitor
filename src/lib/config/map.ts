@@ -1,5 +1,7 @@
 // Map configuration - hotspots and strategic locations
 
+import { mentions } from './match';
+
 export interface Hotspot {
 	name: string;
 	lat: number;
@@ -483,11 +485,9 @@ export const REGION_CENTERS: RegionCenter[] = [
 export function getNewsCoordinates(
 	title: string
 ): { lat: number; lon: number; region: string } | null {
-	const lowerTitle = title.toLowerCase();
-
 	for (const region of REGION_CENTERS) {
 		for (const keyword of region.keywords) {
-			if (lowerTitle.includes(keyword)) {
+			if (mentions(title, keyword)) {
 				return { lat: region.lat, lon: region.lon, region: region.name };
 			}
 		}

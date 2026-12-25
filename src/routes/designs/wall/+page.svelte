@@ -1,13 +1,5 @@
 <script lang="ts">
-	import { Wallboard } from '$lib/designs';
-	import {
-		sampleNews,
-		SAMPLE_CONTRACTS,
-		SAMPLE_MARKETS,
-		SAMPLE_PREDICTIONS
-	} from '$lib/designs/sample';
-
-	const now = Date.now();
+	import { Wallboard, LiveDesign } from '$lib/designs';
 </script>
 
 <svelte:head>
@@ -18,11 +10,8 @@
 	/>
 </svelte:head>
 
-<Wallboard
-	news={sampleNews(now)}
-	markets={SAMPLE_MARKETS}
-	predictions={SAMPLE_PREDICTIONS}
-	contracts={SAMPLE_CONTRACTS}
-	{now}
-	sample
-/>
+<LiveDesign needsFresh note={false}>
+	{#snippet children(props)}
+		<Wallboard {...props} />
+	{/snippet}
+</LiveDesign>

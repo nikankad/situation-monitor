@@ -3,24 +3,50 @@
 	Answers "what is building up, and when did it start?" Each row is one tracked topic.
 -->
 <script lang="ts">
-	import { timeAgo } from '$lib/utils';
 	import DayRange from './DayRange.svelte';
 	import OddsList from './OddsList.svelte';
 	import {
+		ago,
 		clock,
+		contractTitle,
+		count,
+		dayPosition,
 		formatChange,
 		formatMillions,
 		formatPrice,
 		groupStories,
+		historyEnd,
 		hourLabel,
-		topicRows
+		sum,
+		topicRows,
+		type TopicRow
 	} from './derive';
 	import type { DesignProps } from './types';
 
-	let { news, markets, predictions, contracts, now, sample = false }: DesignProps = $props();
+	let {
+		news,
+		markets,
+		predictions,
+		contracts,
+		now,
+		history,
+		sample = false
+	}: DesignProps = $props();
 
-	/** Heat steps by headlines per hour: 0, 1, 2, 3, 4, 5 or more. */
-	const STEPS = 6;
+	/** Heat steps for headline counts: 0, 1, 2, 3, 4, 5 or more. */
+	const COUNT_STEPS = ['0', '1', '2', '3', '4', '5+'];
+	/** Heat steps for article counts, where topics differ too much in size to share one scale:
+	 *  each hour is compared with the topic's own average hour. */
+	const RATIO_LIMITS = [0.5, 0.8, 1.1, 1.5, 2];
+	const RATIO_STEPS = ['Under half', '', 'Average', '', '', 'Double or more'];
+
+	const end = $derived(historyEnd(history, now));
+
+	function heat(row: TopicRow, value: number): number {
+		if (row.unit === 'headlines') return Math.min(value, COUNT_STEPS.length - 1);
+		const ratio = value / (sum(row.hourly) / row.hourly.length);
+		return RATIO_LIMITS.filter((limit) => ratio >= limit).length;
+	}
 
 	type SortKey = 'recent' | 'change' | 'sources';
 	const SORTS: Array<{ id: SortKey; label: string }> = [
@@ -32,11 +58,11 @@
 	let sort = $state<SortKey>('recent');
 	let chosenId = $state<string | null>(null);
 
-	const topics = $derived(topicRows(news, now));
+	const topics = $derived(topicRows(news, now, history));
 	const rows = $derived(
 		[...topics].sort((a, b) => {
 			if (sort === 'sources') return b.sources.length - a.sources.length;
-			if (sort === 'change') return b.recent - b.previous - (a.recent - a.previous);
+			if (sort === 'change') return b.pace - a.pace;
 			return b.recent - a.recent;
 		})
 	);
@@ -70,7 +96,9 @@
 			</li>
 		{/each}
 	</ul>
-	<p class="tape-key">Day range: dot is the price now, tick is the previous close.</p>
+	{#if markets.some((m) => dayPosition(m, m.price) !== null)}
+		<p class="tape-key">Day range: dot is the price now, tick is the previous close.</p>
+	{/if}
 
 	<div class="scroll">
 		<table>
@@ -79,10 +107,12 @@
 					<th scope="col" style="width: 15%">Topic</th>
 					<th scope="col" style="width: 47%">
 						<div class="axis">
-							{#each [0, 6, 12, 18] as i (i)}<span>{hourLabel(i, now)}</span>{/each}
+							{#each [0, 6, 12, 18] as i (i)}<span>{hourLabel(i, end)}</span>{/each}
 						</div>
 					</th>
-					<th scope="col" class="num" style="width: 7%">Last 6h</th>
+					<th scope="col" class="num" style="width: 7%"
+						>{history ? `6h to ${clock(end)}` : 'Last 6h'}</th
+					>
 					<th scope="col" class="num" style="width: 7%">Change</th>
 					<th scope="col" class="num" style="width: 7%">Outlets</th>
 					<th scope="col" class="tone-cell" style="width: 17%">Headline tone</th>
@@ -97,17 +127,25 @@
 							</button>
 						</th>
 						<td>
-							<div class="heat" role="img" aria-label="{row.items.length} headlines in 24 hours">
-								{#each row.hourly as count, i (i)}
+							<div
+								class="heat"
+								role="img"
+								aria-label="{count(sum(row.hourly))} {row.unit} in 24 hours"
+							>
+								{#each row.hourly as value, i (i)}
 									<span
-										class="heat-{Math.min(count, STEPS - 1)}"
-										title="{row.name}, {hourLabel(i, now)}: {count} headlines"
+										class="heat-{heat(row, value)}"
+										title="{row.name}, {hourLabel(i, end)}: {count(value)} {row.unit}"
 									></span>
 								{/each}
 							</div>
 						</td>
-						<td class="num strong">{row.recent}</td>
-						<td class="num">{signed(row.recent - row.previous)}</td>
+						<td class="num strong">{count(row.recent)}</td>
+						<td class="num"
+							>{row.unit === 'articles'
+								? formatChange((row.ratio - 1) * 100).replace(/\.\d/, '')
+								: signed(row.recent - row.previous)}</td
+						>
 						<td class="num">{row.sources.length}</td>
 						<td class="tone-cell">
 							<div
@@ -138,9 +176,11 @@
 	</div>
 
 	<div class="legend">
-		<span>Headlines per hour</span>
-		{#each Array.from({ length: STEPS }, (_, step) => step) as i (i)}
-			<span><i class="heat-{i}"></i>{i === STEPS - 1 ? `${i}+` : i}</span>
+		<span
+			>{history ? 'Articles per hour, against the topic’s own average' : 'Headlines per hour'}</span
+		>
+		{#each history ? RATIO_STEPS : COUNT_STEPS as label, i (i)}
+			<span><i class="heat-{i}"></i>{label}</span>
 		{/each}
 		<span class="tone-key"><i class="negative"></i>Negative</span>
 		<span><i class="neutral"></i>Neutral</span>
@@ -158,7 +198,7 @@
 							<p>
 								{story.sources.length}
 								{story.sources.length === 1 ? 'outlet' : 'outlets'}, first seen
-								{clock(story.firstSeen)}, latest {timeAgo(story.lastSeen)} ago
+								{clock(story.firstSeen)}, latest {ago(story.lastSeen)}
 							</p>
 						</li>
 					{/each}
@@ -168,21 +208,25 @@
 				<p>Topics appear here once headlines match them.</p>
 			{/if}
 		</section>
-		<section>
-			<h2>Prediction markets</h2>
-			<OddsList {predictions} />
-		</section>
-		<section>
-			<h2>Largest new contracts</h2>
-			<ol>
-				{#each contracts.slice(0, 4) as contract (contract.id)}
-					<li>
-						<a href={contract.url}>{contract.description}</a>
-						<p>{formatMillions(contract.amount)}, {contract.subAgency}, {contract.vendor}</p>
-					</li>
-				{/each}
-			</ol>
-		</section>
+		{#if predictions.length > 0}
+			<section>
+				<h2>Prediction markets</h2>
+				<OddsList predictions={predictions.slice(0, 4)} />
+			</section>
+		{/if}
+		{#if contracts.length > 0}
+			<section>
+				<h2>Largest new contracts</h2>
+				<ol>
+					{#each contracts.slice(0, 4) as contract (contract.id)}
+						<li>
+							<a href={contract.url}>{contractTitle(contract.description)}</a>
+							<p>{formatMillions(contract.amount)}, {contract.subAgency}, {contract.vendor}</p>
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
 	</div>
 </div>
 

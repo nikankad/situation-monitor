@@ -1,13 +1,23 @@
 <script lang="ts">
-	import { CatchUp } from '$lib/designs';
-	import {
-		sampleNews,
-		SAMPLE_CONTRACTS,
-		SAMPLE_MARKETS,
-		SAMPLE_PREDICTIONS
-	} from '$lib/designs/sample';
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { CatchUp, LiveDesign } from '$lib/designs';
+	import { startVisit, stillHere } from '$lib/designs/visits';
 
-	const now = Date.now();
+	let since = $state<number | undefined>();
+
+	onMount(() => {
+		if (page.url.searchParams.has('sample')) {
+			since = Date.now() - 5 * 60 * 60 * 1000;
+			return;
+		}
+		since = startVisit();
+		const seen = () => {
+			if (document.visibilityState === 'visible') stillHere();
+		};
+		const timer = setInterval(seen, 60 * 1000);
+		return () => clearInterval(timer);
+	});
 </script>
 
 <svelte:head>
@@ -18,12 +28,8 @@
 	/>
 </svelte:head>
 
-<CatchUp
-	news={sampleNews(now)}
-	markets={SAMPLE_MARKETS}
-	predictions={SAMPLE_PREDICTIONS}
-	contracts={SAMPLE_CONTRACTS}
-	{now}
-	since={now - 5 * 60 * 60 * 1000}
-	sample
-/>
+<LiveDesign needsFresh>
+	{#snippet children(props)}
+		<CatchUp {...props} {since} />
+	{/snippet}
+</LiveDesign>

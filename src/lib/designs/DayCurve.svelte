@@ -5,20 +5,29 @@
 <script lang="ts">
 	import { area, curveMonotoneX, line } from 'd3';
 	import {
+		clock,
+		count,
 		groupStories,
+		historyEnd,
+		hourBin,
 		hourLabel,
 		HOURS,
 		inSentence,
+		movers,
 		sum,
 		topicRows,
 		type TopicRow
 	} from './derive';
 	import type { DesignProps } from './types';
 
-	let { news, markets, now, sample = false }: DesignProps = $props();
+	let { news, markets, now, history, sample = false }: DesignProps = $props();
 
 	const RIDGE = 78;
-	const HOUR = 60 * 60 * 1000;
+	const MAX_WAVES = 12;
+	/** A topic needs this many headlines before the title says it peaked. */
+	const MIN_PEAK = 4;
+
+	const end = $derived(historyEnd(history, now));
 
 	let hour = $state<number | null>(null);
 	let width = $state(720);
@@ -31,15 +40,20 @@
 		});
 	}
 
+	/** The main headline within an hour of the chosen one, as the waves are averaged that way too. */
 	function leadIn(topic: TopicRow, bin: number): string | null {
-		const items = topic.items.filter(
-			(i) => HOURS - 1 - Math.floor((now - i.timestamp) / HOUR) === bin
-		);
-		return groupStories(items, now)[0]?.title ?? null;
+		const items = topic.items.filter((i) => {
+			const at = hourBin(i.timestamp, end);
+			return at !== null && Math.abs(at - bin) <= 1;
+		});
+		return groupStories(items, end)[0]?.title ?? null;
 	}
 
 	const waves = $derived(
-		topicRows(news, now)
+		// With full counts every topic has a wave; keep the ones in the headlines
+		topicRows(news, now, history)
+			.sort((a, b) => b.items.length - a.items.length)
+			.slice(0, MAX_WAVES)
 			.map((topic) => {
 				const values = smooth(topic.hourly);
 				const peak = values.lastIndexOf(Math.max(...values));
@@ -50,47 +64,50 @@
 	const top = $derived(Math.max(1, ...waves.flatMap((w) => w.values)));
 
 	const x = (i: number) => ((i + 0.5) / HOURS) * width;
-	const y = (v: number) => RIDGE - (v / top) * (RIDGE - 4);
+	const y = (v: number, scale: number) => RIDGE - (v / scale) * (RIDGE - 4);
+	/** Article counts differ too much between topics to share a scale, so each wave fills its row. */
+	const scaleFor = (values: number[]) => (history ? Math.max(1, ...values) : top);
 
-	const outline = $derived(
+	const outline = (values: number[]) =>
 		line<number>()
 			.x((_, i) => x(i))
-			.y((v) => y(v))
-			.curve(curveMonotoneX)
-	);
-	const fill = $derived(
+			.y((v) => y(v, scaleFor(values)))
+			.curve(curveMonotoneX)(values);
+	const fill = (values: number[]) =>
 		area<number>()
 			.x((_, i) => x(i))
 			.y0(RIDGE)
-			.y1((v) => y(v))
-			.curve(curveMonotoneX)
-	);
+			.y1((v) => y(v, scaleFor(values)))
+			.curve(curveMonotoneX)(values);
 
-	/** The topic with the most headlines between two hourly bins. */
+	/** The topic that stood out most between two hourly bins. */
 	function leader(from: number, to: number) {
-		const total = (t: TopicRow) => sum(t.hourly.slice(from, to));
+		// Compare each topic with its own day, so a topic that is always large doesn't always lead
+		const total = (t: TopicRow) => sum(t.hourly.slice(from, to)) / (history ? sum(t.hourly) : 1);
 		return [...waves].sort((a, b) => total(b.topic) - total(a.topic))[0];
 	}
 
 	const early = $derived(leader(0, HOURS / 2));
 	const latest = $derived(leader(HOURS - 4, HOURS));
-	const biggest = $derived(
-		[...markets].sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))[0]
-	);
+	const biggest = $derived(movers(markets)[0]);
 </script>
 
 <div class="day">
 	<header>
 		<p class="brand">Situation Monitor</p>
-		<p class="stamp">{sample ? 'Sample data, ' : ''}last 24 hours</p>
+		<p class="stamp">
+			{sample ? 'Sample data, ' : ''}{history ? `24 hours to ${clock(end)}` : 'last 24 hours'}
+		</p>
 	</header>
 
 	{#if early && latest}
 		<h1>
-			{#if early === latest}
+			{#if sum(early.topic.hourly) < MIN_PEAK}
+				{latest.topic.name} leads a quiet day.
+			{:else if early === latest}
 				{latest.topic.name} has led for most of the day.
 			{:else}
-				{early.topic.name} peaked at {hourLabel(early.peak, now)}. Now it’s {inSentence(
+				{early.topic.name} peaked at {hourLabel(early.peak, end)}. Now it’s {inSentence(
 					latest.topic.name
 				)}.
 			{/if}
@@ -107,12 +124,12 @@
 	<div class="grid head">
 		<span>Topic</span>
 		<span class="axis">
-			{#each [0, 6, 12, 18] as i (i)}<span>{hourLabel(i, now)}</span>{/each}
+			{#each [0, 6, 12, 18] as i (i)}<span>{hourLabel(i, end)}</span>{/each}
 		</span>
 		<span
 			>{hour === null
 				? 'Leading headline at the peak'
-				: `Leading headline at ${hourLabel(hour, now)}`}</span
+				: `Leading headline at ${hourLabel(hour, end)}`}</span
 		>
 	</div>
 
@@ -127,16 +144,17 @@
 						{width}
 						height={RIDGE}
 						role="img"
-						aria-label="{topic.name}: peaked around {hourLabel(peak, now)}"
+						aria-label="{topic.name}: peaked around {hourLabel(peak, end)}"
 					>
 						<path class="fill" d={fill(values)} />
 						<path class="line" d={outline(values)} />
-						<circle cx={x(at)} cy={y(values[at])} r="5" />
+						<circle cx={x(at)} cy={y(values[at], scaleFor(values))} r="5" />
 					</svg>
 				</div>
 				<p>
-					{#if hour === null}<b>{hourLabel(peak, now)}</b>{/if}
-					{leadIn(topic, at) ?? (hour === null ? topic.items[0].title : 'Nothing this hour')}
+					{#if hour === null}<b>{hourLabel(peak, end)}</b>{/if}
+					{leadIn(topic, at) ??
+						(history ? `${count(topic.hourly[at])} articles` : 'Nothing this hour')}
 				</p>
 			</li>
 		{/each}
@@ -150,13 +168,16 @@
 			min="0"
 			max={HOURS - 1}
 			value={hour ?? HOURS - 1}
-			aria-valuetext={hourLabel(hour ?? HOURS - 1, now)}
+			aria-valuetext={hourLabel(hour ?? HOURS - 1, end)}
 			oninput={(e) => (hour = Number(e.currentTarget.value))}
 		/>
 		<button disabled={hour === null} onclick={() => (hour = null)}>Back to peaks</button>
 	</div>
+	{#if waves.length === 0}<p class="note">No tracked topics in the last 24 hours.</p>{/if}
 	<p class="note">
-		Height is headlines per hour, averaged over 3 hours, on one scale for all topics.
+		{history
+			? 'Height is articles per hour, averaged over 3 hours. Each topic has its own scale.'
+			: 'Height is headlines per hour, averaged over 3 hours, on one scale for all topics.'}
 	</p>
 </div>
 

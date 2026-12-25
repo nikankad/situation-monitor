@@ -4,15 +4,33 @@
 	how many outlets carry them; numbers sit in a side column.
 -->
 <script lang="ts">
-	import { timeAgo } from '$lib/utils';
 	import type { NewsCategory } from '$lib/types';
 	import HourBars from './HourBars.svelte';
 	import MarketTable from './MarketTable.svelte';
 	import OddsList from './OddsList.svelte';
-	import { clock, formatMillions, groupStories, hourLabel, topicRows } from './derive';
+	import {
+		ago,
+		clock,
+		contractTitle,
+		count,
+		formatMillions,
+		groupStories,
+		hourLabel,
+		lastDay,
+		sum,
+		topicRows
+	} from './derive';
 	import type { DesignProps } from './types';
 
-	let { news, markets, predictions, contracts, now, sample = false }: DesignProps = $props();
+	let {
+		news,
+		markets,
+		predictions,
+		contracts,
+		now,
+		history,
+		sample = false
+	}: DesignProps = $props();
 
 	const CATEGORIES: Array<{ id: NewsCategory | 'all'; label: string }> = [
 		{ id: 'all', label: 'All' },
@@ -24,23 +42,22 @@
 		{ id: 'intel', label: 'Intel' }
 	];
 
+	/** Fewer headlines than this don't make a chart worth reading. */
+	const MIN_CHART = 4;
+
 	let category = $state<NewsCategory | 'all'>('all');
 
-	const shown = $derived(category === 'all' ? news : news.filter((i) => i.category === category));
-	const stories = $derived(
-		groupStories(shown, now).sort(
-			(a, b) => b.recentOutlets - a.recentOutlets || b.lastSeen - a.lastSeen
-		)
-	);
+	const today = $derived(lastDay(news, now));
+	const shown = $derived(category === 'all' ? today : today.filter((i) => i.category === category));
+	// Most outlets first, then newest
+	const stories = $derived(groupStories(shown, now));
 	const lead = $derived(stories[0]);
 	const rest = $derived(stories.slice(1, 11));
 	const restMax = $derived(Math.max(1, ...rest.flatMap((s) => s.hourly)));
 
-	const topics = $derived(topicRows(news, now));
-	const mover = $derived(
-		[...topics].sort((a, b) => b.recent - b.previous - (a.recent - a.previous))[0]
-	);
-	const outletCount = $derived(new Set(news.map((i) => i.source)).size);
+	const topics = $derived(topicRows(news, now, history));
+	const mover = $derived([...topics].sort((a, b) => b.pace - a.pace)[0]);
+	const outletCount = $derived(new Set(today.map((i) => i.source)).size);
 </script>
 
 <div class="briefing">
@@ -57,11 +74,9 @@
 
 	{#if mover && mover.recent > mover.previous}
 		<p class="summary">
-			<strong>{mover.name}</strong> is moving fastest, with {mover.recent} headlines in the last 6 hours
-			against {mover.previous} in the 6 before.
-			<span
-				>{news.length} headlines from {outletCount} outlets since {hourLabel(0, now)} yesterday.</span
-			>
+			<strong>{mover.name}</strong> is moving fastest, with {count(mover.recent)}
+			{mover.unit} in the last 6 hours against {count(mover.previous)} in the 6 before.
+			<span>{today.length} headlines from {outletCount} outlets in the last 24 hours.</span>
 		</p>
 	{/if}
 
@@ -72,37 +87,45 @@
 					<h1><a href={lead.items[0].link}>{lead.title}</a></h1>
 					<p class="meta">
 						{#if lead.isAlert}<span class="alert">Alert</span>{/if}
-						<span>{lead.recentOutlets} outlets in 6 hours</span>
+						<span
+							>{lead.sources.length}
+							{lead.sources.length === 1 ? 'outlet' : 'outlets'}</span
+						>
 						<span>first seen {clock(lead.firstSeen)}</span>
-						<span>latest {timeAgo(lead.lastSeen)} ago</span>
+						<span>latest {ago(lead.lastSeen)}</span>
 					</p>
-					<p class="caption">Headlines per hour, peak {Math.max(...lead.hourly)}</p>
-					<HourBars values={lead.hourly} {now} height={88} />
-					<div class="axis">
-						<span>{hourLabel(0, now)}</span>
-						<span>{hourLabel(12, now)}</span>
-						<span>Now</span>
-					</div>
+					{#if sum(lead.hourly) >= MIN_CHART}
+						<p class="caption">Headlines per hour, peak {Math.max(...lead.hourly)}</p>
+						<HourBars values={lead.hourly} {now} height={88} />
+						<div class="axis">
+							<span>{hourLabel(0, now)}</span>
+							<span>{hourLabel(12, now)}</span>
+							<span>Now</span>
+						</div>
+					{/if}
 					<p class="outlets">Carried by {lead.sources.join(', ')}</p>
 				</article>
 			{:else}
 				<p class="empty">No headlines in this category yet.</p>
 			{/if}
 
-			<p class="caption">Ranked by outlets carrying the story in the last 6 hours</p>
+			<p class="caption">
+				Last 24 hours. Stories that most outlets wrote up themselves come first; copies of one text
+				count once.
+			</p>
 			<ol class="stories">
 				{#each rest as story (story.id)}
 					<li>
 						<div class="count">
-							<b>{story.recentOutlets}</b>
-							<span>{story.recentOutlets === 1 ? 'outlet' : 'outlets'}</span>
+							<b>{story.sources.length}</b>
+							<span>{story.sources.length === 1 ? 'outlet' : 'outlets'}</span>
 						</div>
 						<div class="body">
 							<h2><a href={story.items[0].link}>{story.title}</a></h2>
 							<p class="meta">
 								{#if story.isAlert}<span class="alert">Alert</span>{/if}
 								<span>{story.items[0].source}</span>
-								<span>{timeAgo(story.lastSeen)} ago</span>
+								<span>{ago(story.lastSeen)}</span>
 							</p>
 						</div>
 						<div class="spark">
@@ -115,15 +138,19 @@
 
 		<aside>
 			<section>
-				<h3>Topics, last 6 hours</h3>
+				<h3>Topics, {topics[0]?.unit ?? 'headlines'} in 6 hours</h3>
 				<ul class="topics">
 					{#each topics.slice(0, 7) as topic (topic.id)}
 						{@const change = topic.recent - topic.previous}
 						<li>
 							<span>{topic.name}</span>
-							<b>{topic.recent}</b>
+							<b>{count(topic.recent)}</b>
 							<span class="change">
-								{change > 0 ? `up ${change}` : change < 0 ? `down ${-change}` : 'same'}
+								{change > 0
+									? `up ${count(change)}`
+									: change < 0
+										? `down ${count(-change)}`
+										: 'same'}
 							</span>
 						</li>
 					{/each}
@@ -133,22 +160,26 @@
 				<h3>Markets</h3>
 				<MarketTable {markets} />
 			</section>
-			<section>
-				<h3>Prediction markets</h3>
-				<OddsList {predictions} />
-			</section>
-			<section>
-				<h3>Largest new contracts</h3>
-				<ul class="contracts">
-					{#each contracts.slice(0, 5) as contract (contract.id)}
-						<li>
-							<a href={contract.url}>{contract.description}</a>
-							<b>{formatMillions(contract.amount)}</b>
-							<span>{contract.subAgency}, {contract.vendor}</span>
-						</li>
-					{/each}
-				</ul>
-			</section>
+			{#if predictions.length > 0}
+				<section>
+					<h3>Prediction markets</h3>
+					<OddsList predictions={predictions.slice(0, 5)} />
+				</section>
+			{/if}
+			{#if contracts.length > 0}
+				<section>
+					<h3>Largest new contracts</h3>
+					<ul class="contracts">
+						{#each contracts.slice(0, 5) as contract (contract.id)}
+							<li>
+								<a href={contract.url}>{contractTitle(contract.description)}</a>
+								<b>{formatMillions(contract.amount)}</b>
+								<span>{contract.subAgency}, {contract.vendor}</span>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
 		</aside>
 	</div>
 </div>

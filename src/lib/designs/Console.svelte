@@ -7,23 +7,34 @@
 	import { geoNaturalEarth1, geoPath, scaleSqrt, type GeoPermissibleObjects } from 'd3';
 	import { feature } from 'topojson-client';
 	import type { Topology } from 'topojson-specification';
-	import { timeAgo } from '$lib/utils';
 	import MarketTable from './MarketTable.svelte';
 	import OddsList from './OddsList.svelte';
 	import {
+		ago,
 		clock,
+		contractTitle,
 		formatMillions,
+		hasPublishTime,
 		groupStories,
+		hourBin,
 		hourLabel,
 		hourlyCounts,
-		HOURS,
+		lastDay,
 		placesFrom
 	} from './derive';
 	import type { DesignProps } from './types';
 
-	let { news, markets, predictions, contracts, now, sample = false }: DesignProps = $props();
+	let {
+		news: allNews,
+		markets,
+		predictions,
+		contracts,
+		now,
+		sample = false
+	}: DesignProps = $props();
 
-	const HOUR = 60 * 60 * 1000;
+	const news = $derived(lastDay(allNews, now));
+
 	const LAND_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json';
 	const TABS = ['Markets', 'Odds', 'Contracts'] as const;
 
@@ -72,12 +83,10 @@
 		}
 	});
 
-	function inHour(timestamp: number, bin: number): boolean {
-		return HOURS - 1 - Math.floor((now - timestamp) / HOUR) === bin;
-	}
-
 	const inTime = $derived(
-		hour === null ? news : news.filter((i) => inHour(i.timestamp, hour as number))
+		hour === null
+			? news
+			: news.filter((i) => hasPublishTime(i) && hourBin(i.timestamp, now) === hour)
 	);
 	const places = $derived(placesFrom(inTime));
 	const place = $derived(places.find((p) => p.id === placeId) ?? null);
@@ -87,7 +96,10 @@
 
 	// The timeline follows the chosen place but never the chosen hour
 	const timelineNews = $derived(
-		placeId === null ? news : (placesFrom(news).find((p) => p.id === placeId)?.items ?? [])
+		(placeId === null
+			? news
+			: (placesFrom(news).find((p) => p.id === placeId)?.items ?? [])
+		).filter(hasPublishTime)
 	);
 	const totals = $derived(hourlyCounts(timelineNews, now));
 	const alerts = $derived(
@@ -136,10 +148,11 @@
 				{ x: c.x - w + c.r, y: c.y + c.r + 14 },
 				{ x: c.x - w + c.r, y: c.y - c.r - 30 }
 			].map((s) => ({ id: c.id, x0: s.x, x1: s.x + w, y0: s.y, y1: s.y + 16 }));
-			const spot =
-				spots.find(
-					(s) => s.x0 > 0 && s.x1 < width && !taken.some((t) => t.id !== c.id && overlaps(s, t))
-				) ?? spots[0];
+			const spot = spots.find(
+				(s) => s.x0 > 0 && s.x1 < width && !taken.some((t) => t.id !== c.id && overlaps(s, t))
+			);
+			// A crowded place goes unlabelled; its name is in the list and on hover
+			if (!spot) return { ...c, label: null, labelX: 0, labelY: 0 };
 			taken.push(spot);
 			return { ...c, label, labelX: spot.x0, labelY: spot.y0 + 13 };
 		});
@@ -185,7 +198,7 @@
 					<p>
 						{#if story.isAlert}<span class="alert">Alert</span>{/if}
 						<span>{story.sources.length} {story.sources.length === 1 ? 'outlet' : 'outlets'}</span>
-						<span>{timeAgo(story.lastSeen)} ago</span>
+						<span>{ago(story.lastSeen)}</span>
 					</p>
 				</li>
 			{/each}
@@ -214,7 +227,8 @@
 					<circle class="hit" cx={m.x} cy={m.y} r={Math.max(16, m.r)} />
 					<circle class="all" cx={m.x} cy={m.y} r={m.r} />
 					<circle class="alerts" cx={m.x} cy={m.y} r={radius(m.alerts)} />
-					<text x={m.labelX} y={m.labelY}>{m.label}</text>
+					{#if m.label}<text x={m.labelX} y={m.labelY}>{m.label}</text>{/if}
+					<title>{m.name} {m.items.length}</title>
 				</g>
 			{/each}
 		</svg>
@@ -262,7 +276,7 @@
 			<ul class="contracts">
 				{#each contracts.slice(0, 4) as contract (contract.id)}
 					<li>
-						<a href={contract.url}>{contract.description}</a>
+						<a href={contract.url}>{contractTitle(contract.description)}</a>
 						<p>{formatMillions(contract.amount)}, {contract.vendor}</p>
 					</li>
 				{/each}
