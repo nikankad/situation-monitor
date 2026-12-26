@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { hourLabel, sum } from './derive';
+	import { hourLabel, sum } from '$lib/monitor/derive';
 
 	interface Props {
 		/** Counts per hour, oldest first. */

@@ -3,8 +3,8 @@
 	Answers "who is reporting this, and who had it first?" One lonely dot is a reason to wait.
 -->
 <script lang="ts">
-	import { ago, clock, groupStories, lastDay, type Story } from './derive';
-	import type { DesignProps } from './types';
+	import { ago, clock, groupStories, lastDay, type Story } from '$lib/monitor/derive';
+	import type { DesignProps } from '$lib/monitor/types';
 
 	let { news, now, sample = false }: DesignProps = $props();
 

@@ -5,10 +5,10 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { FINNHUB_API_KEY } from '$lib/config/api';
-	import { clock, historyEnd } from './derive';
-	import { live } from './live.svelte';
+	import { clock, historyEnd } from '$lib/monitor/derive';
+	import { live } from '$lib/monitor/live.svelte';
 	import { sampleNews, SAMPLE_CONTRACTS, SAMPLE_MARKETS, SAMPLE_PREDICTIONS } from './sample';
-	import type { DesignProps } from './types';
+	import type { DesignProps } from '$lib/monitor/types';
 
 	interface Props {
 		children: Snippet<[DesignProps]>;

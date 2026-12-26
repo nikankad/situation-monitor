@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { MarketItem } from '$lib/types';
-	import { dayPosition, formatChange, formatPrice } from './derive';
+	import { dayPosition, formatChange, formatPrice } from '$lib/monitor/derive';
 	import DayRange from './DayRange.svelte';
 
 	interface Props {

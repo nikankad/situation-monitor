@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { CatchUp, LiveDesign } from '$lib/designs';
-	import { startVisit, stillHere } from '$lib/designs/visits';
+	import { startVisit, stillHere } from '$lib/monitor/visits';
 
 	let since = $state<number | undefined>();
 

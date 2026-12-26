@@ -1,0 +1,229 @@
+<script lang="ts">
+	import '@fontsource-variable/instrument-sans';
+	import '$lib/monitor/ui/theme.css';
+	import { base } from '$app/paths';
+	import { page } from '$app/state';
+	import { onMount, type Snippet } from 'svelte';
+	import { clock } from '$lib/monitor/derive';
+	import { live } from '$lib/monitor/live.svelte';
+	import { notifier } from '$lib/monitor/notify.svelte';
+	import SearchDialog from '$lib/monitor/ui/SearchDialog.svelte';
+	import SourcesDialog from '$lib/monitor/ui/SourcesDialog.svelte';
+	import { world } from '$lib/monitor/world.svelte';
+
+	let { children }: { children: Snippet } = $props();
+
+	const PAGES = [
+		{ path: '/', name: 'Overview' },
+		{ path: '/stories', name: 'Stories' },
+		{ path: '/topics', name: 'Topics' },
+		{ path: '/countries', name: 'Countries' },
+		{ path: '/markets', name: 'Markets' },
+		{ path: '/watchlist', name: 'Watchlist' }
+	];
+
+	let searching = $state(false);
+	let showSources = $state(false);
+
+	const here = $derived(page.url.pathname.slice(base.length).replace(/\/$/, '') || '/');
+	const working = $derived(world.sources.filter((s) => s.state === 'ok').length);
+
+	onMount(() => world.start());
+	$effect(() => notifier.check(world.watched, Object.keys(live.feeds).length > 0));
+
+	function onkeydown(e: KeyboardEvent) {
+		const typing = (e.target as Element | null)?.closest('input, textarea, select');
+		if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+			e.preventDefault();
+			searching = true;
+		}
+	}
+</script>
+
+<svelte:window {onkeydown} />
+<svelte:head>
+	<title
+		>{PAGES.find((p) => p.path === here)?.name ?? 'Situation Monitor'} | Situation Monitor</title
+	>
+</svelte:head>
+
+<div class="monitor">
+	<header class="bar">
+		<a class="brand" href="{base}/">
+			<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+				<circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+				<path d="M10 10V1.5A8.5 8.5 0 0 1 18.5 10Z" fill="var(--signal)" />
+			</svg>
+			<span>Situation Monitor</span>
+		</a>
+		<nav aria-label="Main">
+			{#each PAGES as p (p.path)}
+				<a href="{base}{p.path}" aria-current={here === p.path ? 'page' : undefined}>{p.name}</a>
+			{/each}
+		</nav>
+		<div class="tools">
+			<button class="search" onclick={() => (searching = true)}>Search <kbd>/</kbd></button>
+			<button class="sources" onclick={() => (showSources = true)}>
+				<i class:ok={working > 0}></i>
+				{live.updated ? `Updated ${clock(live.updated)}` : 'Loading'}
+			</button>
+		</div>
+	</header>
+	<main>{@render children()}</main>
+	<SearchDialog bind:open={searching} />
+	<SourcesDialog bind:open={showSources} />
+</div>
+
+<style>
+	.monitor {
+		min-height: 100vh;
+	}
+
+	.bar {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		gap: 28px;
+		height: 56px;
+		padding: 0 20px;
+		border-bottom: 1px solid var(--line);
+		background: var(--bg);
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 15px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		white-space: nowrap;
+	}
+
+	a:hover {
+		text-decoration: none;
+	}
+
+	nav {
+		display: flex;
+		align-self: stretch;
+		gap: 4px;
+	}
+
+	nav a {
+		display: flex;
+		align-items: center;
+		padding: 0 12px;
+		color: var(--ink-2);
+		box-shadow: inset 0 0 0 transparent;
+	}
+
+	nav a:hover {
+		color: var(--ink);
+	}
+
+	nav a[aria-current] {
+		color: var(--ink);
+		box-shadow: inset 0 -2px 0 var(--ink);
+	}
+
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		margin-left: auto;
+		color: var(--ink-2);
+		white-space: nowrap;
+	}
+
+	.tools button:hover {
+		color: var(--ink);
+	}
+
+	.search {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 180px;
+		height: 34px;
+		padding: 0 8px 0 12px;
+		border: 1px solid var(--line-2);
+		border-radius: 8px;
+	}
+
+	kbd {
+		padding: 1px 7px;
+		border-radius: 4px;
+		background: var(--raise);
+		font: inherit;
+		font-size: 12px;
+	}
+
+	.sources i {
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		margin-right: 6px;
+		border-radius: 50%;
+		background: var(--ink-3);
+	}
+
+	.sources i.ok {
+		background: var(--up);
+	}
+
+	@media (max-width: 1080px) {
+		.search {
+			width: auto;
+		}
+
+		.search kbd {
+			display: none;
+		}
+
+		.search {
+			padding: 0 12px;
+		}
+	}
+
+	@media (max-width: 860px) {
+		.bar {
+			padding: 0 16px;
+		}
+
+		nav {
+			position: fixed;
+			inset: auto 0 0;
+			z-index: 10;
+			gap: 0;
+			height: calc(56px + env(safe-area-inset-bottom));
+			padding-bottom: env(safe-area-inset-bottom);
+			overflow-x: auto;
+			border-top: 1px solid var(--line);
+			background: var(--panel);
+		}
+
+		nav a {
+			flex: 1;
+			justify-content: center;
+			padding: 0 7px;
+			font-size: 13px;
+		}
+
+		nav a[aria-current] {
+			box-shadow: inset 0 2px 0 var(--ink);
+		}
+
+		.tools {
+			gap: 12px;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.brand span {
+			display: none;
+		}
+	}
+</style>

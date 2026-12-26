@@ -1,0 +1,202 @@
+/* Look of the monitor pages. Scoped to .monitor so the earlier pages keep theirs. */
+.monitor {
+	--bg: #0a0c10;
+	--panel: #10131a;
+	--raise: #191e27;
+	--line: #222935;
+	--line-2: #333c4b;
+	--ink: #eef1f6;
+	--ink-2: #a8b1bf;
+	--ink-3: #838d9c;
+	--accent: #8db4ff;
+	--signal: #ff6a45;
+	--up: #63c98e;
+	--down: #ff8f7a;
+
+	/* Ordered ramps, quiet to loud, over the map's land color */
+	--land: #1c222d;
+	--level-1: #633526;
+	--level-2: #b0482f;
+	--level-3: #ff6a45;
+	--news-1: #24405f;
+	--news-2: #32669a;
+	--news-3: #5b96d6;
+	--news-4: #a9d0ff;
+	--advice-1: #4a3b1c;
+	--advice-2: #7d6022;
+	--advice-3: #c08f2a;
+	--advice-4: #ffc64d;
+
+	color-scheme: dark;
+	scrollbar-color: var(--line-2) transparent;
+	scrollbar-width: thin;
+	background: var(--bg);
+	color: var(--ink);
+	font:
+		400 14px/1.45 'Instrument Sans Variable',
+		system-ui,
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+	-webkit-font-smoothing: antialiased;
+}
+
+.monitor *,
+.monitor *::before,
+.monitor *::after {
+	box-sizing: border-box;
+}
+
+.monitor :where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+	margin: 0;
+	padding: 0;
+}
+
+.monitor :where(ul, ol) {
+	list-style: none;
+}
+
+.monitor :where(h1, h2, h3) {
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+.monitor h1 {
+	font-size: 26px;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+}
+
+.monitor h2 {
+	font-size: 15px;
+	line-height: 1.3;
+}
+
+.monitor :where(button, input, select) {
+	font: inherit;
+	color: inherit;
+}
+
+.monitor :where(button) {
+	border: 0;
+	background: none;
+	padding: 0;
+	cursor: pointer;
+}
+
+.monitor :where(a, button, input, select, summary, [role='button']):focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+/* Shared controls */
+.monitor .field {
+	height: 36px;
+	padding: 0 12px;
+	border: 1px solid var(--line-2);
+	border-radius: 8px;
+	background: var(--panel);
+}
+
+.monitor .field::placeholder {
+	color: var(--ink-3);
+}
+
+.monitor .button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 0 14px;
+	border: 1px solid var(--line-2);
+	border-radius: 8px;
+	white-space: nowrap;
+	transition: background 0.15s;
+}
+
+.monitor .button:hover {
+	background: var(--raise);
+	text-decoration: none;
+}
+
+.monitor .button[aria-pressed='true'] {
+	border-color: var(--ink);
+	background: var(--ink);
+	color: var(--bg);
+}
+
+/* One choice out of a few */
+.monitor .segments {
+	display: inline-flex;
+	padding: 3px;
+	border-radius: 9px;
+	background: var(--raise);
+}
+
+.monitor .segments button {
+	height: 28px;
+	padding: 0 12px;
+	border-radius: 6px;
+	color: var(--ink-2);
+	white-space: nowrap;
+}
+
+.monitor .segments button:hover {
+	color: var(--ink);
+}
+
+.monitor .segments button[aria-pressed='true'] {
+	background: var(--line-2);
+	color: var(--ink);
+}
+
+.monitor .meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 12px;
+	color: var(--ink-3);
+	font-size: 13px;
+}
+
+.monitor .empty {
+	padding: 24px 0;
+	color: var(--ink-2);
+	max-width: 52ch;
+}
+
+.monitor .page {
+	max-width: 1440px;
+	margin: 0 auto;
+	padding: 28px 24px 64px;
+}
+
+.monitor .page-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: 16px 24px;
+	margin-bottom: 24px;
+}
+
+.monitor .page-head p {
+	margin-top: 4px;
+	color: var(--ink-2);
+	max-width: 70ch;
+}
+
+@media (max-width: 760px) {
+	.monitor .page {
+		padding: 20px 16px 96px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.monitor *,
+	.monitor *::before,
+	.monitor *::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}

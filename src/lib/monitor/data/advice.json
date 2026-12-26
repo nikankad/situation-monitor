@@ -1,0 +1,753 @@
+{
+	"taken": "2026-12-24T13:52:22Z",
+	"levels": {
+		"AFG": {
+			"slug": "afghanistan",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"AGO": {
+			"slug": "angola",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"ALB": {
+			"slug": "albania",
+			"status": []
+		},
+		"AND": {
+			"slug": "andorra",
+			"status": []
+		},
+		"ARE": {
+			"slug": "united-arab-emirates",
+			"status": []
+		},
+		"ARG": {
+			"slug": "argentina",
+			"status": []
+		},
+		"ARM": {
+			"slug": "armenia",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"ATG": {
+			"slug": "antigua-and-barbuda",
+			"status": []
+		},
+		"AUS": {
+			"slug": "australia",
+			"status": []
+		},
+		"AUT": {
+			"slug": "austria",
+			"status": []
+		},
+		"AZE": {
+			"slug": "azerbaijan",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"BDI": {
+			"slug": "burundi",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"BEL": {
+			"slug": "belgium",
+			"status": []
+		},
+		"BEN": {
+			"slug": "benin",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"BFA": {
+			"slug": "burkina-faso",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"BGD": {
+			"slug": "bangladesh",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"BGR": {
+			"slug": "bulgaria",
+			"status": []
+		},
+		"BHR": {
+			"slug": "bahrain",
+			"status": []
+		},
+		"BHS": {
+			"slug": "the-bahamas",
+			"status": []
+		},
+		"BIH": {
+			"slug": "bosnia-and-herzegovina",
+			"status": []
+		},
+		"BLR": {
+			"slug": "belarus",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"BLZ": {
+			"slug": "belize",
+			"status": []
+		},
+		"BOL": {
+			"slug": "bolivia",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"BRA": {
+			"slug": "brazil",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"BRB": {
+			"slug": "barbados",
+			"status": []
+		},
+		"BRN": {
+			"slug": "brunei",
+			"status": []
+		},
+		"BTN": {
+			"slug": "bhutan",
+			"status": []
+		},
+		"BWA": {
+			"slug": "botswana",
+			"status": []
+		},
+		"CAF": {
+			"slug": "central-african-republic",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"CAN": {
+			"slug": "canada",
+			"status": []
+		},
+		"CHE": {
+			"slug": "switzerland",
+			"status": []
+		},
+		"CHL": {
+			"slug": "chile",
+			"status": []
+		},
+		"CHN": {
+			"slug": "hong-kong",
+			"status": []
+		},
+		"CIV": {
+			"slug": "cote-d-ivoire",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"CMR": {
+			"slug": "cameroon",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"COD": {
+			"slug": "democratic-republic-of-the-congo",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"COG": {
+			"slug": "congo",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"COL": {
+			"slug": "colombia",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"COM": {
+			"slug": "comoros",
+			"status": []
+		},
+		"CPV": {
+			"slug": "cape-verde",
+			"status": []
+		},
+		"CRI": {
+			"slug": "costa-rica",
+			"status": []
+		},
+		"CUB": {
+			"slug": "cuba",
+			"status": ["avoid_all_but_essential_travel_to_whole_country"]
+		},
+		"CYP": {
+			"slug": "cyprus",
+			"status": []
+		},
+		"CZE": {
+			"slug": "czechia",
+			"status": []
+		},
+		"DEU": {
+			"slug": "germany",
+			"status": []
+		},
+		"DJI": {
+			"slug": "djibouti",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"DMA": {
+			"slug": "dominica",
+			"status": []
+		},
+		"DNK": {
+			"slug": "denmark",
+			"status": []
+		},
+		"DOM": {
+			"slug": "dominican-republic",
+			"status": []
+		},
+		"DZA": {
+			"slug": "algeria",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"ECU": {
+			"slug": "ecuador",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"EGY": {
+			"slug": "egypt",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"ERI": {
+			"slug": "eritrea",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"ESH": {
+			"slug": "western-sahara",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"ESP": {
+			"slug": "spain",
+			"status": []
+		},
+		"EST": {
+			"slug": "estonia",
+			"status": []
+		},
+		"ETH": {
+			"slug": "ethiopia",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"FIN": {
+			"slug": "finland",
+			"status": []
+		},
+		"FJI": {
+			"slug": "fiji",
+			"status": []
+		},
+		"FRA": {
+			"slug": "france",
+			"status": []
+		},
+		"GAB": {
+			"slug": "gabon",
+			"status": []
+		},
+		"GEO": {
+			"slug": "georgia",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"GHA": {
+			"slug": "ghana",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"GIN": {
+			"slug": "guinea",
+			"status": []
+		},
+		"GMB": {
+			"slug": "the-gambia",
+			"status": []
+		},
+		"GNB": {
+			"slug": "guinea-bissau",
+			"status": []
+		},
+		"GNQ": {
+			"slug": "equatorial-guinea",
+			"status": []
+		},
+		"GRC": {
+			"slug": "greece",
+			"status": []
+		},
+		"GRD": {
+			"slug": "grenada",
+			"status": []
+		},
+		"GTM": {
+			"slug": "guatemala",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"GUY": {
+			"slug": "guyana",
+			"status": []
+		},
+		"HND": {
+			"slug": "honduras",
+			"status": []
+		},
+		"HRV": {
+			"slug": "croatia",
+			"status": []
+		},
+		"HTI": {
+			"slug": "haiti",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"HUN": {
+			"slug": "hungary",
+			"status": []
+		},
+		"IDN": {
+			"slug": "indonesia",
+			"status": []
+		},
+		"IND": {
+			"slug": "india",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"IRL": {
+			"slug": "ireland",
+			"status": []
+		},
+		"IRN": {
+			"slug": "iran",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"IRQ": {
+			"slug": "iraq",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"ISL": {
+			"slug": "iceland",
+			"status": []
+		},
+		"ISR": {
+			"slug": "israel",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"ITA": {
+			"slug": "italy",
+			"status": []
+		},
+		"JAM": {
+			"slug": "jamaica",
+			"status": []
+		},
+		"JOR": {
+			"slug": "jordan",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"JPN": {
+			"slug": "japan",
+			"status": []
+		},
+		"KAZ": {
+			"slug": "kazakhstan",
+			"status": []
+		},
+		"KEN": {
+			"slug": "kenya",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"KGZ": {
+			"slug": "kyrgyzstan",
+			"status": []
+		},
+		"KHM": {
+			"slug": "cambodia",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"KOR": {
+			"slug": "south-korea",
+			"status": []
+		},
+		"KWT": {
+			"slug": "kuwait",
+			"status": []
+		},
+		"LAO": {
+			"slug": "laos",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"LBN": {
+			"slug": "lebanon",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"LBR": {
+			"slug": "liberia",
+			"status": []
+		},
+		"LBY": {
+			"slug": "libya",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"LCA": {
+			"slug": "st-lucia",
+			"status": []
+		},
+		"LIE": {
+			"slug": "liechtenstein",
+			"status": []
+		},
+		"LKA": {
+			"slug": "sri-lanka",
+			"status": []
+		},
+		"LSO": {
+			"slug": "lesotho",
+			"status": []
+		},
+		"LTU": {
+			"slug": "lithuania",
+			"status": []
+		},
+		"LUX": {
+			"slug": "luxembourg",
+			"status": []
+		},
+		"LVA": {
+			"slug": "latvia",
+			"status": []
+		},
+		"MAR": {
+			"slug": "morocco",
+			"status": []
+		},
+		"MCO": {
+			"slug": "monaco",
+			"status": []
+		},
+		"MDA": {
+			"slug": "moldova",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"MDG": {
+			"slug": "madagascar",
+			"status": []
+		},
+		"MDV": {
+			"slug": "maldives",
+			"status": []
+		},
+		"MEX": {
+			"slug": "mexico",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"MKD": {
+			"slug": "north-macedonia",
+			"status": []
+		},
+		"MLI": {
+			"slug": "mali",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"MLT": {
+			"slug": "malta",
+			"status": []
+		},
+		"MMR": {
+			"slug": "myanmar",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"MNE": {
+			"slug": "montenegro",
+			"status": []
+		},
+		"MNG": {
+			"slug": "mongolia",
+			"status": []
+		},
+		"MOZ": {
+			"slug": "mozambique",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"MRT": {
+			"slug": "mauritania",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"MUS": {
+			"slug": "mauritius",
+			"status": []
+		},
+		"MWI": {
+			"slug": "malawi",
+			"status": []
+		},
+		"MYS": {
+			"slug": "malaysia",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"NAM": {
+			"slug": "namibia",
+			"status": []
+		},
+		"NCL": {
+			"slug": "new-caledonia",
+			"status": []
+		},
+		"NER": {
+			"slug": "niger",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"NGA": {
+			"slug": "nigeria",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"NIC": {
+			"slug": "nicaragua",
+			"status": []
+		},
+		"NLD": {
+			"slug": "netherlands",
+			"status": []
+		},
+		"NOR": {
+			"slug": "norway",
+			"status": []
+		},
+		"NPL": {
+			"slug": "nepal",
+			"status": []
+		},
+		"NZL": {
+			"slug": "new-zealand",
+			"status": []
+		},
+		"OMN": {
+			"slug": "oman",
+			"status": []
+		},
+		"PAK": {
+			"slug": "pakistan",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"PAN": {
+			"slug": "panama",
+			"status": []
+		},
+		"PER": {
+			"slug": "peru",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"PHL": {
+			"slug": "philippines",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"PNG": {
+			"slug": "papua-new-guinea",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"POL": {
+			"slug": "poland",
+			"status": []
+		},
+		"PRK": {
+			"slug": "north-korea",
+			"status": ["avoid_all_but_essential_travel_to_whole_country"]
+		},
+		"PRT": {
+			"slug": "portugal",
+			"status": []
+		},
+		"PRY": {
+			"slug": "paraguay",
+			"status": []
+		},
+		"PSE": {
+			"slug": "palestine",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"QAT": {
+			"slug": "qatar",
+			"status": []
+		},
+		"ROU": {
+			"slug": "romania",
+			"status": []
+		},
+		"RUS": {
+			"slug": "russia",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"RWA": {
+			"slug": "rwanda",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"SAU": {
+			"slug": "saudi-arabia",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"SDN": {
+			"slug": "sudan",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"SEN": {
+			"slug": "senegal",
+			"status": []
+		},
+		"SGP": {
+			"slug": "singapore",
+			"status": []
+		},
+		"SLB": {
+			"slug": "solomon-islands",
+			"status": []
+		},
+		"SLE": {
+			"slug": "sierra-leone",
+			"status": []
+		},
+		"SLV": {
+			"slug": "el-salvador",
+			"status": []
+		},
+		"SOM": {
+			"slug": "somalia",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"SRB": {
+			"slug": "serbia",
+			"status": []
+		},
+		"SSD": {
+			"slug": "south-sudan",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"SUR": {
+			"slug": "suriname",
+			"status": []
+		},
+		"SVK": {
+			"slug": "slovakia",
+			"status": []
+		},
+		"SVN": {
+			"slug": "slovenia",
+			"status": []
+		},
+		"SWE": {
+			"slug": "sweden",
+			"status": []
+		},
+		"SWZ": {
+			"slug": "eswatini",
+			"status": []
+		},
+		"SYC": {
+			"slug": "seychelles",
+			"status": []
+		},
+		"SYR": {
+			"slug": "syria",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"TCD": {
+			"slug": "chad",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"TGO": {
+			"slug": "togo",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"THA": {
+			"slug": "thailand",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"TJK": {
+			"slug": "tajikistan",
+			"status": []
+		},
+		"TKM": {
+			"slug": "turkmenistan",
+			"status": []
+		},
+		"TLS": {
+			"slug": "timor-leste",
+			"status": []
+		},
+		"TON": {
+			"slug": "tonga",
+			"status": []
+		},
+		"TTO": {
+			"slug": "trinidad-and-tobago",
+			"status": []
+		},
+		"TUN": {
+			"slug": "tunisia",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"TUR": {
+			"slug": "turkey",
+			"status": ["avoid_all_travel_to_parts"]
+		},
+		"TWN": {
+			"slug": "taiwan",
+			"status": []
+		},
+		"TZA": {
+			"slug": "tanzania",
+			"status": ["avoid_all_but_essential_travel_to_parts"]
+		},
+		"UGA": {
+			"slug": "uganda",
+			"status": []
+		},
+		"UKR": {
+			"slug": "ukraine",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"URY": {
+			"slug": "uruguay",
+			"status": []
+		},
+		"USA": {
+			"slug": "usa",
+			"status": []
+		},
+		"UZB": {
+			"slug": "uzbekistan",
+			"status": []
+		},
+		"VEN": {
+			"slug": "venezuela",
+			"status": ["avoid_all_travel_to_parts", "avoid_all_but_essential_travel_to_parts"]
+		},
+		"VNM": {
+			"slug": "vietnam",
+			"status": []
+		},
+		"VUT": {
+			"slug": "vanuatu",
+			"status": []
+		},
+		"WSM": {
+			"slug": "samoa",
+			"status": []
+		},
+		"XKX": {
+			"slug": "kosovo",
+			"status": []
+		},
+		"YEM": {
+			"slug": "yemen",
+			"status": ["avoid_all_travel_to_whole_country"]
+		},
+		"ZAF": {
+			"slug": "south-africa",
+			"status": []
+		},
+		"ZMB": {
+			"slug": "zambia",
+			"status": []
+		},
+		"ZWE": {
+			"slug": "zimbabwe",
+			"status": []
+		}
+	}
+}

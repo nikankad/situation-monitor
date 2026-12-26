@@ -3,8 +3,8 @@
 	Answers "do I need to look up?" The whole screen changes color with the busiest topic.
 -->
 <script lang="ts">
-	import { clock, count, formatChange, topicRows } from './derive';
-	import type { DesignProps } from './types';
+	import { clock, count, formatChange, topicRows } from '$lib/monitor/derive';
+	import type { DesignProps } from '$lib/monitor/types';
 
 	let { news, markets, now, history, sample = false }: DesignProps = $props();
 

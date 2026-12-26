@@ -68,10 +68,7 @@ function getEventOutcomes(markets: Array<Record<string, unknown>>): Outcome[] {
 	} else if (openMarkets.length === 1) {
 		const names = parseJsonArray(openMarkets[0].outcomes);
 		const prices = parseJsonArray(openMarkets[0].outcomePrices);
-		outcomes = names.map((title, i) => ({
-			title,
-			price: Number(prices[i]) || 0
-		}));
+		return names.map((title, i) => ({ title, price: Number(prices[i]) || 0 }));
 	} else {
 		outcomes = [];
 	}
@@ -82,6 +79,15 @@ function getEventOutcomes(markets: Array<Record<string, unknown>>): Outcome[] {
 	return (meaningful.length > 0 ? meaningful : outcomes)
 		.sort((a, b) => b.price - a.price)
 		.slice(0, 3);
+}
+
+/**
+ * An event with one market left open is really asking that market's question, which has the date
+ * the event title leaves out ("US strike on Cuba by...?")
+ */
+function getQuestion(event: Record<string, unknown>): string {
+	const open = ((event.markets as Array<Record<string, unknown>>) ?? []).filter((m) => !m.closed);
+	return String((open.length === 1 && open[0].question) || event.title);
 }
 
 /**
@@ -107,7 +113,7 @@ export async function fetchPolymarket(): Promise<Prediction[]> {
 			})
 			.map((e) => ({
 				id: String(e.id),
-				question: String(e.title),
+				question: getQuestion(e),
 				volume: Number(e.volume24hr) || 0,
 				url: e.slug ? `https://polymarket.com/event/${e.slug}` : 'https://polymarket.com',
 				endDate: e.endDate ? String(e.endDate) : undefined,

@@ -20,8 +20,8 @@
 		sum,
 		topicRows,
 		type TopicRow
-	} from './derive';
-	import type { DesignProps } from './types';
+	} from '$lib/monitor/derive';
+	import type { DesignProps } from '$lib/monitor/types';
 
 	let {
 		news,

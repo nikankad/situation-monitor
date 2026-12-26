@@ -355,7 +355,8 @@ export function formatChange(percent: number): string {
 }
 
 export function formatMillions(amount: number): string {
-	return amount >= 1e9 ? `$${(amount / 1e9).toFixed(1)}B` : `$${(amount / 1e6).toFixed(0)}M`;
+	if (amount >= 1e9) return `$${(amount / 1e9).toFixed(1)}B`;
+	return amount >= 1e6 ? `$${(amount / 1e6).toFixed(0)}M` : `$${Math.round(amount / 1000)}K`;
 }
 
 /** "8m ago", or "just now". */
@@ -373,7 +374,7 @@ export function contractTitle(description: string): string {
 	const text = /[a-z]/.test(description)
 		? description
 		: description.charAt(0) + description.slice(1).toLowerCase();
-	return text.length > 90 ? `${text.slice(0, 88).trimEnd()}…` : text;
+	return text.length > 90 ? `${text.slice(0, 88).replace(/\s+\S*$/, '')}…` : text;
 }
 
 export function clock(timestamp: number): string {

@@ -1,32 +1,35 @@
 # Situation Monitor
 
-A comprehensive real-time geopolitical intelligence platform that aggregates, analyzes, and visualizes global conflicts, developments, news, market data, and geopolitical events. This is a personal OSINT dashboard built for educational purposes, designed for analysts, researchers, traders, and anyone who needs to stay informed about world events as they unfold.
+A live view of world affairs: what is happening, where, and who is reporting it. It is a static site that reads public sources from the browser, built for educational purposes.
 
 ![Situation Monitor Dashboard](static/ss.png)
 
 ## Features
 
-- **Multi-source News Aggregation** - Real-time news from Reuters, AP, Foreign Affairs, CSIS, Brookings, and more
-- **Live Market & Commodity Data** - Stock prices, commodities, cryptocurrencies via Finnhub
-- **Interactive Global Map** - Visual representation of conflicts and geopolitical hotspots
-- **Real-time Conflict Tracking** - GDELT Project integration for conflict monitoring
-- **Sentiment & Narrative Analysis** - ML-powered analysis of news narratives and sentiment
-- **Custom Keyword Monitors** - Create alerts for specific topics and events
-- **World Leader Tracking** - Track statements and activities of key global figures
-- **Pattern Correlation Analysis** - Discover correlations between events and market movements
-- **Prediction Markets** - Top Polymarket markets by 24h volume
+- **Overview** - World map colored by watch level, headlines or travel advice, with disaster alerts, strategic sites, a 24-hour timeline and the latest stories
+- **Stories** - Headlines about the same event grouped into one story, showing which outlets carried it and when, filtered by kind of event
+- **Topics** - Hour-by-hour heatmap of twenty tracked topics
+- **Countries** - 193 countries with news, watch level, travel advice, disasters, prediction markets and World Bank figures
+- **Markets** - Prices, Polymarket odds and new US government contracts
+- **Watchlist** - Countries and words you follow, with optional browser notifications
+
+Watch levels are a rule of thumb for where to look first, not a forecast. Each one lists its reasons. Places and kinds of event are read from headlines, so some will be wrong.
+
+The earlier dashboard is at `/classic` and the design previews are at `/designs`.
 
 ## Tech Stack
 
 - **Frontend**: SvelteKit, TypeScript, Tailwind CSS
 - **Build**: Vite, PostCSS
 - **Testing**: Vitest, Playwright
-- **Data Sources**: 
-  - GDELT Project (conflicts)
-  - Finnhub (financial data)
-  - CoinGecko (crypto prices)
-  - Polymarket Gamma API (prediction markets)
-  - Multiple news sources via proxy
+- **Data Sources**:
+  - News feeds and Polymarket, through a Cloudflare Worker proxy
+  - GDELT (worldwide news index)
+  - GDACS (disaster alerts)
+  - GOV.UK (travel advice, Open Government Licence)
+  - Wikipedia current events (CC BY-SA 4.0)
+  - World Bank (country figures, CC BY 4.0), saved in the repository
+  - CoinGecko, Finnhub and USAspending
 
 ## Getting Started
 
@@ -77,6 +80,9 @@ npm run build
 
 # Preview production build
 npm run preview
+
+# Update the saved country figures and travel advice
+node scripts/update-countries.mjs
 ```
 
 ## Project Structure

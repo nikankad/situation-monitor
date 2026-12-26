@@ -19,8 +19,8 @@
 		lastDay,
 		sum,
 		topicRows
-	} from './derive';
-	import type { DesignProps } from './types';
+	} from '$lib/monitor/derive';
+	import type { DesignProps } from '$lib/monitor/types';
 
 	let {
 		news,

@@ -19,7 +19,7 @@ npm run check        # TypeScript type checking
 npm run check:watch  # Type checking in watch mode
 npm run test         # Run Vitest in watch mode
 npm run test:unit    # Run unit tests once
-npm run test:e2e     # Run Playwright E2E tests (requires preview server)
+npm run test:e2e     # Run Playwright E2E tests on the last build (CHROMIUM_PATH picks a browser)
 npm run lint         # ESLint + Prettier check
 npm run format       # Auto-format with Prettier
 ```
@@ -36,6 +36,8 @@ npm run format       # Auto-format with Prettier
 
 ### Core Directories (`src/lib/`)
 
+- **`monitor/`** - The main site: live data, country tagging, watch levels, and its UI in `monitor/ui/`
+- **`designs/`** - Seven earlier design previews at `/designs`, on the same live data
 - **`analysis/`** - Pattern correlation, narrative tracking, main character detection across news items
 - **`api/`** - Data fetching from GDELT, RSS feeds, market APIs, CoinGecko
 - **`components/`** - Svelte components organized into layout/, panels/, modals/, common/
@@ -55,7 +57,22 @@ $config     → src/lib/config
 $types      → src/lib/types
 ```
 
+### Routes
+
+- `(monitor)/` - The site: `/`, `/stories`, `/topics`, `/countries`, `/markets`, `/watchlist`
+- `classic/` - The earlier panel dashboard. `components/`, `stores/refresh.ts` and most of `services/` serve it
+- `designs/` - Design previews
+
 ## Key Architectural Patterns
+
+### Monitor (`src/lib/monitor/`)
+- `live.svelte.ts` loads feeds, GDELT, prices, prediction markets and contracts, and keeps two days of headlines in localStorage
+- `world.svelte.ts` adds disasters (GDACS), UK travel advice (GOV.UK) and Wikipedia's current events, and derives stories, countries and watch levels. Pages read from it
+- `names.ts` lists how headlines name each country (case-sensitive, whole words); `events.ts` sorts headlines by kind and drops those not about world affairs
+- `level.ts` holds the watch level rules. Every point must come with a reason the reader can see
+- `data/*.json` is written by `node scripts/update-countries.mjs`; don't edit it by hand
+- Sources other than RSS and Polymarket are called straight from the browser. A source that fails must leave the page working and show in the Sources dialog
+- Avoid Tailwind utility names (`grid`, `hidden`, `table`) as class names in components
 
 ### Service Layer (`src/lib/services/`)
 All HTTP requests go through `ServiceClient` which integrates:

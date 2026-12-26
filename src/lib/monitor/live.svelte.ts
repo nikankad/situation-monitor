@@ -16,7 +16,7 @@ import {
 import { fetchGdeltNews, fetchRssFeed, fetchRssNews, NEWS_CATEGORIES } from '$lib/api/news';
 import { fetchCoverageTimeline, type CoveragePoint } from '$lib/api/timeline';
 import { CORRELATION_TOPICS, containsAlertKeyword } from '$lib/config';
-import { EXTRA_FEEDS } from '$lib/config/feeds';
+import { EXTRA_FEEDS, FEEDS } from '$lib/config/feeds';
 import { keywordsStore } from '$lib/stores';
 import type { MarketItem, NewsCategory, NewsItem } from '$lib/types';
 import { historyEnd, isComplete, topicRows } from './derive';
@@ -83,6 +83,9 @@ class LiveData {
 	ready = $state(false);
 	updated = $state<number | null>(null);
 	marketsLoaded = $state(false);
+	miscLoaded = $state(false);
+	/** Headlines each feed returned last time; 0 means it didn't answer. */
+	feeds = $state.raw<Record<string, number>>({});
 
 	/** GDELT counts, when enough topics have them without gaps. They may end hours ago. */
 	history = $derived(
@@ -181,6 +184,10 @@ class LiveData {
 			...EXTRA_FEEDS.map((f) => fetchRssFeed(f.url, f.name, f.category))
 		]);
 		const items = results.flat();
+		const names = NEWS_CATEGORIES.flatMap((c) => FEEDS[c].map((f) => f.name));
+		this.feeds = Object.fromEntries(
+			names.map((name) => [name, items.filter((i) => i.source === name).length])
+		);
 		if (items.length > 0) {
 			this.addNews(items);
 			this.updated = Date.now();
@@ -257,9 +264,15 @@ class LiveData {
 	}
 
 	private async loadMisc(): Promise<void> {
-		const [predictions, contracts] = await Promise.all([fetchPolymarket(), fetchGovContracts()]);
-		if (predictions.length > 0) this.predictions = predictions;
-		if (contracts.length > 0) this.contracts = contracts;
+		await Promise.all([
+			fetchPolymarket().then((found) => {
+				if (found.length > 0) this.predictions = found;
+			}),
+			fetchGovContracts().then((found) => {
+				if (found.length > 0) this.contracts = found;
+			})
+		]);
+		this.miscLoaded = true;
 	}
 }
 

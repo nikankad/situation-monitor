@@ -15,8 +15,8 @@
 		historyEnd,
 		movers,
 		topicRows
-	} from './derive';
-	import type { DesignProps } from './types';
+	} from '$lib/monitor/derive';
+	import type { DesignProps } from '$lib/monitor/types';
 
 	interface Props extends DesignProps {
 		/** When the reader last looked, in ms. */
