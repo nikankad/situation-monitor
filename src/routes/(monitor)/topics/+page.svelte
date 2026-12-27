@@ -2,11 +2,56 @@
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
-	import { count, historyEnd, hourLabel, topicRows, type TopicRow } from '$lib/monitor/derive';
+	import {
+		count,
+		historyEnd,
+		hourLabel,
+		hourlyCounts,
+		topicRows,
+		type TopicRow
+	} from '$lib/monitor/derive';
 	import { live } from '$lib/monitor/live.svelte';
+	import { KINDS, SERIOUS, type Kind } from '$lib/monitor/events';
+	import { country } from '$lib/monitor/countries';
+	import Attention from '$lib/monitor/ui/Attention.svelte';
+	import BarList from '$lib/monitor/ui/BarList.svelte';
+	import HourGrid from '$lib/monitor/ui/HourGrid.svelte';
 	import HourChart from '$lib/monitor/ui/HourChart.svelte';
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
-	import { world } from '$lib/monitor/world.svelte';
+	import { tagsFor, world } from '$lib/monitor/world.svelte';
+
+	const open = (code: string) => void goto(`${base}/?country=${code}`);
+	const search = (words: string) => void goto(`${base}/stories?q=${encodeURIComponent(words)}`);
+
+	const busiest = $derived(
+		[...world.rows].sort((a, b) => b.headlines - a.headlines).filter((r) => r.headlines > 0)
+	);
+	const rising = $derived(
+		[...world.rising]
+			.sort((a, b) => b.recent - a.recent)
+			.map((r) => ({
+				key: r.name,
+				name: r.name,
+				value: r.recent,
+				note: r.expected < 0.5 ? 'new' : `usual ${Math.round(r.expected)}`
+			}))
+	);
+	const pairs = $derived(
+		world.pairs.slice(0, 14).map((p) => ({
+			key: p.a + p.b,
+			name: `${country(p.a)?.name} and ${country(p.b)?.name}`,
+			value: p.stories,
+			part: p.serious
+		}))
+	);
+	const kinds = $derived(
+		(Object.keys(KINDS) as Kind[])
+			.map((kind) => {
+				const items = world.feed.filter((i) => tagsFor(i.title).kinds.includes(kind));
+				return { kind, total: items.length, hourly: hourlyCounts(items, live.now) };
+			})
+			.sort((a, b) => b.total - a.total)
+	);
 
 	const history = $derived(live.history);
 	const end = $derived(historyEnd(history, live.now));
@@ -22,7 +67,7 @@
 	/** Color step from 0 to 4. Worldwide counts compare each hour with the topic's own average. */
 	function step(row: TopicRow, n: number): number {
 		if (n === 0) return 0;
-		if (row.unit === 'headlines') return Math.min(4, n);
+		if (row.unit === 'headlines') return Math.min(4, Math.ceil(n / 2));
 		const average = row.hourly.reduce((a, b) => a + b, 0) / row.hourly.length;
 		const ratio = n / average;
 		return ratio < 0.7 ? 1 : ratio < 1.1 ? 2 : ratio < 1.6 ? 3 : 4;
@@ -31,7 +76,7 @@
 	const legend = $derived(
 		history
 			? ['None', 'Below average', 'About average', 'Above average', 'Far above']
-			: ['None', '1', '2', '3', '4 or more']
+			: ['None', '1–2', '3–4', '5–6', '7 or more']
 	);
 
 	function change(row: TopicRow): string {
@@ -46,11 +91,71 @@
 <div class="page">
 	<div class="page-head">
 		<div>
-			<h1>Topics</h1>
+			<h1>Trends</h1>
+			<p>What the last 24 hours of world news are about, and what is changing.</p>
+		</div>
+	</div>
+
+	{#if world.feed.length > 0}
+		<section class="wide" aria-label="Where the attention is">
+			<h2>Where the attention is</h2>
+			<p class="facts">Bigger means more headlines. Select a country to open it.</p>
+			<Attention rows={busiest.slice(0, 60)} onpick={open} />
+		</section>
+
+		<div class="three">
+			<section aria-label="Names on the rise">
+				<h2>Names on the rise</h2>
+				<p class="facts">Headlines in the last 6 hours, next to what is usual today.</p>
+				{#if rising.length > 0}
+					<BarList rows={rising} label="Names on the rise" onpick={search} />
+				{:else}
+					<p class="empty">Nothing stands out from the rest of the day.</p>
+				{/if}
+			</section>
+			<section aria-label="Named together">
+				<h2>Named together</h2>
+				<p class="facts">Stories that mention both countries. Orange is conflict or unrest.</p>
+				<BarList rows={pairs} label="Countries named together" />
+			</section>
+			<section aria-label="Countries by the hour">
+				<h2>Countries by the hour</h2>
+				<p class="facts">When each country was in the news.</p>
+				<HourGrid
+					rows={busiest.slice(0, 16).map((r) => ({ key: r.code, name: r.name, hourly: r.hourly }))}
+					now={live.now}
+					onpick={open}
+				/>
+			</section>
+		</div>
+
+		<section class="wide" aria-label="Kinds of event">
+			<h2>Kinds of event</h2>
+			<p class="facts">Headlines per hour. Each chart has its own scale.</p>
+			<div class="kinds">
+				{#each kinds as k (k.kind)}
+					<a href="{base}/stories?kind={k.kind}">
+						<h3>{KINDS[k.kind]} <span>{k.total}</span></h3>
+						<HourChart
+							counts={k.hourly}
+							marked={SERIOUS.has(k.kind) ? k.hourly : undefined}
+							now={live.now}
+							height={48}
+							label={KINDS[k.kind]}
+						/>
+					</a>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	<div class="page-head">
+		<div>
+			<h2>Tracked topics</h2>
 			<p>
 				{history
 					? 'Articles worldwide each hour, counted by GDELT.'
-					: 'Headlines each hour in the news feeds. Early hours may be low, because some feeds only list their newest items.'}
+					: 'Headlines each hour from all outlets.'}
 			</p>
 		</div>
 		<ul class="legend" aria-label={history ? 'Articles per hour' : 'Headlines per hour'}>
@@ -126,6 +231,41 @@
 </div>
 
 <style>
+	.wide,
+	.three {
+		margin-bottom: 48px;
+	}
+
+	.three {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr);
+		gap: 40px 48px;
+	}
+
+	.kinds {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 28px 40px;
+	}
+
+	.kinds a:hover {
+		text-decoration: none;
+	}
+
+	.kinds a:hover h3 {
+		text-decoration: underline;
+	}
+
+	.kinds h3 {
+		margin-bottom: 8px;
+		font-size: 14px;
+		font-weight: 500;
+	}
+
+	.kinds span {
+		color: var(--ink-3);
+	}
+
 	.columns {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 400px;
@@ -259,6 +399,7 @@
 	}
 
 	@media (max-width: 1100px) {
+		.three,
 		.columns {
 			grid-template-columns: minmax(0, 1fr);
 			gap: 32px;

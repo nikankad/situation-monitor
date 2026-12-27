@@ -1,10 +1,13 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
+import { OUTLETS } from '../../src/lib/config/outlets';
 
 /** Headlines each feed address returns. Everything else on the network fails, as in an outage. */
 const FEEDS: Record<string, string[]> = {
 	aljazeera: [
 		'Russia resumes strikes across Ukraine after ceasefire ends',
 		'Russian drones hit Kharkiv power plant',
+		'Russian missile kills five in Odesa market',
+		'Russian army shells village near Sumy',
 		'Thousands protest in Bangladesh over election delay',
 		'Manchester United win Premier League match'
 	],
@@ -55,8 +58,35 @@ async function mockNetwork(page: Page) {
 	);
 }
 
+/** Outlets' posts, as the stream sends them. */
+let stream: WebSocketRoute;
+let posts = 0;
+
+function post(did: string, title: string, minutesAgo = 0) {
+	const time = Date.now() - minutesAgo * 60 * 1000;
+	stream.send(
+		JSON.stringify({
+			did,
+			time_us: time * 1000,
+			commit: {
+				operation: 'create',
+				rkey: `post${posts++}`,
+				record: {
+					text: title,
+					createdAt: new Date(time).toISOString(),
+					embed: { external: { title, uri: `https://example.com/${posts}` } }
+				}
+			}
+		})
+	);
+}
+const [FIRST, SECOND] = [...OUTLETS.keys()];
+
 test.beforeEach(async ({ page }) => {
 	await mockNetwork(page);
+	await page.routeWebSocket(/jetstream/, (socket) => {
+		stream = socket;
+	});
 });
 
 const stories = (page: Page) => page.getByRole('region', { name: 'Stories' });
@@ -66,6 +96,7 @@ test('overview groups the news and ranks countries', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
 		'Russia is at the critical level.'
 	);
+	await stories(page).getByRole('button', { name: 'Top' }).click();
 	await expect(stories(page).getByText('2 outlets')).toBeVisible();
 	await expect(stories(page).getByText('Premier League')).toHaveCount(0);
 	const side = page.getByRole('region', { name: 'Countries' });
@@ -98,10 +129,55 @@ test('search opens from the keyboard and goes to a country', async ({ page }) =>
 	await expect(page.getByRole('region', { name: 'Ethiopia' })).toBeVisible();
 });
 
+test('headlines appear as outlets post them', async ({ page }) => {
+	await page.goto('./live');
+	const list = page.getByRole('region', { name: 'Headlines' });
+	await expect(list.getByText('Kharkiv')).toBeVisible();
+	await expect(page.getByRole('button', { name: /^Live, / })).toBeVisible();
+	post(FIRST, 'Kenya hosts peace talks between Sudan rivals');
+	await expect(list.getByRole('link').first()).toContainText('Kenya hosts peace talks');
+	post(FIRST, 'Ten best films to watch this winter');
+	post('did:plc:stranger', 'Kenya declares war on everyone, says stranger');
+
+	await page.getByRole('button', { name: 'Pause' }).click();
+	post(SECOND, 'Venezuela president meets Colombia envoy');
+	const more = page.getByRole('button', { name: '1 new headline' });
+	await expect(more).toBeVisible();
+	await expect(list.getByText('Venezuela president')).toHaveCount(0);
+	await more.click();
+	await expect(list.getByRole('link').first()).toContainText('Venezuela president');
+	await expect(list.getByText('best films')).toHaveCount(0);
+	await expect(list.getByText('stranger')).toHaveCount(0);
+});
+
+test('the live list holds still while reading further down', async ({ page }) => {
+	await page.goto('./live');
+	const list = page.getByRole('region', { name: 'Headlines' });
+	await expect(list.getByText('Kharkiv')).toBeVisible();
+	for (let i = 0; i < 40; i++) post(FIRST, `Iran and Iraq sign border deal number ${i}`, i + 1);
+	await expect(list.getByText('number 39')).toBeVisible();
+	await list.getByText('number 39').scrollIntoViewIfNeeded();
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(500);
+	const before = await list.getByText('number 39').boundingBox();
+	post(SECOND, 'Venezuela president meets Colombia envoy');
+	const more = page.getByRole('button', { name: '1 new headline' });
+	await expect(more).toBeInViewport();
+	expect((await list.getByText('number 39').boundingBox())?.y).toBe(before?.y);
+	await more.click();
+	await expect(list.getByText('Venezuela president')).toBeInViewport();
+});
+
+test('trends open the country they show', async ({ page }) => {
+	await page.goto('./topics');
+	const map = page.getByRole('region', { name: 'Where the attention is' });
+	await map.getByRole('button', { name: /^Russia, / }).click();
+	await expect(page.getByRole('region', { name: 'Russia' })).toBeVisible();
+});
+
 test('stories can be filtered by kind and word', async ({ page }) => {
 	await page.goto('./stories');
 	const list = stories(page).getByRole('article');
-	await expect(list).toHaveCount(4);
+	await expect(list).toHaveCount(6);
 	await page.getByRole('button', { name: /^Unrest/ }).click();
 	await expect(list).toHaveCount(1);
 	await expect(page).toHaveURL(/kind=unrest/);
@@ -110,7 +186,7 @@ test('stories can be filtered by kind and word', async ({ page }) => {
 	await expect(list).toHaveCount(1);
 	await page.getByLabel('Filter by word or outlet').fill('');
 	await page.getByLabel('Include other news').check();
-	await expect(list).toHaveCount(6);
+	await expect(list).toHaveCount(8);
 });
 
 test('the watchlist is kept after a reload', async ({ page }) => {
@@ -150,7 +226,7 @@ test('a new story on the watchlist sends a notification', async ({ page }) => {
 	await page.getByRole('button', { name: 'Turn on notifications' }).click();
 	await expect(page.getByRole('button', { name: 'Notifications on' })).toBeVisible();
 	await page.goto('./stories');
-	await expect(stories(page).getByRole('article')).toHaveCount(4);
+	await expect(stories(page).getByRole('article')).toHaveCount(6);
 
 	const headline = 'Kenya hosts peace talks';
 	await page.route(
@@ -194,7 +270,16 @@ test('says so when nothing loads', async ({ page }) => {
 for (const width of [360, 768, 1280]) {
 	test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 800 });
-		for (const path of ['', 'stories', 'topics', 'countries', 'markets', 'watchlist']) {
+		for (const path of [
+			'',
+			'live',
+			'stories',
+			'topics',
+			'countries',
+			'alerts',
+			'markets',
+			'watchlist'
+		]) {
 			await page.goto(`./${path}`);
 			await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
 			const extra = await page.evaluate(

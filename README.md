@@ -6,11 +6,13 @@ A live view of world affairs: what is happening, where, and who is reporting it.
 
 ## Features
 
-- **Overview** - World map colored by watch level, headlines or travel advice, with disaster alerts, strategic sites, a 24-hour timeline and the latest stories
+- **Overview** - World map colored by watch level, headlines or travel advice, with links between countries in the same stories, disaster alerts, strategic sites, a 24-hour timeline and headlines as they arrive
+- **Live** - Running feed from about a hundred outlets, filtered by region, kind of event or word
 - **Stories** - Headlines about the same event grouped into one story, showing which outlets carried it and when, filtered by kind of event
-- **Topics** - Hour-by-hour heatmap of twenty tracked topics
+- **Trends** - Which countries get the attention, names on the rise, countries named together, and hour-by-hour charts of countries, kinds of event and tracked topics
 - **Countries** - 193 countries with news, watch level, travel advice, disasters, prediction markets and World Bank figures
-- **Markets** - Prices, Polymarket odds and new US government contracts
+- **Alerts** - Disasters, earthquakes, disease outbreaks and software under attack
+- **Markets** - Metals, crypto, currencies and stocks, Polymarket odds and new US government contracts
 - **Watchlist** - Countries and words you follow, with optional browser notifications
 
 Watch levels are a rule of thumb for where to look first, not a forecast. Each one lists its reasons. Places and kinds of event are read from headlines, so some will be wrong.
@@ -23,9 +25,12 @@ The earlier dashboard is at `/classic` and the design previews are at `/designs`
 - **Build**: Vite, PostCSS
 - **Testing**: Vitest, Playwright
 - **Data Sources**:
+  - Bluesky (outlets' own accounts, streamed live; the list is in `src/lib/config/outlets.ts`)
   - News feeds and Polymarket, through a Cloudflare Worker proxy
   - GDELT (worldwide news index)
   - GDACS (disaster alerts)
+  - USGS (earthquakes), WHO (outbreaks) and CISA (exploited software)
+  - Frankfurter (European Central Bank exchange rates)
   - GOV.UK (travel advice, Open Government Licence)
   - Wikipedia current events (CC BY-SA 4.0)
   - World Bank (country figures, CC BY 4.0), saved in the repository

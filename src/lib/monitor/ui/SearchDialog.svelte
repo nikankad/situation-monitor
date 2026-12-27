@@ -71,6 +71,11 @@
 		} else if (!open && dialog?.open) dialog.close();
 	});
 
+	/** The event comes a moment after closing, when the search may already be open again. */
+	function closed() {
+		if (!dialog?.open) open = false;
+	}
+
 	function choose(result: Result | undefined) {
 		if (!result) return;
 		open = false;
@@ -96,7 +101,7 @@
 <dialog
 	bind:this={dialog}
 	aria-label="Search"
-	onclose={() => (open = false)}
+	onclose={closed}
 	onclick={(e) => e.target === dialog && (open = false)}
 >
 	<div class="box">

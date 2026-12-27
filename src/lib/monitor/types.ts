@@ -2,8 +2,12 @@ import type { Contract, Prediction } from '$lib/api';
 import type { CoveragePoint } from '$lib/api/timeline';
 import type { MarketItem, NewsItem } from '$lib/types';
 
-/** A headline that knows which story it belongs to. Without one, headlines match on their text. */
-export type StoryItem = NewsItem & { story?: string };
+export type StoryItem = NewsItem & {
+	/** The story it belongs to. Without one, headlines match on their text. */
+	story?: string;
+	/** The outlet marked it as breaking news */
+	urgent?: boolean;
+};
 
 /** Worldwide article counts for each topic id. */
 export type CoverageHistory = Record<string, CoveragePoint[]>;

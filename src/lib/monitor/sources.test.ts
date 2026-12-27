@@ -4,6 +4,8 @@ import { fetchDayLog, pageFor, parseDayLog } from './daylog';
 import { parseGdacs } from './disasters';
 import { watchLevel } from './level';
 import { chance, outcomesOf } from './odds';
+import { parseCoins, parseRates } from './prices';
+import { parseExploited, parseOutbreaks, parseQuakes } from './signals';
 import { splitWords } from './watch.svelte';
 
 const DAY = Date.UTC(2026, 11, 25);
@@ -23,13 +25,13 @@ describe('watchLevel', () => {
 	});
 
 	it('is critical with a travel warning and several conflict stories', () => {
-		const result = watchLevel({ ...quiet, advice: 4, seriousStories: 3, confirmed: true });
+		const result = watchLevel({ ...quiet, advice: 4, seriousStories: 4, confirmed: true });
 		expect(result.level).toBe(3);
 		expect(result.reasons).toHaveLength(3);
 	});
 
-	it('is never critical on one story', () => {
-		expect(watchLevel({ ...quiet, advice: 4, seriousStories: 1, confirmed: true }).level).toBe(2);
+	it('is not critical on a few stories', () => {
+		expect(watchLevel({ ...quiet, advice: 4, seriousStories: 3, confirmed: true }).level).toBe(2);
 	});
 
 	it('stays at elevated on news alone', () => {
@@ -166,6 +168,91 @@ describe('prediction markets', () => {
 		expect(outcomesOf(question([{ title: 'No', price: 0.997 }, yes]))).toEqual([yes]);
 		expect(chance(0.003)).toBe('under 1%');
 		expect(chance(0.5)).toBe('50%');
+	});
+});
+
+describe('prices', () => {
+	it('turns units per dollar into each currency’s own gain or loss', () => {
+		const found = parseRates({
+			rates: { '2026-12-24': { EUR: 0.8, TRY: 50 }, '2026-11-25': { EUR: 1, TRY: 40 } }
+		});
+		expect(found.map((c) => [c.code, Math.round(c.change)])).toEqual([
+			['TRY', -20],
+			['EUR', 25]
+		]);
+		expect(found[0]).toMatchObject({ rate: 50, day: '2026-12-24' });
+	});
+
+	it('drops one-off spikes from the metal tokens only', () => {
+		const row = (id: string) => ({
+			id,
+			symbol: 'x',
+			current_price: 40,
+			price_change_24h: 0,
+			price_change_percentage_24h: 0,
+			high_24h: null,
+			low_24h: null,
+			sparkline_in_7d: { price: [40, 40, 90, 40, 40] }
+		});
+		const [silver, bitcoin] = parseCoins([row('bitcoin'), row('kinesis-silver')], DAY);
+		expect(silver.history?.map((p) => p.price)).toEqual([40, 40, 40, 40, 40]);
+		expect(bitcoin.history?.map((p) => p.price)).toContain(90);
+	});
+});
+
+describe('alerts', () => {
+	it('splits WHO titles into disease and place', () => {
+		const notice = (Title: string, OverrideTitle: string | null = null) => ({
+			Title,
+			OverrideTitle,
+			PublicationDate: '2026-12-20T16:32:44Z',
+			UrlName: 'x'
+		});
+		const found = parseOutbreaks({
+			value: [
+				notice('Nipah virus infection-India'),
+				notice('Mpox clade Ia-Germany', 'Mpox clade Ia, Germany'),
+				notice('Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo'),
+				notice('Yellow fever - WHO African Region')
+			]
+		});
+		expect(found.map((o) => [o.disease, o.where])).toEqual([
+			['Nipah virus infection', 'India'],
+			['Mpox clade Ia', 'Germany'],
+			['Ebola disease caused by Bundibugyo virus', 'DR Congo'],
+			['Yellow fever', 'WHO African Region']
+		]);
+	});
+
+	it('reads earthquakes, newest first', () => {
+		const quake = (id: string, time: number) => ({
+			id,
+			properties: { mag: 5.5, place: null, time, tsunami: 1, url: '' },
+			geometry: { coordinates: [120, -5, 639] as [number, number, number] }
+		});
+		const found = parseQuakes({ features: [quake('a', 1), quake('b', 2)] });
+		expect(found.map((q) => q.id)).toEqual(['b', 'a']);
+		expect(found[0]).toMatchObject({ lon: 120, lat: -5, depth: 639, tsunami: true });
+	});
+
+	it('names a product once', () => {
+		const [found] = parseExploited({
+			vulnerabilities: [
+				{
+					cveID: 'CVE-1',
+					vendorProject: 'Acronis',
+					product: 'Acronis Backup',
+					vulnerabilityName: 'Acronis Backup Improper Authorization Vulnerability',
+					dateAdded: '2026-12-18',
+					knownRansomwareCampaignUse: 'Known'
+				}
+			]
+		});
+		expect(found).toMatchObject({
+			product: 'Acronis Backup',
+			what: 'Improper Authorization',
+			ransomware: true
+		});
 	});
 });
 

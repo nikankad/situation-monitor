@@ -10,13 +10,13 @@
 		hasPublishTime,
 		hourBin,
 		hourLabel,
-		hourlyCounts,
-		movers
+		hourlyCounts
 	} from '$lib/monitor/derive';
 	import { SERIOUS, kindsOf } from '$lib/monitor/events';
 	import { live } from '$lib/monitor/live.svelte';
 	import CountryPanel from '$lib/monitor/ui/CountryPanel.svelte';
 	import HourChart from '$lib/monitor/ui/HourChart.svelte';
+	import LiveFeed from '$lib/monitor/ui/LiveFeed.svelte';
 	import LevelTag from '$lib/monitor/ui/LevelTag.svelte';
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
 	import WorldMap, { MEASURES, type Measure } from '$lib/monitor/ui/WorldMap.svelte';
@@ -27,7 +27,8 @@
 	let measure = $state<Measure>('level');
 	let showDisasters = $state(true);
 	let showSites = $state(false);
-	let order = $state<'latest' | 'top'>('latest');
+	let showLinks = $state(true);
+	let order = $state<'live' | 'top'>('live');
 	let hour = $state<number | null>(null);
 
 	const code = $derived(page.url.searchParams.get('country'));
@@ -46,8 +47,11 @@
 			live.now
 		)
 	);
+	const inHour = $derived(
+		hour === null ? world.feed : world.feed.filter((i) => hourBin(i.timestamp, live.now) === hour)
+	);
 	const feed = $derived(
-		(order === 'latest' ? world.latest : world.stories).filter(
+		world.stories.filter(
 			(s) =>
 				hour === null ||
 				s.items.some((i) => hasPublishTime(i) && hourBin(i.timestamp, live.now) === hour)
@@ -62,7 +66,7 @@
 	}
 	const alerts = $derived(world.disasters.filter((d) => d.alert !== 'Green'));
 
-	const prices = $derived(movers(live.markets).slice(0, 5));
+	const prices = $derived(live.markets.slice(0, 4));
 
 	const names = (list: string[]) =>
 		list.length < 2 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
@@ -78,29 +82,31 @@
 <div class="overview">
 	<section class="feed" aria-label="Stories">
 		<div class="head">
-			<h2>{hour === null ? 'Stories' : `Stories from ${hourLabel(hour, live.now)}`}</h2>
+			<h2>{hour === null ? 'Headlines' : `Headlines from ${hourLabel(hour, live.now)}`}</h2>
 			{#if hour !== null}
 				<button class="clear" onclick={() => (hour = null)}>Show all</button>
 			{:else}
 				<div class="segments" role="group" aria-label="Order">
-					<button aria-pressed={order === 'latest'} onclick={() => (order = 'latest')}
-						>Latest</button
-					>
+					<button aria-pressed={order === 'live'} onclick={() => (order = 'live')}>Live</button>
 					<button aria-pressed={order === 'top'} onclick={() => (order = 'top')}>Top</button>
 				</div>
 			{/if}
 		</div>
-		{#each feed.slice(0, FEED) as story (story.id)}
-			<StoryItem {story} oncountry={pick} />
+		{#if order === 'live' && inHour.length > 0}
+			{#key hour}<LiveFeed items={inHour} compact oncountry={pick} />{/key}
 		{:else}
-			<p class="empty">
-				{live.ready
-					? 'No headlines arrived. The news feeds may be down; the page keeps trying every five minutes.'
-					: 'Loading headlines…'}
-			</p>
-		{/each}
-		{#if feed.length > FEED}
-			<p class="more"><a href="{base}/stories">All {feed.length} stories</a></p>
+			{#each feed.slice(0, FEED) as story (story.id)}
+				<StoryItem {story} oncountry={pick} />
+			{:else}
+				<p class="empty">
+					{live.ready
+						? 'No headlines arrived. The news feeds may be down; the page keeps trying every five minutes.'
+						: 'Loading headlines…'}
+				</p>
+			{/each}
+			{#if feed.length > FEED}
+				<p class="more"><a href="{base}/stories">All {feed.length} stories</a></p>
+			{/if}
 		{/if}
 	</section>
 
@@ -111,6 +117,17 @@
 				{world.headlines.length} headlines about world affairs from {world.outlets} outlets in 24 hours{#if world.newCount > 0},
 					{world.newCount} new {world.newCount === 1 ? 'story' : 'stories'} since your last visit{/if}.
 			</p>
+			{#if world.rising.length > 0}
+				<p class="rising">
+					On the rise
+					{#each world.rising.slice(0, 7) as r (r.name)}
+						<a
+							href="{base}/stories?q={encodeURIComponent(r.name)}"
+							title="{r.recent} headlines in 6 hours, from {r.outlets} outlets">{r.name}</a
+						>
+					{/each}
+				</p>
+			{/if}
 		</div>
 		<div class="controls">
 			<div class="segments" role="group" aria-label="Color countries by">
@@ -120,6 +137,7 @@
 					>
 				{/each}
 			</div>
+			<label><input type="checkbox" bind:checked={showLinks} />Links</label>
 			<label><input type="checkbox" bind:checked={showDisasters} />Disasters</label>
 			<label><input type="checkbox" bind:checked={showSites} />Strategic sites</label>
 		</div>
@@ -130,6 +148,8 @@
 				{measure}
 				{showDisasters}
 				{showSites}
+				pairs={showLinks ? world.pairs.slice(0, 14) : []}
+				arrivals={live.arrivals}
 				selected={selected?.code ?? null}
 				onselect={pick}
 			/>
@@ -252,6 +272,29 @@
 	.lead p {
 		margin-top: 6px;
 		color: var(--ink-2);
+	}
+
+	.lead .rising {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 8px;
+		margin-top: 12px;
+		max-height: 27px;
+		overflow: hidden;
+	}
+
+	.rising a {
+		padding: 2px 10px;
+		border-radius: 13px;
+		background: var(--raise);
+		color: var(--ink);
+		line-height: 22px;
+	}
+
+	.rising a:hover {
+		background: var(--line-2);
+		text-decoration: none;
 	}
 
 	.controls {

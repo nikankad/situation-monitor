@@ -48,6 +48,9 @@
 			.filter((e) => findCountries(`${e.topic}. ${e.text}`).includes(row.code))
 			.slice(0, 5)
 	);
+	const outbreaks = $derived(
+		world.outbreaks.filter((o) => o.countries.includes(row.code)).slice(0, 4)
+	);
 	const odds = $derived(
 		live.predictions.filter((p) => findCountries(p.question).includes(row.code)).slice(0, 4)
 	);
@@ -109,6 +112,20 @@
 					<li>
 						<a href={d.url} target="_blank" rel="noopener noreferrer">{d.title}</a>
 						<p class="meta"><span>{d.alert} alert</span><span>started {ago(d.from)}</span></p>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
+
+	{#if outbreaks.length > 0}
+		<div class="block">
+			<h2>Disease outbreaks</h2>
+			<ul class="list">
+				{#each outbreaks as o (o.id)}
+					<li>
+						<a href={o.url} target="_blank" rel="noopener noreferrer">{o.disease}</a>
+						<p class="meta"><span>WHO notice, {ago(o.time)}</span></p>
 					</li>
 				{/each}
 			</ul>

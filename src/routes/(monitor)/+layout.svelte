@@ -15,9 +15,11 @@
 
 	const PAGES = [
 		{ path: '/', name: 'Overview' },
+		{ path: '/live', name: 'Live' },
 		{ path: '/stories', name: 'Stories' },
-		{ path: '/topics', name: 'Topics' },
+		{ path: '/topics', name: 'Trends' },
 		{ path: '/countries', name: 'Countries' },
+		{ path: '/alerts', name: 'Alerts' },
 		{ path: '/markets', name: 'Markets' },
 		{ path: '/watchlist', name: 'Watchlist' }
 	];
@@ -29,7 +31,19 @@
 	const working = $derived(world.sources.filter((s) => s.state === 'ok').length);
 
 	onMount(() => world.start());
-	$effect(() => notifier.check(world.watched, Object.keys(live.feeds).length > 0));
+	// On a phone the menu scrolls sideways, so keep the current page's name in view
+	let menu = $state<HTMLElement>();
+	$effect(() => {
+		menu
+			?.querySelector(`[href="${base}${here}"]`)
+			?.scrollIntoView({ inline: 'center', block: 'nearest' });
+	});
+	$effect(() =>
+		notifier.check(
+			world.watched,
+			Object.keys(live.feeds).length > 0 && live.stream !== 'connecting'
+		)
+	);
 
 	function onkeydown(e: KeyboardEvent) {
 		const typing = (e.target as Element | null)?.closest('input, textarea, select');
@@ -56,7 +70,7 @@
 			</svg>
 			<span>Situation Monitor</span>
 		</a>
-		<nav aria-label="Main">
+		<nav aria-label="Main" bind:this={menu}>
 			{#each PAGES as p (p.path)}
 				<a href="{base}{p.path}" aria-current={here === p.path ? 'page' : undefined}>{p.name}</a>
 			{/each}
@@ -64,8 +78,12 @@
 		<div class="tools">
 			<button class="search" onclick={() => (searching = true)}>Search <kbd>/</kbd></button>
 			<button class="sources" onclick={() => (showSources = true)}>
-				<i class:ok={working > 0}></i>
-				{live.updated ? `Updated ${clock(live.updated)}` : 'Loading'}
+				<i class:ok={working > 0} class:beat={live.stream === 'live'}></i>
+				{#if live.stream === 'live' && live.updated}
+					Live, {clock(live.now)}
+				{:else}
+					{live.updated ? `Updated ${clock(live.updated)}` : 'Loading'}
+				{/if}
 			</button>
 		</div>
 	</header>
@@ -174,7 +192,30 @@
 		background: var(--up);
 	}
 
-	@media (max-width: 1080px) {
+	.sources i.beat {
+		animation: beat 2s ease-out infinite;
+	}
+
+	@keyframes beat {
+		from {
+			box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 60%, transparent);
+		}
+
+		70%,
+		to {
+			box-shadow: 0 0 0 7px transparent;
+		}
+	}
+
+	@media (max-width: 1180px) {
+		.bar {
+			gap: 16px;
+		}
+
+		nav a {
+			padding: 0 9px;
+		}
+
 		.search {
 			width: auto;
 		}
@@ -188,7 +229,7 @@
 		}
 	}
 
-	@media (max-width: 860px) {
+	@media (max-width: 940px) {
 		.bar {
 			padding: 0 16px;
 		}
@@ -206,9 +247,9 @@
 		}
 
 		nav a {
-			flex: 1;
+			flex: 1 0 auto;
 			justify-content: center;
-			padding: 0 7px;
+			padding: 0 11px;
 			font-size: 13px;
 		}
 

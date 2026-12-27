@@ -115,6 +115,15 @@ export function hasPublishTime(item: NewsItem): boolean {
 }
 
 /**
+ * How well a headline can speak for its story. GDELT's are the least tidy, and outlets sometimes
+ * post a sentence from the article, which ends in a full stop or runs long, instead of its title.
+ */
+function clarity(item: NewsItem): number {
+	const sentence = /[.…]$/.test(item.title) || item.title.length > 120;
+	return (hasPublishTime(item) ? 2 : 0) + (sentence ? 0 : 1);
+}
+
+/**
  * Merge articles about the same event. Stories that most outlets wrote up in their own words
  * come first, then those carried by most outlets, then the newest.
  */
@@ -129,10 +138,7 @@ export function groupStories(news: StoryItem[], now: number): Story[] {
 
 	return [...groups.entries()]
 		.map(([id, members]) => {
-			// Headlines from the feeds are cleaner than GDELT's, so they speak for the story
-			const items = [...members].sort(
-				(a, b) => Number(hasPublishTime(b)) - Number(hasPublishTime(a))
-			);
+			const items = [...members].sort((a, b) => clarity(b) - clarity(a));
 			const times = items.map((i) => i.timestamp);
 			return {
 				id,

@@ -1,9 +1,9 @@
 /**
- * Live data for the designs.
+ * Headlines, prices, prediction markets and contracts, kept up to date.
  *
- * Headlines load first and are enough to draw every design. GDELT then adds more outlets and
- * hourly topic counts, slowly, because it accepts one request every few seconds. Headlines are
- * kept for two days in this browser, since most feeds only list their newest few.
+ * New headlines stream in as outlets post them (stream.ts). RSS feeds add outlets that aren't in
+ * the stream, and GDELT adds more outlets and hourly topic counts, slowly, because it accepts one
+ * request every few seconds. Headlines are kept for two days in this browser.
  */
 
 import {
@@ -18,9 +18,11 @@ import { fetchCoverageTimeline, type CoveragePoint } from '$lib/api/timeline';
 import { CORRELATION_TOPICS, containsAlertKeyword } from '$lib/config';
 import { EXTRA_FEEDS, FEEDS } from '$lib/config/feeds';
 import { keywordsStore } from '$lib/stores';
-import type { MarketItem, NewsCategory, NewsItem } from '$lib/types';
+import type { MarketItem, NewsCategory } from '$lib/types';
+import { fetchCoins } from './prices';
 import { historyEnd, isComplete, topicRows } from './derive';
-import { assignStories, nameOutlets, outletKey, tidyTitle } from './stories';
+import { assignStories, nameOutlets, tidyTitle } from './stories';
+import { fetchBacklog, openStream, type StreamState } from './stream';
 import type { CoverageHistory, StoryItem } from './types';
 
 const MINUTE = 60 * 1000;
@@ -33,6 +35,14 @@ const MAX_LAG = 3 * HOUR;
 const MIN_TOPICS = 6;
 /** Stop asking GDELT after this many refusals in a row, until the next round. */
 const MAX_REFUSALS = 3;
+/** The stream can replay this much quickly. After a longer absence, ask each outlet instead. */
+const REPLAY = 2 * HOUR;
+/** Redraw at most this often while headlines pour in. */
+const FLUSH = 1000;
+/** Saving the whole list is slow, so wait for a pause. */
+const SAVE = 20 * 1000;
+/** Browsers allow about five million characters; this many headlines take one or two. */
+const MAX_SAVED = 4000;
 
 const NEWS_KEY = 'designs_news_v1';
 const COUNTS_KEY = 'designs_counts_v1';
@@ -100,6 +110,16 @@ class LiveData {
 			: undefined
 	);
 
+	stream = $state<StreamState>('connecting');
+	/** Outlets that answered when asked for their recent posts. */
+	outletsAnswered = $state(0);
+	/** Headlines that just came in, for the map to point out. */
+	arrivals = $state.raw<StoryItem[]>([]);
+
+	private pending: StoryItem[] = [];
+	private flushing: ReturnType<typeof setTimeout> | undefined;
+	private saving: ReturnType<typeof setTimeout> | undefined;
+	private stopStream: (() => void) | undefined;
 	private users = 0;
 	private timers: ReturnType<typeof setInterval>[] = [];
 	private countingSince = 0;
@@ -108,14 +128,30 @@ class LiveData {
 	start(): () => void {
 		if (this.users++ === 0) this.begin();
 		return () => {
-			if (--this.users === 0) this.timers.forEach(clearInterval);
+			if (--this.users > 0) return;
+			this.timers.forEach(clearInterval);
+			this.stopStream?.();
 		};
 	}
 
 	private begin(): void {
 		this.now = Date.now();
-		this.addNews(read<NewsItem[]>(NEWS_KEY, []));
+		this.addNews(read<StoryItem[]>(NEWS_KEY, []));
 		if (this.news.length > 0) this.ready = true;
+
+		const streamed = this.news.find((i) => i.id.startsWith('sky-'));
+		const gap = this.now - (streamed?.timestamp ?? 0);
+		this.stopStream = openStream(
+			gap < REPLAY && streamed ? streamed.timestamp : this.now - REPLAY / 4,
+			(item) => this.receive([item]),
+			(state) => (this.stream = state)
+		);
+		if (gap >= REPLAY) {
+			void fetchBacklog((items) => {
+				this.outletsAnswered++;
+				this.receive(items);
+			});
+		}
 
 		const saved = Object.entries(read<SavedCounts>(COUNTS_KEY, {}));
 		this.counts = Object.fromEntries(
@@ -139,24 +175,52 @@ class LiveData {
 		];
 	}
 
+	/** Collect headlines for a moment, then add them together. */
+	private receive(items: StoryItem[]): void {
+		this.pending.push(...items);
+		this.flushing ??= setTimeout(() => {
+			this.flushing = undefined;
+			const batch = this.pending;
+			this.pending = [];
+			const known = new Set(this.news.map((i) => i.id));
+			this.addNews(batch);
+			this.ready = true;
+			this.updated = Date.now();
+			this.arrivals = this.news.filter(
+				(i) => i.id.startsWith('sky-') && !known.has(i.id) && this.now - i.timestamp < 3 * MINUTE
+			);
+			this.save();
+		}, FLUSH);
+	}
+
+	private save(): void {
+		this.saving ??= setTimeout(() => {
+			this.saving = undefined;
+			write(NEWS_KEY, this.news.slice(0, MAX_SAVED));
+		}, SAVE);
+	}
+
 	/** Merge new articles in, drop repeats and old ones, and work out the stories again. */
-	private addNews(incoming: NewsItem[]): void {
+	private addNews(incoming: StoryItem[]): void {
 		const now = Date.now();
 		const keywords = keywordsStore.getActiveKeywords();
-		const byLink = new Map<string, NewsItem>();
-		// Feeds before GDELT: a feed has the publish time, GDELT only when it found the article
-		const all = [...incoming, ...this.news].sort(
-			(a, b) => Number(b.id.startsWith('rss-')) - Number(a.id.startsWith('rss-'))
+		const byLink = new Map<string, StoryItem>();
+		// GDELT last: it only knows when it found an article, not when it was published. Then oldest
+		// first, so an article posted again later keeps its first time
+		const all = nameOutlets([...incoming, ...this.news]).sort(
+			(a, b) =>
+				Number(a.id.startsWith('gdelt-')) - Number(b.id.startsWith('gdelt-')) ||
+				a.timestamp - b.timestamp
 		);
 		for (const item of all) {
 			const age = now - item.timestamp;
 			if (NOT_NEWS.has(item.source) || !item.pubDate || age < 0 || age > KEEP_NEWS) continue;
 			const key = item.link.replace(/[?#].*$/, '');
 			// Outlets reissue one article under several addresses
-			const copy = `${outletKey(item.link)} ${item.title.toLowerCase()}`;
+			const copy = `${item.source} ${item.title.toLowerCase()}`;
 			if (byLink.has(key) || byLink.has(copy)) continue;
 			const alert = containsAlertKeyword(item.title, keywords);
-			const kept: NewsItem = {
+			const kept: StoryItem = {
 				id: item.id,
 				title: item.id.startsWith('gdelt-') ? tidyTitle(item.title) : item.title,
 				link: item.link,
@@ -165,12 +229,13 @@ class LiveData {
 				source: item.source,
 				category: item.category,
 				isAlert: alert.isAlert,
-				region: item.region
+				region: item.region,
+				urgent: item.urgent
 			};
 			byLink.set(key, kept);
 			byLink.set(copy, kept);
 		}
-		const kept = nameOutlets([...new Set(byLink.values())]);
+		const kept = [...new Set(byLink.values())];
 		const stories = assignStories(kept);
 		this.news = kept
 			.map((item) => ({ ...item, story: stories.get(item.id) }))
@@ -191,7 +256,7 @@ class LiveData {
 		if (items.length > 0) {
 			this.addNews(items);
 			this.updated = Date.now();
-			write(NEWS_KEY, this.news);
+			this.save();
 		}
 		this.ready = true;
 	}
@@ -212,7 +277,7 @@ class LiveData {
 			if (items.length > 0) {
 				refusals = 0;
 				this.addNews(items);
-				write(NEWS_KEY, this.news);
+				this.save();
 			} else if (++refusals >= MAX_REFUSALS) return;
 		}
 
@@ -242,21 +307,26 @@ class LiveData {
 	}
 
 	private async loadMarkets(): Promise<void> {
-		const data = await fetchAllMarkets();
+		const [data, coins] = await Promise.all([
+			fetchAllMarkets(),
+			fetchCoins(Date.now()).catch(() => [])
+		]);
 		const energy = data.sectors.filter((s) => s.symbol === 'XLE');
 		const fromExchange: MarketItem[] = [
 			...data.indices,
 			...data.commodities,
 			...energy.map((s) => ({ ...s, name: 'Energy sector' }))
 		].map((m) => (FUNDS[m.symbol] ? { ...m, name: `${m.name} (${FUNDS[m.symbol]})` } : m));
-		const crypto: MarketItem[] = data.crypto.map((c) => ({
-			symbol: c.symbol,
-			name: c.name,
-			price: c.current_price,
-			change: c.price_change_24h,
-			changePercent: c.price_change_percentage_24h,
-			type: 'crypto'
-		}));
+		const crypto: MarketItem[] = coins.length
+			? coins
+			: data.crypto.map((c) => ({
+					symbol: c.symbol,
+					name: c.name,
+					price: c.current_price,
+					change: c.price_change_24h,
+					changePercent: c.price_change_percentage_24h,
+					type: 'crypto'
+				}));
 		const priced = [...fromExchange, ...crypto].filter((m) => m.price > 0);
 		// Keep the last good prices if a refresh fails
 		if (priced.length > 0) this.markets = priced;

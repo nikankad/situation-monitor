@@ -24,7 +24,7 @@ export interface LevelInput {
 	disasters: Disaster[];
 }
 
-const ADVICE_POINTS: Record<AdviceLevel, number> = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 3 };
+const ADVICE_POINTS: Record<AdviceLevel, number> = { 0: 0, 1: 1, 2: 1, 3: 2, 4: 4 };
 
 export function watchLevel(input: LevelInput): { level: WatchLevel; reasons: string[] } {
 	const { advice, seriousStories, confirmed, disasters } = input;
@@ -38,11 +38,11 @@ export function watchLevel(input: LevelInput): { level: WatchLevel; reasons: str
 	}
 	const worst = disasters.find((d) => d.alert !== 'Green');
 	if (worst) {
-		onTheGround += worst.alert === 'Red' ? 3 : 1;
+		onTheGround += worst.alert === 'Red' ? 4 : 1;
 		reasons.push(`${worst.alert} disaster alert: ${worst.title}`);
 	}
 	if (seriousStories > 0) {
-		news += seriousStories >= 5 ? 3 : seriousStories >= 2 ? 2 : 1;
+		news += seriousStories >= 15 ? 4 : seriousStories >= 8 ? 3 : seriousStories >= 4 ? 2 : 1;
 		reasons.push(
 			`${seriousStories} conflict, unrest or nuclear ${seriousStories === 1 ? 'story' : 'stories'} in 24 hours`
 		);
@@ -53,9 +53,9 @@ export function watchLevel(input: LevelInput): { level: WatchLevel; reasons: str
 	}
 
 	const points = news + onTheGround;
-	let level: WatchLevel = points >= 5 ? 3 : points >= 3 ? 2 : points >= 2 ? 1 : 0;
-	// One report, however widely carried, isn't enough for the top level
-	if (level === 3 && seriousStories < 2 && worst?.alert !== 'Red') level = 2;
+	let level: WatchLevel = points >= 6 ? 3 : points >= 4 ? 2 : points >= 2 ? 1 : 0;
+	// A few reports, however widely carried, aren't enough for the top level
+	if (level === 3 && seriousStories < 4 && worst?.alert !== 'Red') level = 2;
 	// Capitals are named in stories about wars elsewhere, so news alone never goes past Elevated
 	if (onTheGround === 0 && level > 1) level = 1;
 	return { level, reasons };

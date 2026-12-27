@@ -20,7 +20,7 @@
 		type ZoomTransform
 	} from 'd3';
 	import type { Feature, Geometry, Position } from 'geojson';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { feature } from 'topojson-client';
 	import type { GeometryCollection, Topology } from 'topojson-specification';
 	import { CHOKEPOINTS, MILITARY_BASES, NUCLEAR_SITES } from '$lib/config/map';
@@ -28,7 +28,9 @@
 	import { countryForShape } from '../countries';
 	import type { Disaster } from '../disasters';
 	import { LEVEL_NAMES, type WatchLevel } from '../level';
-	import type { CountryRow } from '../world.svelte';
+	import type { Pair } from '../trends';
+	import type { StoryItem } from '../types';
+	import { tagsFor, type CountryRow } from '../world.svelte';
 
 	interface Props {
 		rows: Map<string, CountryRow>;
@@ -36,11 +38,25 @@
 		measure: Measure;
 		showDisasters: boolean;
 		showSites: boolean;
+		/** Countries named in the same stories, to join with lines */
+		pairs?: Pair[];
+		/** Headlines that just came in, to point out where they are about */
+		arrivals?: StoryItem[];
 		selected: string | null;
 		onselect: (code: string) => void;
 	}
 
-	let { rows, disasters, measure, showDisasters, showSites, selected, onselect }: Props = $props();
+	let {
+		rows,
+		disasters,
+		measure,
+		showDisasters,
+		showSites,
+		pairs = [],
+		arrivals = [],
+		selected,
+		onselect
+	}: Props = $props();
 
 	// Corners and edges of the area to show; leaves out Antarctica and the high Arctic
 	const FRAME: GeoPermissibleObjects = {
@@ -116,7 +132,7 @@
 	});
 
 	function newsStep(headlines: number): number {
-		return headlines === 0 ? 0 : headlines < 3 ? 1 : headlines < 7 ? 2 : headlines < 15 ? 3 : 4;
+		return headlines === 0 ? 0 : headlines < 5 ? 1 : headlines < 15 ? 2 : headlines < 40 ? 3 : 4;
 	}
 
 	function fill(row: CountryRow | undefined): string {
@@ -127,7 +143,7 @@
 	}
 
 	const legend = $derived.by(() => {
-		if (measure === 'news') return ['None', '1–2', '3–6', '7–14', '15+'];
+		if (measure === 'news') return ['None', '1–4', '5–14', '15–39', '40+'];
 		if (measure === 'level') return ([0, 1, 2, 3] as WatchLevel[]).map((l) => LEVEL_NAMES[l]);
 		return [
 			'No warning',
@@ -181,6 +197,53 @@
 					return at ? [{ ...s, at: view.apply(at) }] : [];
 				})
 			: []
+	);
+
+	/** Curves between capitals, bent upward so lines in both directions stay apart. */
+	const links = $derived(
+		pairs.flatMap((p) => {
+			const [a, b] = [rows.get(p.a), rows.get(p.b)];
+			const from = a && projection([a.lon, a.lat]);
+			const to = b && projection([b.lon, b.lat]);
+			if (!from || !to) return [];
+			const [x1, y1] = view.apply(from);
+			const [x2, y2] = view.apply(to);
+			const bend = Math.min(90, Math.hypot(x2 - x1, y2 - y1) * 0.25);
+			return [
+				{
+					key: p.a + p.b,
+					d: `M${x1},${y1}Q${(x1 + x2) / 2},${(y1 + y2) / 2 - bend} ${x2},${y2}`,
+					width: Math.min(7, 1 + Math.sqrt(p.stories) * 1.1),
+					serious: p.serious > p.stories / 2,
+					title: `${a.name} and ${b.name}`,
+					lines: [`In ${p.stories} stories together`, `${p.serious} about conflict or unrest`]
+				}
+			];
+		})
+	);
+
+	/** A ring for each country in a new headline. It fades by itself after a few seconds. */
+	const PULSE = 5000;
+	let pulses = $state.raw<Array<{ key: string; lon: number; lat: number }>>([]);
+	$effect(() => {
+		const added = arrivals.slice(0, 6).flatMap((item) =>
+			tagsFor(item.title).countries.flatMap((code) => {
+				const row = rowsNow().get(code);
+				return row ? [{ key: item.id + code, lon: row.lon, lat: row.lat }] : [];
+			})
+		);
+		if (added.length === 0) return;
+		pulses = added;
+		const timer = setTimeout(() => (pulses = []), PULSE);
+		return () => clearTimeout(timer);
+	});
+	// Only new headlines should start a pulse, not every change to the countries
+	const rowsNow = () => untrack(() => rows);
+	const rings = $derived(
+		pulses.flatMap((p) => {
+			const at = projection([p.lon, p.lat]);
+			return at ? [{ key: p.key, at: view.apply(at) }] : [];
+		})
 	);
 
 	const zoomer = $derived(
@@ -279,6 +342,21 @@
 				/>
 			{/each}
 		</g>
+		{#each links as link (link.key)}
+			<path
+				class="link"
+				class:serious={link.serious}
+				d={link.d}
+				stroke-width={link.width}
+				role="img"
+				aria-label="{link.title}, {link.lines[0]}"
+				onpointermove={(e) => point(e, link.title, link.lines)}
+				onpointerleave={() => (tip = null)}
+			/>
+		{/each}
+		{#each rings as ring (ring.key)}
+			<circle class="pulse" cx={ring.at[0]} cy={ring.at[1]} r="6" />
+		{/each}
 		{#each sites as site (site.name)}
 			<g
 				class="site"
@@ -341,6 +419,7 @@
 				<i style="background: {i === 0 ? 'var(--land)' : `var(--${measure}-${i})`}"></i>{text}
 			</li>
 		{/each}
+		{#if links.length > 0}<li><i class="line"></i>In the same stories</li>{/if}
 		{#if pins.length > 0}<li><i class="triangle"></i>Disaster</li>{/if}
 		{#if sites.length > 0}<li><i class="square"></i>Strategic site</li>{/if}
 	</ul>
@@ -415,6 +494,43 @@
 
 	.pin path.red {
 		fill: #ff4d5e;
+	}
+
+	.link {
+		fill: none;
+		stroke: var(--accent);
+		stroke-linecap: round;
+		opacity: 0.5;
+	}
+
+	.link.serious {
+		stroke: #ffb199;
+	}
+
+	.link:hover {
+		opacity: 1;
+	}
+
+	.pulse {
+		fill: none;
+		stroke: var(--ink);
+		stroke-width: 2;
+		transform-box: fill-box;
+		transform-origin: center;
+		pointer-events: none;
+		animation: pulse 1.6s ease-out 3 both;
+	}
+
+	@keyframes pulse {
+		from {
+			transform: scale(0.4);
+			opacity: 1;
+		}
+
+		to {
+			transform: scale(4.5);
+			opacity: 0;
+		}
 	}
 
 	.site rect {
@@ -508,6 +624,11 @@
 	.legend .triangle {
 		background: #ffd76b;
 		clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	}
+
+	.legend .line {
+		height: 3px;
+		background: var(--accent);
 	}
 
 	.legend .square {

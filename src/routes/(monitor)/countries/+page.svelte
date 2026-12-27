@@ -82,6 +82,7 @@
 				<thead>
 					<tr>
 						{#each COLUMNS as c (c.id)}
+							{#if c.id === 'advice'}<th scope="col" class="day">Last 24 hours</th>{/if}
 							<th
 								scope="col"
 								class={c.id}
@@ -101,10 +102,19 @@
 							<td class="level"><LevelTag level={row.level} /></td>
 							<td class="headlines">{row.headlines || '–'}</td>
 							<td class="serious">{row.serious || '–'}</td>
+							<td class="day" aria-hidden="true">
+								{#if row.headlines > 0}
+									<span class="bars">
+										{#each row.hourly as n, i (i)}<i
+												style="height: {(n / Math.max(3, ...row.hourly)) * 100}%"
+											></i>{/each}
+									</span>
+								{/if}
+							</td>
 							<td class="advice">{row.adviceSlug ? ADVICE_TEXT[row.advice] : '–'}</td>
 						</tr>
 					{:else}
-						<tr><td colspan="5" class="empty">No country matches.</td></tr>
+						<tr><td colspan="6" class="empty">No country matches.</td></tr>
 					{/each}
 				</tbody>
 			</table>
@@ -116,6 +126,25 @@
 </div>
 
 <style>
+	.day {
+		width: 130px;
+		padding-left: 28px;
+	}
+
+	.bars {
+		display: grid;
+		grid-template-columns: repeat(24, 1fr);
+		align-items: end;
+		gap: 1px;
+		width: 102px;
+		height: 20px;
+	}
+
+	.bars i {
+		border-radius: 1px 1px 0 0;
+		background: var(--news-3);
+	}
+
 	.tools {
 		display: flex;
 		flex-wrap: wrap;

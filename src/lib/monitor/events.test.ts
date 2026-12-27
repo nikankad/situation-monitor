@@ -4,7 +4,12 @@ import { findCountries } from './countries';
 import { isWorldAffairs, kindsOf } from './events';
 
 const about = (title: string, category: NewsCategory) =>
-	isWorldAffairs(title, category, findCountries(title), kindsOf(title));
+	isWorldAffairs(
+		title,
+		category === 'tech' || category === 'finance',
+		findCountries(title),
+		kindsOf(title)
+	);
 
 describe('kindsOf', () => {
 	it.each([

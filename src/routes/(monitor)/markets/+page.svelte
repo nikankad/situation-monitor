@@ -1,13 +1,15 @@
 <script lang="ts">
 	import MarketTable from '$lib/designs/MarketTable.svelte';
 	import { findCountries } from '$lib/monitor/countries';
-	import { contractTitle, formatMillions } from '$lib/monitor/derive';
+	import { contractTitle, formatChange, formatMillions, formatPrice } from '$lib/monitor/derive';
 	import { kindsOf } from '$lib/monitor/events';
 	import { chance, outcomesOf } from '$lib/monitor/odds';
 	import { live } from '$lib/monitor/live.svelte';
+	import Spark from '$lib/monitor/ui/Spark.svelte';
+	import { world as monitor } from '$lib/monitor/world.svelte';
 
-	const crypto = $derived(live.markets.filter((m) => m.type === 'crypto'));
-	const exchange = $derived(live.markets.filter((m) => m.type !== 'crypto'));
+	const charted = $derived(live.markets.filter((m) => m.history?.length));
+	const exchange = $derived(live.markets.filter((m) => !m.history?.length));
 
 	let allOdds = $state(false);
 	// World affairs first; the busiest questions are often about sport, weather or token prices
@@ -31,6 +33,52 @@
 
 	<div class="columns">
 		<section>
+			<h2>Metals and crypto</h2>
+			{#if charted.length > 0}
+				<ul class="prices">
+					{#each charted as m (m.symbol)}
+						<li>
+							<span>{m.name}</span>
+							<Spark values={m.history!.map((p) => p.price)} label="{m.name}, last 7 days" />
+							<b>{formatPrice(m.price)}</b>
+							<span class:up={m.changePercent > 0} class:down={m.changePercent < 0}
+								>{formatChange(m.changePercent)}</span
+							>
+						</li>
+					{/each}
+				</ul>
+				<p class="note">
+					US dollars. Lines show 7 days, changes 24 hours. Gold and silver are the prices of tokens
+					that each stand for an ounce of metal.
+				</p>
+			{:else}
+				<p class="empty">
+					{live.marketsLoaded ? 'CoinGecko is not answering.' : 'Loading prices…'}
+				</p>
+			{/if}
+
+			<h2>Currencies against the dollar</h2>
+			{#if monitor.currencies.length > 0}
+				<ul class="prices">
+					{#each monitor.currencies as c (c.code)}
+						<li>
+							<span>{c.name}</span>
+							<Spark values={c.history} label="{c.name} against the dollar, last 30 days" />
+							<b>{c.rate < 10 ? c.rate.toFixed(3) : formatPrice(c.rate)}</b>
+							<span class:up={c.change > 0.05} class:down={c.change < -0.05}
+								>{formatChange(c.change)}</span
+							>
+						</li>
+					{/each}
+				</ul>
+				<p class="note">
+					How many buy one dollar on {until(monitor.currencies[0].day)}, and how much each gained or
+					lost in 30 days. Weakest first.
+				</p>
+			{:else}
+				<p class="empty">Waiting for the European Central Bank rates.</p>
+			{/if}
+
 			<h2>Stocks and commodities</h2>
 			{#if exchange.length > 0}
 				<MarketTable markets={exchange} />
@@ -40,14 +88,6 @@
 					{live.marketsLoaded
 						? 'No prices. These need a free Finnhub key, set as VITE_FINNHUB_API_KEY when the site is built.'
 						: 'Loading prices…'}
-				</p>
-			{/if}
-			<h2>Crypto</h2>
-			{#if crypto.length > 0}
-				<MarketTable markets={crypto} />
-			{:else}
-				<p class="empty">
-					{live.marketsLoaded ? 'CoinGecko is not answering.' : 'Loading prices…'}
 				</p>
 			{/if}
 		</section>
@@ -107,6 +147,34 @@
 </div>
 
 <style>
+	.prices li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 96px 72px 58px;
+		align-items: center;
+		gap: 12px;
+		padding: 6px 0;
+		text-align: right;
+	}
+
+	.prices li > :first-child {
+		overflow: hidden;
+		text-align: left;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.prices b {
+		font-weight: 500;
+	}
+
+	.up {
+		color: var(--up);
+	}
+
+	.down {
+		color: var(--down);
+	}
+
 	.columns {
 		/* Names the shared market table expects */
 		--rule: var(--line);

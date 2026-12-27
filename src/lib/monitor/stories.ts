@@ -140,7 +140,7 @@ export function outletKey(link: string): string {
 }
 
 /** Use one name per outlet, so a feed and a GDELT article from the same site count once. */
-export function nameOutlets(news: NewsItem[]): NewsItem[] {
+export function nameOutlets<T extends NewsItem>(news: T[]): T[] {
 	const names = new Map<string, string>();
 	for (const item of news) {
 		if (!item.id.startsWith('rss-')) continue;
@@ -150,6 +150,8 @@ export function nameOutlets(news: NewsItem[]): NewsItem[] {
 		if (!known || item.source.length < known.length) names.set(key, item.source);
 	}
 	return news.map((item) => {
+		// The stream names its outlets itself, and often links through address shorteners
+		if (item.id.startsWith('sky-')) return item;
 		const source = names.get(outletKey(item.link)) ?? item.source.replace(/^www\./, '');
 		return source === item.source ? item : { ...item, source };
 	});

@@ -1,7 +1,5 @@
 /** What kind of event a headline describes. A headline can be more than one kind, or none. */
 
-import type { NewsCategory } from '$lib/types';
-
 export const KINDS = {
 	conflict: 'Conflict',
 	diplomacy: 'Diplomacy',
@@ -18,7 +16,7 @@ export type Kind = keyof typeof KINDS;
 
 const PATTERNS: Record<Kind, RegExp> = {
 	conflict:
-		/\b(wars?|warfare|warplanes?|warships?|air ?strikes?|strikes? (on|in|near|hit|kill\w*|across|leave)|(?<!\b(heart|panic|shark|asthma|cyber) )attacks? (on|in|near|against|kill\w*|leaves?)|missiles?|drones?|shelling|bomb(s|ed|ing|ings|er|ers)?|troops|offensive|invasion|invade[sd]?|cease-?fires?|truce|militants?|rebels?|insurgen\w+|jihadists?|terror\w*|hostages?|gunmen|frontlines?|artillery|blockade[sd]?|naval|military (action|operation|strike|base|aid|exercise|drill|buildup)s?|soldiers?|clash(es)?|ambush\w*|airspace|fighter jets?|assassinat\w+|killed in (an? )?(attack|strike|raid))\b/i,
+		/\b(wars?|warfare|warplanes?|warships?|air ?strikes?|strikes? (on|in|near|hit|kill\w*|across|leave)|(?<!\b(heart|panic|shark|asthma|cyber|dog|bear|personal) )attack(s|ed|ing)?|military|army|air force|Hezbollah|Hizbullah|Hamas|Houthis?|Taliban|Islamic State|Boko Haram|missiles?|drones?|shelling|bomb(s|ed|ing|ings|er|ers)?|troops|offensive|invasion|invade[sd]?|cease-?fires?|truce|militants?|rebels?|insurgen\w+|jihadists?|terror\w*|hostages?|gunmen|frontlines?|artillery|blockade[sd]?|naval|military (action|operation|strike|base|aid|exercise|drill|buildup)s?|soldiers?|clash(es)?|ambush\w*|airspace|fighter jets?|assassinat\w+|killed in (an? )?(attack|strike|raid))\b/i,
 	diplomacy:
 		/\b(talks|summit|treaty|diploma\w+|ambassadors?|envoys?|foreign ministers?|negotiat\w+|peace (plan|deal|process|talks)|United Nations|UN Security Council|Security Council|NATO|G7|G20|BRICS|ASEAN|African Union|European Union|bilateral|state visit|recogni[sz]es?|accord|extradit\w+)\b/i,
 	politics:
@@ -42,24 +40,24 @@ export function kindsOf(title: string): Kind[] {
 }
 
 const SPORT =
-	/\b(NBA|NFL|MLB|NHL|UFC|FIFA|UEFA|Premier League|Champions League|World Cup|Olympics?|football(er|ers)?|cricket(er|ers)?|rugby|tennis|Formula 1|grand prix|striker|midfielder|goalkeeper|quarterback)\b/i;
+	/\b(NBA|NFL|MLB|NHL|UFC|FIFA|UEFA|Premier League|Champions League|World Cup|Olympics?|football(er|ers)?|cricket(er|ers)?|rugby|tennis|Formula 1|grand prix|striker|midfielder|goalkeeper|quarterback|T20|ODI|wickets?|innings|relegation|playoffs?|semi-?finals?|quarter-?finals?|touchdown|hat-trick|goal drought|Man(chester)? (United|City)|Super Bowl|yachts?|regatta|medal(s|ist)?|squad|world record|Grand Slam|marathon|Commanders|Chiefs)\b/i;
 const REGION =
 	/\b(Middle East|Europe|European|EU|Africa|African|Sahel|Asia|Asian|Indo-Pacific|Balkans?|Caucasus|Arctic|Latin America|Global South|NATO)\b/;
 
 /**
- * Whether a headline is about world affairs. World, government and security feeds count if they
- * name a place or a kind of event. Business and technology feeds need both, or a cyber, nuclear
- * or conflict story, because they mostly cover companies and products.
+ * Whether a headline is about world affairs. Outlets that cover little else count if they name a
+ * place or a kind of event. The "strict" ones (business, technology, general news) need both, or
+ * a cyber, nuclear or conflict story, because most of what they carry is about other things.
  */
 export function isWorldAffairs(
 	title: string,
-	category: NewsCategory,
+	strict: boolean,
 	countries: string[],
 	kinds: Kind[]
 ): boolean {
 	if (SPORT.test(title)) return false;
 	const placed = countries.length > 0 || REGION.test(title);
-	if (category === 'tech' || category === 'ai' || category === 'finance') {
+	if (strict) {
 		return (
 			(placed && kinds.length > 0) ||
 			kinds.some((k) => ['conflict', 'cyber', 'nuclear'].includes(k))

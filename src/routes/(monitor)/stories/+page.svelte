@@ -11,7 +11,7 @@
 
 	const STEP = 40;
 
-	let words = $state('');
+	let words = $state(page.url.searchParams.get('q') ?? '');
 	let order = $state<'top' | 'latest'>('top');
 	let onlyNew = $state(false);
 	let everything = $state(false);
