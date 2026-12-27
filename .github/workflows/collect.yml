@@ -11,6 +11,7 @@ on:
   push:
     branches: ['main']
     paths:
+      - 'scripts/collect.mjs'
       - 'src/collector/**'
       - 'src/lib/archive/**'
       - '.github/workflows/collect.yml'

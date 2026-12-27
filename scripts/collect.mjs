@@ -11,6 +11,8 @@ const vite = await createServer({
 	logLevel: 'error',
 	server: { middlewareMode: true, hmr: false, watch: null, ws: false },
 	optimizeDeps: { noDiscovery: true, include: [] },
+	// tsconfig.json builds on a file SvelteKit writes, which a fresh checkout doesn't have
+	esbuild: { tsconfigRaw: '{}' },
 	resolve: { alias: { $lib: `${root}src/lib` } }
 });
 try {
