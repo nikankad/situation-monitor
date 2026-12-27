@@ -1,9 +1,10 @@
 <!-- One story. Opens to show which outlets carried it and when. -->
 <script lang="ts">
-	import { ago, clock } from '../derive';
+	import { ago, clock, count } from '../derive';
 	import { country } from '../countries';
 	import { KINDS } from '../events';
-	import { world, type WorldStory } from '../world.svelte';
+	import { type WorldStory } from '../tags';
+	import { world } from '../world.svelte';
 
 	interface Props {
 		story: WorldStory;
@@ -43,7 +44,7 @@
 	</p>
 	{#if outlets.length > 1}
 		<details>
-			<summary>{outlets.length} outlets, first {outlets[0].source}</summary>
+			<summary>{count(story.outlets)} outlets, first {outlets[0].source}</summary>
 			<ol>
 				{#each outlets as item (item.id)}
 					<li>
@@ -55,6 +56,9 @@
 					</li>
 				{/each}
 			</ol>
+			{#if story.outlets > outlets.length}
+				<p>and {count(story.outlets - outlets.length)} more</p>
+			{/if}
 		</details>
 	{/if}
 	{#if oncountry && countries.length > 0}

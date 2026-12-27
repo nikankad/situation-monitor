@@ -7,7 +7,8 @@
 	import { live } from '$lib/monitor/live.svelte';
 	import BarList from '$lib/monitor/ui/BarList.svelte';
 	import LiveFeed from '$lib/monitor/ui/LiveFeed.svelte';
-	import { tagsFor, world } from '$lib/monitor/world.svelte';
+	import { tagsFor } from '$lib/monitor/tags';
+	import { world } from '$lib/monitor/world.svelte';
 	import type { StoryItem } from '$lib/monitor/types';
 
 	const MINUTE = 60 * 1000;

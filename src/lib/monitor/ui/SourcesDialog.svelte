@@ -46,7 +46,10 @@
 			travel advice, disaster alerts and the number of conflict stories, and each country shows its
 			reasons. Places and event types are read from headlines, so some will be wrong.
 		</p>
-		<p class="note"><a href="{base}/classic">Open the earlier dashboard</a></p>
+		<p class="note">
+			<a href="{base}/about" onclick={() => (open = false)}>How it all works</a>
+			<a href="{base}/classic">Earlier dashboard</a>
+		</p>
 	</div>
 </dialog>
 
@@ -123,6 +126,7 @@
 	}
 
 	a {
+		margin-right: 16px;
 		color: var(--accent);
 	}
 </style>

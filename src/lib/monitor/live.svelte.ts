@@ -3,7 +3,7 @@
  *
  * New headlines stream in as outlets post them (stream.ts). RSS feeds add outlets that aren't in
  * the stream, and GDELT adds more outlets and hourly topic counts, slowly, because it accepts one
- * request every few seconds. Headlines are kept for two days in this browser.
+ * request every few seconds. The archive (archive.svelte.ts) adds the rest of the world's outlets. Headlines are kept for two days in this browser.
  */
 
 import {
@@ -37,8 +37,10 @@ const MIN_TOPICS = 6;
 const MAX_REFUSALS = 3;
 /** The stream can replay this much quickly. After a longer absence, ask each outlet instead. */
 const REPLAY = 2 * HOUR;
-/** Redraw at most this often while headlines pour in. */
+/** Redraw at most this often while headlines pour in, and less often on slow devices. */
 const FLUSH = 1000;
+/** Sorting stories may take up this share of the time at most */
+const BUSY = 0.05;
 /** Saving the whole list is slow, so wait for a pause. */
 const SAVE = 20 * 1000;
 /** Browsers allow about five million characters; this many headlines take one or two. */
@@ -123,6 +125,9 @@ class LiveData {
 	private users = 0;
 	private timers: ReturnType<typeof setInterval>[] = [];
 	private countingSince = 0;
+	private hasArchive = false;
+	/** How long the last sorting took, in ms */
+	private effort = 0;
 
 	/** Start loading and refreshing. Returns a function that stops it. */
 	start(): () => void {
@@ -178,30 +183,47 @@ class LiveData {
 	/** Collect headlines for a moment, then add them together. */
 	private receive(items: StoryItem[]): void {
 		this.pending.push(...items);
-		this.flushing ??= setTimeout(() => {
-			this.flushing = undefined;
-			const batch = this.pending;
-			this.pending = [];
-			const known = new Set(this.news.map((i) => i.id));
-			this.addNews(batch);
-			this.ready = true;
-			this.updated = Date.now();
-			this.arrivals = this.news.filter(
-				(i) => i.id.startsWith('sky-') && !known.has(i.id) && this.now - i.timestamp < 3 * MINUTE
-			);
-			this.save();
-		}, FLUSH);
+		this.flushing ??= setTimeout(
+			() => {
+				this.flushing = undefined;
+				const batch = this.pending;
+				this.pending = [];
+				const known = new Set(this.news.map((i) => i.id));
+				this.addNews(batch);
+				this.ready = true;
+				this.updated = Date.now();
+				this.arrivals = this.news.filter(
+					(i) => i.id.startsWith('sky-') && !known.has(i.id) && this.now - i.timestamp < 3 * MINUTE
+				);
+				this.save();
+			},
+			Math.max(FLUSH, this.effort / BUSY)
+		);
+	}
+
+	/** The archive's headlines replace the ones it gave before. */
+	addArchive(items: StoryItem[]): void {
+		this.hasArchive = items.length > 0;
+		this.news = this.news.filter((i) => !i.archived || !i.id.startsWith('gkg-'));
+		this.addNews(items);
+		this.ready = true;
 	}
 
 	private save(): void {
 		this.saving ??= setTimeout(() => {
 			this.saving = undefined;
-			write(NEWS_KEY, this.news.slice(0, MAX_SAVED));
+			// The archive's headlines come back with the next visit anyway
+			const own = this.news.filter((i) => !i.id.startsWith('gkg-'));
+			write(
+				NEWS_KEY,
+				own.slice(0, MAX_SAVED).map((i) => ({ ...i, archived: undefined }))
+			);
 		}, SAVE);
 	}
 
 	/** Merge new articles in, drop repeats and old ones, and work out the stories again. */
 	private addNews(incoming: StoryItem[]): void {
+		const started = performance.now();
 		const now = Date.now();
 		const keywords = keywordsStore.getActiveKeywords();
 		const byLink = new Map<string, StoryItem>();
@@ -218,7 +240,11 @@ class LiveData {
 			const key = item.link.replace(/[?#].*$/, '');
 			// Outlets reissue one article under several addresses
 			const copy = `${item.source} ${item.title.toLowerCase()}`;
-			if (byLink.has(key) || byLink.has(copy)) continue;
+			const twin = byLink.get(key) ?? byLink.get(copy);
+			if (twin) {
+				twin.archived ??= item.archived;
+				continue;
+			}
 			const alert = containsAlertKeyword(item.title, keywords);
 			const kept: StoryItem = {
 				id: item.id,
@@ -230,17 +256,19 @@ class LiveData {
 				category: item.category,
 				isAlert: alert.isAlert,
 				region: item.region,
-				urgent: item.urgent
+				urgent: item.urgent,
+				archived: item.archived
 			};
 			byLink.set(key, kept);
 			byLink.set(copy, kept);
 		}
 		const kept = [...new Set(byLink.values())];
-		const stories = assignStories(kept);
+		const stories = assignStories(kept, (i) => i.archived?.story);
 		this.news = kept
 			.map((item) => ({ ...item, story: stories.get(item.id) }))
 			.sort((a, b) => b.timestamp - a.timestamp);
 		this.now = now;
+		this.effort = performance.now() - started;
 	}
 
 	private async loadFeeds(): Promise<void> {
@@ -268,7 +296,8 @@ class LiveData {
 		this.countingSince = Date.now();
 		let refusals = 0;
 
-		for (const category of GDELT_CATEGORIES) {
+		// The archive already holds what this would find
+		for (const category of this.hasArchive ? [] : GDELT_CATEGORIES) {
 			const items = await fetchGdeltNews(category, {
 				timespan: '1d',
 				maxRecords: 250,

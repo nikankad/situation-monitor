@@ -1,7 +1,7 @@
 /** Browser notifications for new stories on the watchlist, while a tab with the monitor is open. */
 
 import type { Watched } from './watch.svelte';
-import type { WorldStory } from './world.svelte';
+import type { WorldStory } from './tags';
 
 const KEY = 'monitor_notify_v1';
 /** More than this at once arrive as one summary. */

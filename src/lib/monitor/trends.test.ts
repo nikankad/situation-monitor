@@ -41,6 +41,16 @@ describe('risingNames', () => {
 		expect(risingNames([...usual, ...recent, ...news], NOW)).toEqual([]);
 	});
 
+	it('does not take part of a name for a name', () => {
+		const news = [
+			at(1, 'Agents say Secret Service failed to act in time'),
+			at(2, 'Director of the Secret Service resigns over breach'),
+			at(3, 'Files reveal secret talks between generals')
+		];
+		const names = risingNames([...usual, ...recent, ...news], NOW).map((r) => r.name);
+		expect(names).not.toContain('Secret');
+	});
+
 	it('says nothing without earlier headlines to compare with', () => {
 		expect(risingNames(recent, NOW)).toEqual([]);
 	});

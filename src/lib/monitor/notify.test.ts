@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Notifier } from './notify.svelte';
 import type { Watched } from './watch.svelte';
-import type { WorldStory } from './world.svelte';
+import type { WorldStory } from './tags';
 
 const shown: string[] = [];
 const item: Watched = { id: 'w1', kind: 'country', value: 'UKR' };

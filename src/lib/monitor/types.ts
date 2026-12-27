@@ -7,6 +7,8 @@ export type StoryItem = NewsItem & {
 	story?: string;
 	/** The outlet marked it as breaking news */
 	urgent?: boolean;
+	/** From the archive: its story there, and how many outlets and wordings that has in all */
+	archived?: { story: string; outlets: number; versions: number };
 };
 
 /** Worldwide article counts for each topic id. */

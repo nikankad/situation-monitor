@@ -1,6 +1,7 @@
 /** Patterns across the day's headlines: names on the rise and countries named together. */
 
 import { HOURS, WINDOW, hasPublishTime, hourBin } from './derive';
+import { findCountries } from './countries';
 import { withoutOutlet } from './stories';
 import type { StoryItem } from './types';
 
@@ -38,6 +39,8 @@ interface Word {
 	text: string;
 	/** Capitalized in the middle of a headline that mostly isn't, so it must be a name */
 	name: boolean;
+	/** Written small, so here it is an ordinary word */
+	small: boolean;
 }
 
 /** Words of a headline in order. Null marks a gap, so phrases don't form across common words. */
@@ -50,7 +53,11 @@ function wordsOf(title: string): Array<Word | null> {
 		const text = token.replace(/['’]s$/i, '').replace(/[.'’-]+$/, '');
 		const plain = text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 		if (plain.length < 3 || /^\d+$/.test(plain) || COMMON.has(plain)) return null;
-		return { text, name: sentenceCase && i > 0 && /^\p{Lu}/u.test(text) };
+		return {
+			text,
+			name: sentenceCase && i > 0 && /^\p{Lu}/u.test(text),
+			small: /^\p{Ll}/u.test(text)
+		};
 	});
 }
 
@@ -59,6 +66,8 @@ interface Tally {
 	before: number;
 	/** Times it was clearly a name */
 	named: number;
+	/** Times it was clearly an ordinary word */
+	small: number;
 	outlets: Set<string>;
 	forms: Map<string, number>;
 }
@@ -88,12 +97,16 @@ export function risingNames(items: StoryItem[], now: number, limit = 14): Rising
 			if (!next) return;
 			const text = `${word.text} ${next.text}`;
 			// The first word of a headline is always capitalized, so the second one decides
-			found.set(text.toLowerCase(), { text, name: next.name && (word.name || i === 0) });
+			found.set(text.toLowerCase(), {
+				text,
+				name: next.name && (word.name || i === 0),
+				small: word.small || next.small
+			});
 		});
-		for (const [key, { text, name }] of found) {
+		for (const [key, { text, name, small }] of found) {
 			let tally = tallies.get(key);
 			if (!tally) {
-				tally = { recent: 0, before: 0, named: 0, outlets: new Set(), forms: new Map() };
+				tally = { recent: 0, before: 0, named: 0, small: 0, outlets: new Set(), forms: new Map() };
 				tallies.set(key, tally);
 			}
 			if (isRecent) {
@@ -101,15 +114,21 @@ export function risingNames(items: StoryItem[], now: number, limit = 14): Rising
 				tally.outlets.add(item.source);
 			} else tally.before++;
 			if (name) tally.named++;
+			if (small) tally.small++;
 			tally.forms.set(text, (tally.forms.get(text) ?? 0) + 1);
 		}
 	}
 	if (beforeTotal === 0) return [];
 	const volume = recentTotal / beforeTotal;
 
+	// Among hundreds of headlines, three with the same name happen by chance
+	const least = recentTotal > 200 ? 4 : 3;
+
 	const ranked = [...tallies.entries()]
 		.filter(([key, t]) => {
-			if (t.recent < 3 || t.outlets.size < 3 || t.named < 2) return false;
+			if (t.recent < least || t.outlets.size < 3 || t.named < 2) return false;
+			// "Secret Service" doesn't make "secret" a name
+			if (t.named < t.small * 3) return false;
 			// "Donald Trump" isn't news when "Trump" is everywhere anyway
 			const parts = key.split(' ');
 			return parts.length < 2 || parts.every((p) => t.recent >= tallies.get(p)!.recent * 0.5);
@@ -125,7 +144,8 @@ export function risingNames(items: StoryItem[], now: number, limit = 14): Rising
 				score: (t.recent - expected) / Math.sqrt(expected + 1)
 			};
 		})
-		.filter((t) => t.recent > t.expected * 1.5)
+		// Countries have lists of their own
+		.filter((t) => t.recent > t.expected * 1.5 && findCountries(t.name).length === 0)
 		.sort((a, b) => b.score - a.score || b.key.length - a.key.length);
 
 	// Between a full name and part of it ("Naim Qassem", "Qassem"), keep the full one

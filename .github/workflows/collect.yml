@@ -1,0 +1,66 @@
+# Collects the world's news twice an hour and publishes it for the site to read.
+#
+# The files go to the "data" branch, which holds only the newest copy, so the repository doesn't
+# grow. To have an AI model write the analysis too, add a repository secret ANTHROPIC_API_KEY.
+name: Collect news
+
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'src/collector/**'
+      - 'src/lib/archive/**'
+      - '.github/workflows/collect.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: 'collect'
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Get the last run's files
+        run: |
+          mkdir -p "$RUNNER_TEMP/archive"
+          if git fetch --depth 1 origin data; then
+            git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/archive"
+          else
+            echo "No data branch yet"
+          fi
+
+      - name: Collect
+        run: node scripts/collect.mjs "$RUNNER_TEMP/archive"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: Publish
+        run: |
+          cd "$RUNNER_TEMP/archive"
+          git init -q -b data
+          git add .
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "News up to $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" data
+        env:
+          GH_TOKEN: ${{ github.token }}

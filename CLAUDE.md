@@ -36,6 +36,7 @@ npm run format       # Auto-format with Prettier
 
 ### Core Directories (`src/lib/`)
 
+- **`archive/`** - Reads GDELT's raw files (`gdelt.ts`), compares days with what is usual (`baseline.ts`), and loads the collector's files (`load.ts`)
 - **`monitor/`** - The main site: live data, country tagging, watch levels, and its UI in `monitor/ui/`
 - **`designs/`** - Seven earlier design previews at `/designs`, on the same live data
 - **`analysis/`** - Pattern correlation, narrative tracking, main character detection across news items
@@ -59,7 +60,7 @@ $types      → src/lib/types
 
 ### Routes
 
-- `(monitor)/` - The site: `/`, `/live`, `/stories`, `/topics` (named Trends), `/countries`, `/alerts`, `/markets`, `/watchlist`
+- `(monitor)/` - The site: `/`, `/briefing`, `/situation?id=RUS-UKR`, `/about`, `/live`, `/stories`, `/topics` (named Trends), `/countries`, `/alerts`, `/markets`, `/watchlist`
 - `classic/` - The earlier panel dashboard. `components/`, `stores/refresh.ts` and most of `services/` serve it
 - `designs/` - Design previews
 
@@ -75,6 +76,18 @@ $types      → src/lib/types
 - `data/*.json` is written by `node scripts/update-countries.mjs`; don't edit it by hand
 - Sources other than RSS and Polymarket are called straight from the browser. A source that fails must leave the page working and show in the Sources dialog
 - Avoid Tailwind utility names (`grid`, `hidden`, `table`) as class names in components
+
+### Collector (`src/collector/`)
+- `scripts/collect.mjs` runs it through Vite, so it shares the site's TypeScript. Nothing it imports may use `$app` or runes
+- `.github/workflows/collect.yml` runs it twice an hour and force-pushes the result to the `data` branch as a single commit. `state.json.gz` there carries what the next run needs
+- `src/lib/archive/types.ts` describes the files. The site reads them from `VITE_ARCHIVE_URL`, and must work when they are missing
+- `analyze.ts` asks an AI model for a written analysis, only with an `ANTHROPIC_API_KEY` secret. It drops sections that name no report
+
+### Situations and the briefing (`src/lib/monitor/`)
+- `situations.ts` groups countries that share stories, then puts each story in one group. The United States joins groups but never links two
+- `briefing.ts` writes the text. Every sentence must state something counted
+- `archive/baseline.ts` compares shares of the day's events, not counts, because weekends bring half as much news
+- `src/lib/config/directory.ts` lists known outlets by web address, with their home country and whether a government runs them. Names must match those in `outlets.ts`
 
 ### Service Layer (`src/lib/services/`)
 All HTTP requests go through `ServiceClient` which integrates:

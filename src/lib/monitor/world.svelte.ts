@@ -4,32 +4,43 @@ import { FINNHUB_API_KEY } from '$lib/config';
 import { mentions } from '$lib/config/match';
 import { OUTLETS } from '$lib/config/outlets';
 import { fetchAdvice, SNAPSHOT_LEVELS, type AdviceLevel, type AdviceLevels } from './advice';
-import { COUNTRIES, findCountries, type Country } from './countries';
+import { compare, type Comparison } from '$lib/archive/baseline';
+import { archive } from './archive.svelte';
+import { COUNTRIES, type Country } from './countries';
 import { fetchDayLog, type LoggedEvent } from './daylog';
-import { groupStories, hasPublishTime, hourlyCounts, lastDay, type Story } from './derive';
+import {
+	clock,
+	count,
+	groupStories,
+	hasPublishTime,
+	hourlyCounts,
+	lastDay,
+	type Story
+} from './derive';
 import { fetchDisasters, type Disaster } from './disasters';
-import { isWorldAffairs, kindsOf, SERIOUS, type Kind } from './events';
 import { watchLevel, type WatchLevel } from './level';
 import { live } from './live.svelte';
 import { fetchCurrencies, type Currency } from './prices';
 import { fetchOutbreaks, fetchQuakes, type Outbreak, type Quake } from './signals';
 import { countryPairs, risingNames, type Pair, type RisingName } from './trends';
+import { outletNamed } from '$lib/config/directory';
+import { findSituations, type Situation } from './situations';
+import { aboutWorld, isSerious, tagsFor, withTags, type WorldStory } from './tags';
 import type { StoryItem } from './types';
 import { startVisit, stillHere } from './visits';
 import { splitWords, watchList, type Watched } from './watch.svelte';
 
 const MINUTE = 60 * 1000;
 
-export interface WorldStory extends Story {
-	countries: string[];
-	kinds: Kind[];
-}
-
 export interface CountryRow extends Country {
 	stories: WorldStory[];
 	headlines: number;
 	hourly: number[];
 	serious: number;
+	/** Violence in the last 24 hours against what is usual there */
+	violence: Comparison | null;
+	/** Articles that name it, in every language */
+	articles: number;
 	advice: AdviceLevel;
 	disasters: Disaster[];
 	level: WatchLevel;
@@ -40,45 +51,6 @@ export interface SourceStatus {
 	name: string;
 	detail: string;
 	state: 'ok' | 'waiting' | 'down' | 'off';
-}
-
-/** Tags for each title. Titles don't change, so one look at each is enough. */
-const tags = new Map<string, { countries: string[]; kinds: Kind[] }>();
-
-export function tagsFor(title: string): { countries: string[]; kinds: Kind[] } {
-	let found = tags.get(title);
-	if (!found) {
-		found = { countries: findCountries(title), kinds: kindsOf(title) };
-		tags.set(title, found);
-	}
-	return found;
-}
-
-const STRICT_CATEGORIES = new Set(['tech', 'ai', 'finance']);
-const STRICT_OUTLETS = new Set([...OUTLETS.values()].filter((o) => o.strict).map((o) => o.name));
-
-/** Whether each headline is about world affairs. Its text and outlet don't change either. */
-const aboutWorldById = new Map<string, boolean>();
-
-export function aboutWorld(item: StoryItem): boolean {
-	let known = aboutWorldById.get(item.id);
-	if (known === undefined) {
-		const { countries, kinds } = tagsFor(item.title);
-		const strict = STRICT_CATEGORIES.has(item.category) || STRICT_OUTLETS.has(item.source);
-		known = isWorldAffairs(item.title, strict, countries, kinds);
-		aboutWorldById.set(item.id, known);
-	}
-	return known;
-}
-
-function withTags(story: Story): WorldStory {
-	// The headline shown decides first, then what the other outlets' wordings add
-	const all = story.items.map((i) => tagsFor(i.title));
-	return {
-		...story,
-		countries: [...new Set(all.flatMap((t) => t.countries))],
-		kinds: [...new Set(all.flatMap((t) => t.kinds))]
-	};
 }
 
 export function matchesWatch(story: WorldStory, watched: Watched): boolean {
@@ -119,12 +91,20 @@ class World {
 	feed: StoryItem[] = $derived(
 		this.headlines.filter(hasPublishTime).sort((a, b) => b.timestamp - a.timestamp)
 	);
-	rising: RisingName[] = $derived(risingNames(this.feed, live.now));
+	/** What the stories add up to, most serious first. */
+	situations: Situation[] = $derived(findSituations(this.stories, archive.history));
+	/** Reprints on small sites push up whatever their agency sent, so only known outlets count. */
+	rising: RisingName[] = $derived(
+		risingNames(
+			this.feed.filter((i) => !i.archived || outletNamed(i.source)),
+			live.now
+		)
+	);
 	pairs: Pair[] = $derived(
 		countryPairs(
 			this.stories.map((s) => ({
 				countries: s.countries,
-				serious: s.kinds.some((k) => SERIOUS.has(k))
+				serious: isSerious(s)
 			}))
 		)
 	);
@@ -143,9 +123,10 @@ class World {
 			const items = own
 				.flatMap((s) => s.items)
 				.filter((i) => tagsFor(i.title).countries.includes(c.code));
-			const serious = own.filter((s) => s.kinds.some((k) => SERIOUS.has(k)));
+			const serious = own.filter((s) => isSerious(s));
 			const disasters = this.disasters.filter((d) => d.countries.includes(c.code));
 			const advice = this.advice[c.code] ?? 0;
+			const violence = compare(archive.history, 'conflict', [c.code]);
 			return {
 				...c,
 				stories: own,
@@ -154,11 +135,14 @@ class World {
 				serious: serious.length,
 				advice,
 				disasters,
+				violence,
+				articles: archive.latest?.countries[c.code]?.[0] ?? 0,
 				...watchLevel({
 					advice,
 					seriousStories: serious.length,
-					confirmed: serious.some((s) => Math.min(s.versions, s.sources.length) > 1),
-					disasters
+					confirmed: serious.some((s) => Math.min(s.versions, s.outlets) > 1),
+					disasters,
+					violence
 				})
 			};
 		}).sort(
@@ -200,16 +184,25 @@ class World {
 				state: live.stream === 'live' ? 'ok' : live.stream === 'down' ? 'down' : 'waiting'
 			},
 			{
+				name: 'World news archive',
+				detail: archive.latest
+					? `${count(archive.latest.outlets)} outlets in ${archive.latest.languages.length} languages, through GDELT. Up to ${clock(archive.latest.at)}`
+					: archive.state === 'off'
+						? 'The collector has not been set up'
+						: 'Every outlet that GDELT reads',
+				state: archive.state
+			},
+			{
 				name: 'News feeds',
 				detail: feeds.length ? `${up} of ${feeds.length} feeds answered` : 'Loading',
 				state: up > 0 ? 'ok' : live.ready && feeds.length ? 'down' : 'waiting'
 			},
 			{
-				name: 'GDELT worldwide news index',
+				name: 'Hourly topic counts',
 				detail:
 					topics > 0
-						? `Hourly counts for ${topics} topics`
-						: 'Often busy. Topics use the news feeds until it answers',
+						? `GDELT, ${topics} topics`
+						: 'GDELT, often busy. Topics use the headlines until it answers',
 				state: topics > 0 ? 'ok' : 'waiting'
 			},
 			{
@@ -284,9 +277,11 @@ class World {
 	start(): () => void {
 		const stopLive = live.start();
 		this.since = startVisit();
+		void archive.load();
 		void this.loadDisasters();
 		void this.loadSlow();
 		const timers = [
+			setInterval(() => void archive.load(), 10 * MINUTE),
 			setInterval(() => void this.loadDisasters(), 15 * MINUTE),
 			setInterval(() => void this.loadSlow(), 60 * MINUTE),
 			setInterval(() => {

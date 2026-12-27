@@ -1,5 +1,7 @@
 <!-- Ranked bars with their values. `part` colors the share about conflict, unrest or nuclear. -->
 <script lang="ts">
+	import { count } from '../derive';
+
 	interface Row {
 		key: string;
 		name: string;
@@ -29,7 +31,7 @@
 				<span class="name">{row.name}</span>
 			{/if}
 			<span class="value"
-				>{row.value}{#if row.note}<span class="note">{row.note}</span>{/if}</span
+				>{count(row.value)}{#if row.note}<span class="note">{row.note}</span>{/if}</span
 			>
 			<span class="track">
 				{#if row.part}<i class="part" style="width: {(row.part / max) * 100}%"></i>{/if}

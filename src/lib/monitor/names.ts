@@ -84,7 +84,7 @@ export const COUNTRY_NAMES: Record<string, string> = {
 	HND: 'Honduras|Honduran|Hondurans|Tegucigalpa',
 	HUN: 'Hungary|Hungarian|Hungarians|Budapest',
 	ISL: 'Iceland|Icelandic|Reykjavik',
-	IND: 'India|Indian|Indians|New Delhi|Delhi|Mumbai|Kashmir',
+	IND: 'India|BJP|Lok Sabha|Rahul Gandhi|Amit Shah|Indian|Indians|New Delhi|Delhi|Mumbai|Kashmir',
 	IDN: 'Indonesia|Indonesian|Indonesians|Jakarta|Papua|Bali|Sumatra',
 	IRN: 'Iran|Iranian|Iranians|Tehran|IRGC|Hormuz|Natanz|Fordow|Bushehr',
 	IRQ: 'Iraq|Iraqi|Iraqis|Baghdad|Mosul|Erbil',

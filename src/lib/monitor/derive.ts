@@ -5,6 +5,7 @@
  * hourly history when it is available and from the headline list when it isn't.
  */
 
+import { outletNamed } from '$lib/config/directory';
 import { analyzeSentiment } from '$lib/analysis/sentiment';
 import { CORRELATION_TOPICS } from '$lib/config/analysis';
 import { getNewsCoordinates } from '$lib/config/map';
@@ -22,6 +23,8 @@ export interface Story {
 	title: string;
 	items: NewsItem[];
 	sources: string[];
+	/** Outlets that carried it. The archive knows of more than `items` holds. */
+	outlets: number;
 	/** Different wordings. Copies of one agency text count once, so this is closer to how many
 	 *  newsrooms worked on the story. */
 	versions: number;
@@ -117,10 +120,11 @@ export function hasPublishTime(item: NewsItem): boolean {
 /**
  * How well a headline can speak for its story. GDELT's are the least tidy, and outlets sometimes
  * post a sentence from the article, which ends in a full stop or runs long, instead of its title.
+ * Between equals, an outlet from the directory goes first.
  */
 function clarity(item: NewsItem): number {
 	const sentence = /[.…]$/.test(item.title) || item.title.length > 120;
-	return (hasPublishTime(item) ? 2 : 0) + (sentence ? 0 : 1);
+	return (hasPublishTime(item) ? 4 : 0) + (sentence ? 0 : 2) + (outletNamed(item.source) ? 1 : 0);
 }
 
 /**
@@ -139,13 +143,18 @@ export function groupStories(news: StoryItem[], now: number): Story[] {
 	return [...groups.entries()]
 		.map(([id, members]) => {
 			const items = [...members].sort((a, b) => clarity(b) - clarity(a));
+			const sources = uniqueSources(items);
 			const times = items.map((i) => i.timestamp);
 			return {
 				id,
 				title: items[0].title,
 				items,
-				sources: uniqueSources(items),
-				versions: new Set(items.map((i) => titleKey(i.title))).size,
+				sources,
+				outlets: Math.max(sources.length, ...members.map((i) => i.archived?.outlets ?? 0)),
+				versions: Math.max(
+					new Set(items.map((i) => titleKey(i.title))).size,
+					...members.map((i) => i.archived?.versions ?? 0)
+				),
 				firstSeen: Math.min(...times),
 				lastSeen: Math.max(...times),
 				hourly: hourlyCounts(items.filter(hasPublishTime), now),
@@ -155,8 +164,8 @@ export function groupStories(news: StoryItem[], now: number): Story[] {
 		})
 		.sort(
 			(a, b) =>
-				Math.min(b.versions, b.sources.length) - Math.min(a.versions, a.sources.length) ||
-				b.sources.length - a.sources.length ||
+				Math.min(b.versions, b.outlets) - Math.min(a.versions, a.outlets) ||
+				b.outlets - a.outlets ||
 				b.lastSeen - a.lastSeen
 		);
 }

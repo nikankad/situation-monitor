@@ -30,7 +30,8 @@
 	import { LEVEL_NAMES, type WatchLevel } from '../level';
 	import type { Pair } from '../trends';
 	import type { StoryItem } from '../types';
-	import { tagsFor, type CountryRow } from '../world.svelte';
+	import { tagsFor } from '../tags';
+	import { type CountryRow } from '../world.svelte';
 
 	interface Props {
 		rows: Map<string, CountryRow>;
@@ -132,7 +133,7 @@
 	});
 
 	function newsStep(headlines: number): number {
-		return headlines === 0 ? 0 : headlines < 5 ? 1 : headlines < 15 ? 2 : headlines < 40 ? 3 : 4;
+		return headlines === 0 ? 0 : headlines < 5 ? 1 : headlines < 20 ? 2 : headlines < 80 ? 3 : 4;
 	}
 
 	function fill(row: CountryRow | undefined): string {
@@ -143,7 +144,7 @@
 	}
 
 	const legend = $derived.by(() => {
-		if (measure === 'news') return ['None', '1–4', '5–14', '15–39', '40+'];
+		if (measure === 'news') return ['None', '1–4', '5–19', '20–79', '80+'];
 		if (measure === 'level') return ([0, 1, 2, 3] as WatchLevel[]).map((l) => LEVEL_NAMES[l]);
 		return [
 			'No warning',

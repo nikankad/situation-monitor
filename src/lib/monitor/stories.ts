@@ -6,6 +6,7 @@
  * common ones ("government"), and only joins articles published close together.
  */
 
+import { outletAt } from '$lib/config/directory';
 import type { NewsItem } from '$lib/types';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -27,7 +28,11 @@ const COMMON = new Set(
 
 /** Outlets often end a headline with their own name, as in "Talks resume | Example News". */
 export function withoutOutlet(title: string): string {
-	const cut = title.replace(/\s+::.*$/, '').replace(/\s+[|–—-]\s+[^|–—]{2,40}$/, '');
+	const cut = title
+		.replace(/\s+::.*$/, '')
+		.replace(/-Xinhua$/, '')
+		.replace(/\s+[|–—-]\s+[^|–—]{2,40}$/, '')
+		.replace(/^[^|]{2,30}\s\|\s+/, '');
 	return cut.split(/\s+/).length >= 4 ? cut : title;
 }
 
@@ -59,8 +64,15 @@ const lengthOf = (weights: Iterable<number>) => {
 	return Math.sqrt(total);
 };
 
-/** Story id for each article id. Articles in the same story share one. */
-export function assignStories(news: NewsItem[]): Map<string, string> {
+/**
+ * Story id for each article id. Articles in the same story share one. `given` names articles that
+ * are already known to belong together; they stay together, and new ones can join them.
+ */
+export function assignStories<T extends NewsItem>(
+	news: T[],
+	given: (item: T) => string | undefined = () => undefined,
+	similarity = MIN_SIMILARITY
+): Map<string, string> {
 	const entries = news
 		.map((item) => ({ item, words: headlineWords(item.title) }))
 		.sort((a, b) => a.item.timestamp - b.item.timestamp);
@@ -72,6 +84,7 @@ export function assignStories(news: NewsItem[]): Map<string, string> {
 	const clusters: Cluster[] = [];
 	const byWord = new Map<string, Set<Cluster>>();
 	const result = new Map<string, string>();
+	const groups = new Map<string, Cluster>();
 
 	for (const { item, words } of entries) {
 		const own = new Map([...words].map((w) => [w, weight(w)]));
@@ -82,8 +95,10 @@ export function assignStories(news: NewsItem[]): Map<string, string> {
 			for (const c of byWord.get(w) ?? []) candidates.set(c, (candidates.get(c) ?? 0) + 1);
 		}
 
-		let best: Cluster | null = null;
-		let bestScore = MIN_SIMILARITY;
+		const group = given(item);
+		let best: Cluster | null = (group && groups.get(group)) || null;
+		if (best) candidates.clear();
+		let bestScore = similarity;
 		for (const [cluster, shared] of candidates) {
 			if (shared < Math.min(MIN_SHARED, words.size) || item.timestamp - cluster.latest > DAY) {
 				continue;
@@ -101,6 +116,7 @@ export function assignStories(news: NewsItem[]): Map<string, string> {
 			best = { id: item.id, weights: new Map(), length: 0, latest: item.timestamp };
 			clusters.push(best);
 		}
+		if (group) groups.set(group, best);
 		for (const [w, value] of own) {
 			best.weights.set(w, (best.weights.get(w) ?? 0) + value);
 			let holders = byWord.get(w);
@@ -125,14 +141,18 @@ export function tidyTitle(title: string): string {
 	);
 }
 
+function hostOf(link: string): string {
+	try {
+		return new URL(link).hostname.toLowerCase();
+	} catch {
+		return '';
+	}
+}
+
 /** "news.bbc.co.uk" and "bbc.com" both become "bbc". */
 export function outletKey(link: string): string {
-	let host: string;
-	try {
-		host = new URL(link).hostname.toLowerCase();
-	} catch {
-		return link;
-	}
+	const host = hostOf(link);
+	if (!host) return link;
 	const parts = host.split('.');
 	const country =
 		parts.length > 2 && /^(?:co|com|org|net|gov|ac|edu)$/.test(parts[parts.length - 2]);
@@ -152,7 +172,10 @@ export function nameOutlets<T extends NewsItem>(news: T[]): T[] {
 	return news.map((item) => {
 		// The stream names its outlets itself, and often links through address shorteners
 		if (item.id.startsWith('sky-')) return item;
-		const source = names.get(outletKey(item.link)) ?? item.source.replace(/^www\./, '');
+		const source =
+			outletAt(hostOf(item.link))?.name ??
+			names.get(outletKey(item.link)) ??
+			item.source.replace(/^www\./, '');
 		return source === item.source ? item : { ...item, source };
 	});
 }

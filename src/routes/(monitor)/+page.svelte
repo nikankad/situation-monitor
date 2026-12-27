@@ -9,15 +9,19 @@
 		formatPrice,
 		hasPublishTime,
 		hourBin,
+		count,
 		hourLabel,
 		hourlyCounts
 	} from '$lib/monitor/derive';
 	import { SERIOUS, kindsOf } from '$lib/monitor/events';
 	import { live } from '$lib/monitor/live.svelte';
+	import { archive } from '$lib/monitor/archive.svelte';
+	import { opening } from '$lib/monitor/briefing';
 	import CountryPanel from '$lib/monitor/ui/CountryPanel.svelte';
 	import HourChart from '$lib/monitor/ui/HourChart.svelte';
 	import LiveFeed from '$lib/monitor/ui/LiveFeed.svelte';
 	import LevelTag from '$lib/monitor/ui/LevelTag.svelte';
+	import SituationRow from '$lib/monitor/ui/SituationRow.svelte';
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
 	import WorldMap, { MEASURES, type Measure } from '$lib/monitor/ui/WorldMap.svelte';
 	import { world, type CountryRow } from '$lib/monitor/world.svelte';
@@ -30,6 +34,7 @@
 	let showLinks = $state(true);
 	let order = $state<'live' | 'top'>('live');
 	let hour = $state<number | null>(null);
+	let side = $state<'situations' | 'countries'>('situations');
 
 	const code = $derived(page.url.searchParams.get('country'));
 	const selected = $derived(code ? world.byCode.get(code) : undefined);
@@ -59,7 +64,6 @@
 	);
 
 	const watch = $derived(world.rows.filter((r) => r.level > 0 && (r.headlines > 0 || r.level > 1)));
-	const critical = $derived(world.rows.filter((r) => r.level === 3));
 	/** The headline behind a country's level, or the first other reason for it. */
 	function why(row: CountryRow): string {
 		return row.stories.find((s) => s.kinds.some((k) => SERIOUS.has(k)))?.title ?? row.reasons[0];
@@ -68,15 +72,11 @@
 
 	const prices = $derived(live.markets.slice(0, 4));
 
-	const names = (list: string[]) =>
-		list.length < 2 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
-	const summary = $derived.by(() => {
-		if (critical.length === 0) return 'No country is at the critical level right now.';
-		const shown = critical.slice(0, 3).map((r) => r.name);
-		const more = critical.length - shown.length;
-		const list = more > 0 ? [...shown, `${more} more`] : shown;
-		return `${names(list)} ${critical.length === 1 ? 'is' : 'are'} at the critical level.`;
-	});
+	/** One outlet's single story about one country is news, but not yet a situation */
+	const situations = $derived(
+		world.situations.filter((s) => s.countries.length > 1 || s.events[0].outlets > 1).slice(0, 14)
+	);
+	const summary = $derived(opening(world.situations.slice(0, 12), archive.history));
 </script>
 
 <div class="overview">
@@ -112,10 +112,21 @@
 
 	<section class="centre" aria-label="Map">
 		<div class="lead">
-			<h1>{summary}</h1>
+			<h1>
+				{summary[0]?.replace(/ Together.*$/, '') ??
+					(live.ready ? 'No world news has arrived yet.' : 'Reading the news…')}
+			</h1>
 			<p>
-				{world.headlines.length} headlines about world affairs from {world.outlets} outlets in 24 hours{#if world.newCount > 0},
-					{world.newCount} new {world.newCount === 1 ? 'story' : 'stories'} since your last visit{/if}.
+				{#if summary[1]}{summary.slice(1).join(' ')}{/if}
+				<a class="all" href="{base}/briefing">Read the briefing</a>
+			</p>
+			<p class="totals">
+				{#if archive.latest}
+					{count(archive.latest.articles)} articles by {count(archive.latest.outlets)} outlets in {archive
+						.latest.languages.length} languages, last 24 hours{:else}
+					{count(world.headlines.length)} headlines from {world.outlets} outlets, last 24 hours{/if}{#if world.newCount > 0}.
+					{count(world.newCount)}
+					{world.newCount === 1 ? 'story is' : 'stories are'} new since your last visit{/if}
 			</p>
 			{#if world.rising.length > 0}
 				<p class="rising">
@@ -185,25 +196,46 @@
 		{/if}
 	</section>
 
-	<section class="side" aria-label="Countries">
+	<section class="side" aria-label="Situations and countries">
 		{#if selected}
 			<CountryPanel row={selected} onclose={() => pick(null)} oncountry={pick} />
 		{:else}
 			<div class="head">
-				<h2>Countries to watch</h2>
-				<a class="all" href="{base}/countries">All countries</a>
+				<div class="segments" role="group" aria-label="Show">
+					<button aria-pressed={side === 'situations'} onclick={() => (side = 'situations')}
+						>Situations</button
+					>
+					<button aria-pressed={side === 'countries'} onclick={() => (side = 'countries')}
+						>Countries</button
+					>
+				</div>
+				{#if side === 'situations'}
+					<a class="all" href="{base}/briefing">Briefing</a>
+				{:else}
+					<a class="all" href="{base}/countries">All countries</a>
+				{/if}
 			</div>
-			<ol>
-				{#each watch as row (row.code)}
-					<li>
-						<button class="row" onclick={() => pick(row.code)}>
-							<span class="name">{row.name}</span>
-							<LevelTag level={row.level} />
-							<span class="why">{why(row)}</span>
-						</button>
-					</li>
-				{/each}
-			</ol>
+			{#if side === 'situations'}
+				<ol>
+					{#each situations as s (s.id)}
+						<li><SituationRow situation={s} /></li>
+					{:else}
+						<li class="empty">{live.ready ? 'Nothing to show yet.' : 'Reading the news…'}</li>
+					{/each}
+				</ol>
+			{:else}
+				<ol>
+					{#each watch as row (row.code)}
+						<li>
+							<button class="row" onclick={() => pick(row.code)}>
+								<span class="name">{row.name}</span>
+								<LevelTag level={row.level} />
+								<span class="why">{why(row)}</span>
+							</button>
+						</li>
+					{/each}
+				</ol>
+			{/if}
 			{#if alerts.length > 0}
 				<h2 class="second">Disaster alerts</h2>
 				<ul>
@@ -272,6 +304,11 @@
 	.lead p {
 		margin-top: 6px;
 		color: var(--ink-2);
+	}
+
+	.lead .totals {
+		color: var(--ink-3);
+		font-size: 13px;
 	}
 
 	.lead .rising {

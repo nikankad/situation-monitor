@@ -1,6 +1,8 @@
 <!-- Everything the monitor knows about one country. -->
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { dailyShare, describeComparison } from '$lib/archive/baseline';
+	import { archive } from '../archive.svelte';
 	import { ADVICE_TEXT } from '../advice';
 	import { findCountries, type FactKey } from '../countries';
 	import { ago, count } from '../derive';
@@ -8,10 +10,12 @@
 	import { live } from '../live.svelte';
 	import { watchList } from '../watch.svelte';
 	import { world, type CountryRow } from '../world.svelte';
+	import DayChart from './DayChart.svelte';
 	import HourChart from './HourChart.svelte';
 	import LevelTag from './LevelTag.svelte';
 	import LoggedEvents from './LoggedEvents.svelte';
 	import StoryItem from './StoryItem.svelte';
+	import TrendTag from './TrendTag.svelte';
 
 	interface Props {
 		row: CountryRow;
@@ -54,6 +58,12 @@
 	const odds = $derived(
 		live.predictions.filter((p) => findCountries(p.question).includes(row.code)).slice(0, 4)
 	);
+	const history = $derived(archive.history);
+	const situations = $derived(
+		world.situations
+			.filter((s) => s.countries.includes(row.code) && s.stories.length > 1)
+			.slice(0, 3)
+	);
 	const following = $derived(watchList.hasCountry(row.code));
 </script>
 
@@ -80,9 +90,44 @@
 		</ul>
 	{/if}
 
+	{#if situations.length > 0}
+		<p class="part">
+			Part of
+			{#each situations as s, i (s.id)}{i > 0 ? '; ' : ''}<a
+					class="link"
+					href="{base}/situation?id={s.id}">{s.name}</a
+				>{/each}
+		</p>
+	{/if}
+
+	{#if history?.now && row.violence && (row.violence.now > 2 || row.violence.usual > 2)}
+		<div class="block">
+			<div class="top">
+				<h2>Violence, three months</h2>
+				<TrendTag trend={row.violence.trend} />
+			</div>
+			<p class="fact">
+				{count(row.violence.now)}
+				{row.violence.now === 1 ? 'event' : 'events'} recorded in 24 hours, {describeComparison(
+					row.violence
+				)}.
+			</p>
+			<DayChart
+				days={history.days}
+				values={dailyShare(history, 'conflict', [row.code])}
+				today={(1000 * row.violence.now) / history.now.total}
+				height={92}
+				label="Violent events in {row.name}, share of all recorded worldwide"
+			/>
+		</div>
+	{/if}
+
 	{#if row.headlines > 0}
 		<div class="block">
 			<h2>{count(row.headlines)} {row.headlines === 1 ? 'headline' : 'headlines'} in 24 hours</h2>
+			{#if row.articles > row.headlines}
+				<p class="fact">Named in {count(row.articles)} articles worldwide, in every language.</p>
+			{/if}
 			<HourChart counts={row.hourly} now={live.now} height={48} label="Headlines per hour" />
 			{#each row.stories.slice(0, STORIES) as story (story.id)}
 				<StoryItem {story} {oncountry} without={row.code} />
@@ -217,6 +262,23 @@
 
 	.reasons li {
 		padding: 3px 0;
+	}
+
+	.part {
+		margin-top: 12px;
+		color: var(--ink-2);
+	}
+
+	.top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+	}
+
+	.fact {
+		margin: -6px 0 14px;
+		color: var(--ink-2);
+		font-size: 13px;
 	}
 
 	.block {

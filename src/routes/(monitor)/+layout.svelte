@@ -15,6 +15,7 @@
 
 	const PAGES = [
 		{ path: '/', name: 'Overview' },
+		{ path: '/briefing', name: 'Briefing' },
 		{ path: '/live', name: 'Live' },
 		{ path: '/stories', name: 'Stories' },
 		{ path: '/topics', name: 'Trends' },
@@ -28,6 +29,9 @@
 	let showSources = $state(false);
 
 	const here = $derived(page.url.pathname.slice(base.length).replace(/\/$/, '') || '/');
+	const name = $derived(
+		PAGES.find((p) => p.path === here)?.name ?? here.charAt(1).toUpperCase() + here.slice(2)
+	);
 	const working = $derived(world.sources.filter((s) => s.state === 'ok').length);
 
 	onMount(() => world.start());
@@ -57,7 +61,9 @@
 <svelte:window {onkeydown} />
 <svelte:head>
 	<title
-		>{PAGES.find((p) => p.path === here)?.name ?? 'Situation Monitor'} | Situation Monitor</title
+		>{here === '/' ? '' : `${name} | `}Situation Monitor{here === '/'
+			? ': the world right now'
+			: ''}</title
 	>
 </svelte:head>
 
@@ -88,6 +94,12 @@
 		</div>
 	</header>
 	<main>{@render children()}</main>
+	{#if here !== '/'}
+		<footer>
+			<a href="{base}/about">How it works and what it can't tell you</a>
+			<span>News index by <a href="https://www.gdeltproject.org/" rel="noopener">GDELT</a></span>
+		</footer>
+	{/if}
 	<SearchDialog bind:open={searching} />
 	<SourcesDialog bind:open={showSources} />
 </div>
@@ -207,6 +219,23 @@
 		}
 	}
 
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 4px 24px;
+		max-width: 1440px;
+		margin: 0 auto;
+		padding: 20px 24px 40px;
+		border-top: 1px solid var(--line);
+		color: var(--ink-3);
+		font-size: 13px;
+	}
+
+	footer a {
+		color: var(--ink-2);
+	}
+
 	@media (max-width: 1180px) {
 		.bar {
 			gap: 16px;
@@ -229,7 +258,7 @@
 		}
 	}
 
-	@media (max-width: 940px) {
+	@media (max-width: 1040px) {
 		.bar {
 			padding: 0 16px;
 		}
@@ -259,6 +288,16 @@
 
 		.tools {
 			gap: 12px;
+		}
+
+		footer {
+			padding: 20px 16px 96px;
+		}
+	}
+
+	@media print {
+		.bar {
+			display: none;
 		}
 	}
 

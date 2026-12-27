@@ -9,7 +9,7 @@
 	import { KINDS, SERIOUS } from '../events';
 	import { live } from '../live.svelte';
 	import type { StoryItem } from '../types';
-	import { tagsFor } from '../world.svelte';
+	import { tagsFor } from '../tags';
 
 	interface Props {
 		items: StoryItem[];

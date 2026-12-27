@@ -124,5 +124,12 @@ export function findCountries(text: string): string[] {
 		const code = codeByName.get(name);
 		if (code) codes.add(code);
 	}
+	// India's Congress party, and a group that also fights in Chad, Niger and Cameroon
+	if (codes.has('IND') && !/\b(US|U\.S\.|America|American|Trump|Washington)\b/.test(text)) {
+		codes.delete('USA');
+	}
+	if (codes.size > 1 && !/\bNigerian?s?\b/.test(text) && text.includes('Boko Haram')) {
+		codes.delete('NGA');
+	}
 	return [...codes];
 }

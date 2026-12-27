@@ -49,3 +49,11 @@ describe('isWorldAffairs', () => {
 		expect(about(title, category)).toBe(false);
 	});
 });
+
+describe('strikes', () => {
+	it('tells attacks from labor strikes', () => {
+		expect(kindsOf('Russia strikes Ukraine power stations')).toContain('conflict');
+		expect(kindsOf('Israeli strikes kill nine')).toContain('conflict');
+		expect(kindsOf('Rail workers plan strikes over pay')).not.toContain('conflict');
+	});
+});

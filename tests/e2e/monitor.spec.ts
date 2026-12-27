@@ -36,6 +36,81 @@ const GDACS = {
 	]
 };
 
+const HOUR = 60 * 60 * 1000;
+/** The collector's files: a war with sources on both sides, and violence in Chad out of nowhere. */
+function archive(name: string): unknown {
+	const at = Date.now() - HOUR / 4;
+	if (name === 'latest') {
+		const story = (outlets: number, articles: Array<[string, string]>) => ({
+			outlets,
+			versions: outlets,
+			articles: articles.map(([title, domain], i) => [
+				title,
+				`https://${domain}/${title.length}`,
+				domain,
+				at - (i + 1) * HOUR
+			])
+		});
+		return {
+			at,
+			articles: 160000,
+			outlets: 7700,
+			languages: [
+				['eng', 90000],
+				['spa', 70000]
+			],
+			hours: [[at - HOUR, 7000, 900]],
+			countries: { UKR: [7000, 3000, -3], TCD: [100, 90, -6] },
+			stories: [
+				story(190, [
+					['Russia launches mass drone attack on Ukraine capital', 'bbc.com'],
+					['Russia says it hit military targets in Ukraine capital', 'tass.com'],
+					['Ukraine says Russia drones hit homes in capital', 'kyivindependent.com']
+				]),
+				story(40, [['Ukraine and Russia envoys to hold peace talks in Geneva', 'dw.com']]),
+				story(12, [['Boko Haram kills 56 Chad soldiers near lake', 'france24.com']])
+			]
+		};
+	}
+	const flat = (n: number) => Array.from({ length: 40 }, () => n);
+	const day = (back: number) => new Date(at - back * 24 * HOUR).toISOString().slice(0, 10);
+	if (name === 'history') {
+		return {
+			days: flat(0).map((_, i) => day(40 - i)),
+			total: flat(50000),
+			conflict: { UKR: flat(200), RUS: flat(150), TCD: flat(1) },
+			protest: { FRA: flat(30) },
+			pairs: [{ a: 'RUS', b: 'UKR', days: flat(180) }],
+			now: {
+				at,
+				total: 50000,
+				conflict: { UKR: 210, RUS: 150, TCD: 60 },
+				protest: { FRA: 31 },
+				pairs: { 'RUS-UKR': 200 }
+			}
+		};
+	}
+	if (name === 'days') {
+		const link = 'https://example.org/past';
+		return [
+			{
+				day: day(1),
+				stories: [
+					{
+						title: 'Christmas truce between Russia and Ukraine expires',
+						link,
+						source: 'AP',
+						outlets: 80,
+						countries: ['RUS', 'UKR'],
+						time: at - 24 * HOUR
+					}
+				]
+			}
+		];
+	}
+	return null;
+}
+
 async function mockNetwork(page: Page) {
 	const cors = { 'access-control-allow-origin': '*' };
 	await page.route(
@@ -82,6 +157,17 @@ function post(did: string, title: string, minutesAgo = 0) {
 }
 const [FIRST, SECOND] = [...OUTLETS.keys()];
 
+/** Without this the archive is down, like everything else that isn't mocked. */
+async function mockArchive(page: Page) {
+	await page.route(/\/data\/(\w+)\.json$/, (route) => {
+		const name = /(\w+)\.json$/.exec(route.request().url())![1];
+		return route.fulfill({
+			json: archive(name),
+			headers: { 'access-control-allow-origin': '*' }
+		});
+	});
+}
+
 test.beforeEach(async ({ page }) => {
 	await mockNetwork(page);
 	await page.routeWebSocket(/jetstream/, (socket) => {
@@ -94,13 +180,15 @@ const stories = (page: Page) => page.getByRole('region', { name: 'Stories' });
 test('overview groups the news and ranks countries', async ({ page }) => {
 	await page.goto('./');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-		'Russia is at the critical level.'
+		/^Three situations lead the day: Russia and Ukraine;/
 	);
 	await stories(page).getByRole('button', { name: 'Top' }).click();
 	await expect(stories(page).getByText('2 outlets')).toBeVisible();
 	await expect(stories(page).getByText('Premier League')).toHaveCount(0);
-	const side = page.getByRole('region', { name: 'Countries' });
-	await expect(side.getByRole('button').first()).toContainText('Russia');
+	const side = page.getByRole('region', { name: 'Situations and countries' });
+	await expect(side.getByRole('link', { name: /^Russia and Ukraine/ })).toBeVisible();
+	await side.getByRole('button', { name: 'Countries' }).click();
+	await expect(side.getByRole('listitem').first()).toContainText('Russia');
 	await expect(side.getByText('Earthquake in Japan')).toBeVisible();
 });
 
@@ -172,6 +260,54 @@ test('trends open the country they show', async ({ page }) => {
 	const map = page.getByRole('region', { name: 'Where the attention is' });
 	await map.getByRole('button', { name: /^Russia, / }).click();
 	await expect(page.getByRole('region', { name: 'Russia' })).toBeVisible();
+});
+
+test('the briefing writes the day up from the world archive', async ({ page }) => {
+	await mockArchive(page);
+	await page.goto('./briefing');
+	await expect(page.getByText('160,000 articles by 7,700 outlets in 2 languages')).toBeVisible();
+	const war = page.getByRole('region', { name: 'Russia and Ukraine' });
+	await expect(war.getByText(/360 violent events .* the usual 350/)).toBeVisible();
+	await expect(war.getByText('190 outlets in all')).toBeVisible();
+	const chad = page.getByRole('region', { name: 'Chad' });
+	await expect(chad.getByText('Sharply up')).toBeVisible();
+	await expect(chad.getByText('about 60 times the usual 1')).toBeVisible();
+
+	await war.getByRole('link', { name: 'Russia and Ukraine' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Russia and Ukraine');
+	const sides = page.getByRole('region', { name: 'Who says what' });
+	await expect(sides.getByRole('heading', { level: 3 }).first()).toHaveText(/^(Russia|Ukraine) /);
+	const tass = sides.getByRole('listitem').filter({ hasText: 'TASS' });
+	await expect(tass.getByText('government-run')).toBeVisible();
+	await expect(page.getByText('Christmas truce between Russia and Ukraine expires')).toBeVisible();
+	await expect(
+		page.getByRole('img', { name: /^Violent events in Russia and Ukraine/ })
+	).toBeVisible();
+});
+
+test('the briefing works without the archive, and says it is down', async ({ page }) => {
+	await page.goto('./briefing');
+	await expect(page.getByRole('region', { name: 'Russia and Ukraine' })).toBeVisible();
+	await page.getByRole('link', { name: 'How this works' }).click();
+	const source = page.getByRole('listitem').filter({ hasText: 'World news archive' });
+	await expect(source.getByText('Not answering')).toBeVisible();
+});
+
+test('a link to a situation that is over says so', async ({ page }) => {
+	await page.goto('./situation?id=PER');
+	await expect(page.getByText('Nothing in the last 24 hours matches this link')).toBeVisible();
+	await page.goto('./situation?id=POL-RUS-UKR');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Russia and Ukraine');
+});
+
+test('trends compare the world with the past three months', async ({ page }) => {
+	await mockArchive(page);
+	await page.goto('./topics');
+	await expect(page.getByRole('img', { name: /^Violent events, share of all/ })).toBeVisible();
+	const unusual = page.getByRole('region', { name: 'Out of the ordinary' });
+	await unusual.getByRole('button', { name: 'Chad' }).click();
+	const chad = page.getByRole('region', { name: 'Chad' });
+	await expect(chad.getByText('60 events recorded in 24 hours')).toBeVisible();
 });
 
 test('stories can be filtered by kind and word', async ({ page }) => {
@@ -269,9 +405,13 @@ test('says so when nothing loads', async ({ page }) => {
 
 for (const width of [360, 768, 1280]) {
 	test(`no page scrolls sideways at ${width}px`, async ({ page }) => {
+		await mockArchive(page);
 		await page.setViewportSize({ width, height: 800 });
 		for (const path of [
 			'',
+			'briefing',
+			'situation?id=RUS-UKR',
+			'about',
 			'live',
 			'stories',
 			'topics',

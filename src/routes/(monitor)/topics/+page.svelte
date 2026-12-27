@@ -7,20 +7,57 @@
 		historyEnd,
 		hourLabel,
 		hourlyCounts,
+		sum,
 		topicRows,
 		type TopicRow
 	} from '$lib/monitor/derive';
+	import { compare, dailyShare, describeComparison, type Comparison } from '$lib/archive/baseline';
+	import { archive } from '$lib/monitor/archive.svelte';
+	import { unusualCountries } from '$lib/monitor/briefing';
 	import { live } from '$lib/monitor/live.svelte';
 	import { KINDS, SERIOUS, type Kind } from '$lib/monitor/events';
-	import { country } from '$lib/monitor/countries';
+	import { COUNTRIES } from '$lib/monitor/countries';
 	import Attention from '$lib/monitor/ui/Attention.svelte';
 	import BarList from '$lib/monitor/ui/BarList.svelte';
+	import DayChart from '$lib/monitor/ui/DayChart.svelte';
+	import TrendTag from '$lib/monitor/ui/TrendTag.svelte';
 	import HourGrid from '$lib/monitor/ui/HourGrid.svelte';
 	import HourChart from '$lib/monitor/ui/HourChart.svelte';
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
-	import { tagsFor, world } from '$lib/monitor/world.svelte';
+	import { tagsFor } from '$lib/monitor/tags';
+	import { world } from '$lib/monitor/world.svelte';
+	import { nameOf } from '$lib/monitor/situations';
+
+	const history90 = $derived(archive.history);
+	const everywhere = COUNTRIES.map((c) => c.code);
+	const world90 = $derived(history90 ? dailyShare(history90, 'conflict', everywhere) : []);
+	const protest90 = $derived(history90 ? dailyShare(history90, 'protest', everywhere) : []);
+	const worldNow = $derived(compare(history90, 'conflict', everywhere));
+	const protestNow = $derived(compare(history90, 'protest', everywhere));
+	const unusual = $derived(unusualCountries(history90, new Set()));
+	const today = (c: Comparison | null) =>
+		c && history90?.now ? (1000 * c.now) / history90.now.total : undefined;
+	/** Hostile acts between two countries, this week against the weeks before */
+	const rivals = $derived(
+		(history90?.pairs ?? [])
+			.map((p) => {
+				const total = (from: number, to?: number) => sum(p.days.slice(from, to));
+				const week = total(-7);
+				const usual = Math.round(total(-35, -7) / 4);
+				return { key: `${p.a}-${p.b}`, a: p.a, b: p.b, week, usual };
+			})
+			.sort((a, b) => b.week - a.week)
+			.slice(0, 14)
+			.map((p) => ({
+				key: p.key,
+				name: nameOf([p.a, p.b]),
+				value: p.week,
+				note: `usual ${count(p.usual)}`
+			}))
+	);
 
 	const open = (code: string) => void goto(`${base}/?country=${code}`);
+	const openPair = (pair: string) => void goto(`${base}/situation?id=${pair}`);
 	const search = (words: string) => void goto(`${base}/stories?q=${encodeURIComponent(words)}`);
 
 	const busiest = $derived(
@@ -39,7 +76,7 @@
 	const pairs = $derived(
 		world.pairs.slice(0, 14).map((p) => ({
 			key: p.a + p.b,
-			name: `${country(p.a)?.name} and ${country(p.b)?.name}`,
+			name: nameOf([p.a, p.b]),
 			value: p.stories,
 			part: p.serious
 		}))
@@ -92,9 +129,68 @@
 	<div class="page-head">
 		<div>
 			<h1>Trends</h1>
-			<p>What the last 24 hours of world news are about, and what is changing.</p>
+			<p>What is changing in the world, over three months and over the last 24 hours.</p>
 		</div>
 	</div>
+
+	{#if history90 && worldNow && protestNow}
+		<div class="two">
+			<section aria-label="World tension">
+				<div class="top">
+					<h2>Violence worldwide</h2>
+					<TrendTag trend={worldNow.trend} />
+				</div>
+				<p class="facts">
+					{count(worldNow.now)} violent events recorded in 24 hours, {describeComparison(worldNow)}.
+				</p>
+				<DayChart
+					days={history90.days}
+					values={world90}
+					today={today(worldNow)}
+					height={150}
+					label="Violent events, share of all recorded"
+				/>
+			</section>
+			<section aria-label="Protests worldwide">
+				<div class="top">
+					<h2>Protests worldwide</h2>
+					<TrendTag trend={protestNow.trend} />
+				</div>
+				<p class="facts">
+					{count(protestNow.now)} protests recorded in 24 hours, {describeComparison(protestNow)}.
+				</p>
+				<DayChart
+					days={history90.days}
+					values={protest90}
+					today={today(protestNow)}
+					height={150}
+					label="Protests, share of all recorded"
+				/>
+			</section>
+		</div>
+		<div class="two">
+			<section aria-label="Out of the ordinary">
+				<h2>Out of the ordinary</h2>
+				<p class="facts">Where violence differs most from the last 30 days.</p>
+				<ul class="unusual">
+					{#each unusual.slice(0, 12) as u (u.code)}
+						<li>
+							<button onclick={() => open(u.code)}>{u.name}</button>
+							<TrendTag trend={u.trend} />
+							<span>{count(u.now)}, usually {count(u.usual)}</span>
+						</li>
+					{:else}
+						<li>No country stands out today.</li>
+					{/each}
+				</ul>
+			</section>
+			<section aria-label="Hostile acts between countries">
+				<h2>Hostile acts between countries</h2>
+				<p class="facts">Attacks, threats and pressure recorded this week, next to a usual week.</p>
+				<BarList rows={rivals} label="Hostile acts between countries" onpick={openPair} />
+			</section>
+		</div>
+	{/if}
 
 	{#if world.feed.length > 0}
 		<section class="wide" aria-label="Where the attention is">
@@ -231,6 +327,46 @@
 </div>
 
 <style>
+	.two {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 32px 48px;
+		margin-bottom: 44px;
+	}
+
+	.top {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+	}
+
+	.unusual li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 100px 130px;
+		align-items: center;
+		gap: 12px;
+		padding: 9px 0;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.unusual button {
+		text-align: left;
+	}
+
+	.unusual button:hover {
+		text-decoration: underline;
+	}
+
+	.unusual li > span:last-child {
+		color: var(--ink-3);
+		text-align: right;
+	}
+
+	@media (max-width: 820px) {
+		.two {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 	.wide,
 	.three {
 		margin-bottom: 48px;

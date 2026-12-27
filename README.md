@@ -1,21 +1,39 @@
 # Situation Monitor
 
-A live view of world affairs: what is happening, where, and who is reporting it. It is a static site that reads public sources from the browser, built for educational purposes.
+A live view of world affairs: what is happening, how it fits together, and who is reporting it. A small job counts the news of thousands of outlets twice an hour, and a static site joins that with live sources in the browser. Built for educational purposes.
 
 ![Situation Monitor Dashboard](static/ss.png)
 
 ## Features
 
 - **Overview** - World map colored by watch level, headlines or travel advice, with links between countries in the same stories, disaster alerts, strategic sites, a 24-hour timeline and headlines as they arrive
+- **Briefing** - The day written up as one story: the main situations, what happened in each, how violence compares with usual, and what else stands out
+- **Situations** - Each ongoing situation in full, with three months of history, every development, and what outlets in each country say about it
 - **Live** - Running feed from about a hundred outlets, filtered by region, kind of event or word
 - **Stories** - Headlines about the same event grouped into one story, showing which outlets carried it and when, filtered by kind of event
-- **Trends** - Which countries get the attention, names on the rise, countries named together, and hour-by-hour charts of countries, kinds of event and tracked topics
+- **Trends** - Violence and protests worldwide over three months, countries out of the ordinary, hostile acts between countries, which countries get the attention, names on the rise, countries named together, and hour-by-hour charts of countries, kinds of event and tracked topics
 - **Countries** - 193 countries with news, watch level, travel advice, disasters, prediction markets and World Bank figures
 - **Alerts** - Disasters, earthquakes, disease outbreaks and software under attack
 - **Markets** - Metals, crypto, currencies and stocks, Polymarket odds and new US government contracts
 - **Watchlist** - Countries and words you follow, with optional browser notifications
 
 Watch levels are a rule of thumb for where to look first, not a forecast. Each one lists its reasons. Places and kinds of event are read from headlines, so some will be wrong.
+
+## The news collector
+
+`.github/workflows/collect.yml` runs `node scripts/collect.mjs` twice an hour. It reads GDELT's raw files (about 160,000 articles a day from 7,700 outlets in 60 languages, plus 90 days of recorded events), groups the headlines into stories, and force-pushes a few JSON files to the `data` branch, where the site reads them. The first run also loads the past, which takes a minute or two. Without the `data` branch the site still works from its live sources.
+
+Scheduled workflows run only from the default branch, can start late, and GitHub pauses them after 60 days without activity in the repository.
+
+To have an AI model write the analysis at the top of the briefing, add a repository secret `ANTHROPIC_API_KEY`. It writes a new one about every six hours, which is billed to your Anthropic account. Without the secret, the briefing is put together from counts and headlines alone.
+
+To try the collector on your computer:
+
+```bash
+node scripts/collect.mjs archive     # writes archive/*.json
+npx --yes http-server archive --cors -p 4199
+VITE_ARCHIVE_URL=http://localhost:4199 npm run dev
+```
 
 The earlier dashboard is at `/classic` and the design previews are at `/designs`.
 
@@ -27,7 +45,7 @@ The earlier dashboard is at `/classic` and the design previews are at `/designs`
 - **Data Sources**:
   - Bluesky (outlets' own accounts, streamed live; the list is in `src/lib/config/outlets.ts`)
   - News feeds and Polymarket, through a Cloudflare Worker proxy
-  - GDELT (worldwide news index)
+  - [GDELT](https://www.gdeltproject.org/) (worldwide news index and event history)
   - GDACS (disaster alerts)
   - USGS (earthquakes), WHO (outbreaks) and CISA (exploited software)
   - Frankfurter (European Central Bank exchange rates)
@@ -96,7 +114,9 @@ node scripts/update-countries.mjs
 config/                 # Build, styling, lint, and test tooling
 docs/                   # Project documentation and roadmap
 src/
+├── collector/           # Scheduled job that gathers the world's news
 ├── lib/
+│   ├── archive/         # Reads GDELT's files and compares days with what is usual
 │   ├── analysis/        # Sentiment, narrative, correlation analysis
 │   ├── api/            # External API integrations
 │   ├── components/     # Svelte components (panels, modals, layout)

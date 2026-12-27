@@ -57,8 +57,8 @@
 		<div>
 			<h1>Countries</h1>
 			<p>
-				Watch levels add up travel advice, disaster alerts and conflict stories from the last 24
-				hours.
+				Watch levels add up travel advice, disaster alerts, conflict stories and unusual violence in
+				the last 24 hours.
 			</p>
 		</div>
 		<div class="tools">
