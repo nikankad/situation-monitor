@@ -3,8 +3,9 @@
  * from its codebooks (GKG 2.1, and the 1.0 and 2.0 event tables).
  */
 
+import { findCountries } from '$lib/monitor/countries';
 import { FIPS } from './fips';
-import type { DayCounts } from './types';
+import type { DayCounts, EventPlace, PlaceKind } from './types';
 
 export interface Article {
 	/** Null for articles in other languages, whose headline the site can't read */
@@ -90,12 +91,43 @@ export function parseArticles(file: string): Article[] {
 	return found;
 }
 
-/** Event classes: 14 protest; 17 coerce; 18 assault; 19 fight; 20 mass violence. */
+/** Event classes: 13 threaten; 14 protest; 15 show of force; 17 coerce; 18 assault; 19 fight; 20 mass violence. */
 const VIOLENT = new Set(['18', '19', '20']);
 const HOSTILE = new Set(['17', ...VIOLENT]);
+const THREATS = new Set(['13', '15']);
+
+function kindOf(eventClass: string): PlaceKind | null {
+	if (VIOLENT.has(eventClass)) return 'violence';
+	if (THREATS.has(eventClass)) return 'threat';
+	return eventClass === '14' ? 'protest' : null;
+}
+
+interface EventRow {
+	f: string[];
+	/** Column where its place starts */
+	at: number;
+	lat: number;
+	lon: number;
+}
+
+function* eventRows(file: string): Generator<EventRow> {
+	for (const line of file.split('\n')) {
+		const f = line.split('\t');
+		// The 2.0 table has one more column for each of the three places than the 1.0 table,
+		// between the region and the coordinates
+		if (f.length === 61) yield { f, at: 51, lat: +f[56], lon: +f[57] };
+		else if (f.length === 58) yield { f, at: 49, lat: +f[53], lon: +f[54] };
+	}
+}
+
+/** GDELT files most places in Gaza under Israel, so go by the coordinates there. */
+function countryOf({ f, at, lat, lon }: EventRow): string | undefined {
+	if (f[at + 2] === 'IS' && lat > 31.2 && lat < 31.59 && lon > 34.2 && lon < 34.56) return 'PSE';
+	return FIPS.get(f[at + 2]);
+}
 
 export function noCounts(): DayCounts {
-	return { total: 0, conflict: {}, protest: {}, pairs: {} };
+	return { total: 0, conflict: {}, protest: {}, threat: {}, pairs: {} };
 }
 
 /** Adds the events of one file. With `day`, only events of that day, because files repeat old ones. */
@@ -103,18 +135,83 @@ export function countEvents(file: string, into: DayCounts, day?: string): DayCou
 	const add = (counts: Record<string, number>, key: string) => {
 		counts[key] = (counts[key] ?? 0) + 1;
 	};
-	for (const line of file.split('\n')) {
-		const f = line.split('\t');
-		// The 2.0 table has one more column for each of the three places than the 1.0 table
-		if (f.length !== 58 && f.length !== 61) continue;
+	for (const row of eventRows(file)) {
+		const { f } = row;
 		if (day && f[1] !== day) continue;
 		into.total++;
-		const kind = f[28];
-		const place = FIPS.get(f[f.length === 61 ? 53 : 51]);
-		if (place && VIOLENT.has(kind)) add(into.conflict, place);
-		if (place && kind === '14') add(into.protest, place);
+		const kind = kindOf(f[28]);
+		const place = countryOf(row);
+		if (place && kind) add(into[kind === 'violence' ? 'conflict' : kind], place);
 		const [a, b] = [f[7], f[17]].sort();
-		if (a && a !== b && HOSTILE.has(kind)) add(into.pairs, `${a}-${b}`);
+		if (a && a !== b && HOSTILE.has(f[28])) add(into.pairs, `${a}-${b}`);
 	}
 	return into;
+}
+
+export function sumCounts(list: DayCounts[]): DayCounts {
+	const all = noCounts();
+	for (const slot of list) {
+		all.total += slot.total;
+		for (const kind of ['conflict', 'protest', 'threat', 'pairs'] as const) {
+			for (const [key, n] of Object.entries(slot[kind])) all[kind][key] = (all[kind][key] ?? 0) + n;
+		}
+	}
+	return all;
+}
+
+/** Violence, protests and threats by city. Events placed only in a country or region are left out. */
+export function placesIn(file: string, time: number, titles?: Map<string, string>): EventPlace[] {
+	const found: EventPlace[] = [];
+	for (const row of eventRows(file)) {
+		const { f, at, lat, lon } = row;
+		const kind = kindOf(f[28]);
+		// 3 is a city in the United States, 4 one anywhere else
+		if (!kind || (f[at] !== '3' && f[at] !== '4')) continue;
+		if (!lat || !lon) continue;
+		const link = f[f.length - 1].trim();
+		const name = f[at + 1].split(',')[0].trim();
+		const code = countryOf(row) ?? null;
+		const title = titles?.get(link);
+		// An article can mention a city in passing, so show its headline only if that is about here
+		const about = title && (title.includes(name) || findCountries(title).includes(code ?? ''));
+		found.push({
+			name,
+			code,
+			lat: Math.round(lat * 100) / 100,
+			lon: Math.round(lon * 100) / 100,
+			kind,
+			events: 1,
+			articles: Number(f[33]) || 1,
+			last: time,
+			link: /^https?:\/\//i.test(link) ? link : '',
+			title: about ? title : undefined
+		});
+	}
+	return mergePlaces(found);
+}
+
+/** One entry for each place and kind, with its most widely repeated report, busiest first. */
+export function mergePlaces(list: EventPlace[]): EventPlace[] {
+	const merged = new Map<string, { place: EventPlace; best: number }>();
+	for (const p of list) {
+		const key = `${p.lat},${p.lon},${p.kind}`;
+		// A headline we can show beats a link we can't describe
+		const score = p.articles + (p.title ? 1000 : 0);
+		const known = merged.get(key);
+		if (!known) {
+			merged.set(key, { place: { ...p }, best: score });
+			continue;
+		}
+		const { place } = known;
+		place.events += p.events;
+		place.articles += p.articles;
+		place.last = Math.max(place.last, p.last);
+		if (score > known.best) {
+			known.best = score;
+			Object.assign(place, { link: p.link, title: p.title });
+		}
+	}
+	return [...merged.values()]
+		.map(({ place }) => place)
+		.sort((a, b) => b.events - a.events || b.articles - a.articles);
 }

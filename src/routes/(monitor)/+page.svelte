@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import {
 		ago,
+		clock,
 		formatChange,
 		formatPrice,
 		hasPublishTime,
@@ -17,6 +18,7 @@
 	import { live } from '$lib/monitor/live.svelte';
 	import { archive } from '$lib/monitor/archive.svelte';
 	import { opening } from '$lib/monitor/briefing';
+	import ChangeItem from '$lib/monitor/ui/ChangeItem.svelte';
 	import CountryPanel from '$lib/monitor/ui/CountryPanel.svelte';
 	import HourChart from '$lib/monitor/ui/HourChart.svelte';
 	import LiveFeed from '$lib/monitor/ui/LiveFeed.svelte';
@@ -24,17 +26,16 @@
 	import SituationRow from '$lib/monitor/ui/SituationRow.svelte';
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
 	import WorldMap, { MEASURES, type Measure } from '$lib/monitor/ui/WorldMap.svelte';
-	import { world, type CountryRow } from '$lib/monitor/world.svelte';
+	import type { CountryRow } from '$lib/monitor/rate';
+	import { world } from '$lib/monitor/world.svelte';
 
 	const FEED = 40;
 
 	let measure = $state<Measure>('level');
 	let showDisasters = $state(true);
-	let showSites = $state(false);
-	let showLinks = $state(true);
 	let order = $state<'live' | 'top'>('live');
 	let hour = $state<number | null>(null);
-	let side = $state<'situations' | 'countries'>('situations');
+	let side = $state<'situations' | 'countries' | 'changes'>('situations');
 
 	const code = $derived(page.url.searchParams.get('country'));
 	const selected = $derived(code ? world.byCode.get(code) : undefined);
@@ -124,7 +125,9 @@
 				{#if archive.latest}
 					{count(archive.latest.articles)} articles by {count(archive.latest.outlets)} outlets in {archive
 						.latest.languages.length} languages, last 24 hours{:else}
-					{count(world.headlines.length)} headlines from {world.outlets} outlets, last 24 hours{/if}{#if world.newCount > 0}.
+					{count(world.headlines.length)} headlines from {world.outlets} outlets, last 24 hours{/if}{#if archive.countedTo}.
+					Reports counted up to {clock(archive.countedTo)},
+					<a class="all" href="{base}/about#counting">how</a>{/if}{#if world.newCount > 0}.
 					{count(world.newCount)}
 					{world.newCount === 1 ? 'story is' : 'stories are'} new since your last visit{/if}
 			</p>
@@ -148,9 +151,8 @@
 					>
 				{/each}
 			</div>
-			<label><input type="checkbox" bind:checked={showLinks} />Links</label>
 			<label><input type="checkbox" bind:checked={showDisasters} />Disasters</label>
-			<label><input type="checkbox" bind:checked={showSites} />Strategic sites</label>
+			<a class="all" href="{base}/map">Cities, ships, fires and aircraft</a>
 		</div>
 		<div class="map">
 			<WorldMap
@@ -158,8 +160,6 @@
 				disasters={world.disasters}
 				{measure}
 				{showDisasters}
-				{showSites}
-				pairs={showLinks ? world.pairs.slice(0, 14) : []}
 				arrivals={live.arrivals}
 				selected={selected?.code ?? null}
 				onselect={pick}
@@ -208,12 +208,18 @@
 					<button aria-pressed={side === 'countries'} onclick={() => (side = 'countries')}
 						>Countries</button
 					>
+					<button aria-pressed={side === 'changes'} onclick={() => (side = 'changes')}
+						>Changes</button
+					>
 				</div>
-				{#if side === 'situations'}
-					<a class="all" href="{base}/briefing">Briefing</a>
-				{:else}
-					<a class="all" href="{base}/countries">All countries</a>
-				{/if}
+				<a
+					class="all"
+					href="{base}/{side === 'situations'
+						? 'briefing'
+						: side === 'countries'
+							? 'countries'
+							: 'changes'}">All</a
+				>
 			</div>
 			{#if side === 'situations'}
 				<ol>
@@ -223,6 +229,14 @@
 						<li class="empty">{live.ready ? 'Nothing to show yet.' : 'Reading the news…'}</li>
 					{/each}
 				</ol>
+			{:else if side === 'changes'}
+				{#each archive.changes.slice(0, 20) as change (change.id)}
+					<ChangeItem {change} oncountry={pick} brief />
+				{:else}
+					<p class="empty">
+						{archive.state === 'waiting' ? 'Loading…' : 'The list of changes is not available.'}
+					</p>
+				{/each}
 			{:else}
 				<ol>
 					{#each watch as row (row.code)}

@@ -60,7 +60,7 @@ $types      → src/lib/types
 
 ### Routes
 
-- `(monitor)/` - The site: `/`, `/briefing`, `/situation?id=RUS-UKR`, `/about`, `/live`, `/stories`, `/topics` (named Trends), `/countries`, `/alerts`, `/markets`, `/watchlist`
+- `(monitor)/` - The site: `/`, `/briefing`, `/changes`, `/map`, `/sea-air`, `/situation?id=RUS-UKR`, `/about`, `/live`, `/stories`, `/topics` (named Trends), `/countries`, `/alerts`, `/markets`, `/watchlist`
 - `classic/` - The earlier panel dashboard. `components/`, `stores/refresh.ts` and most of `services/` serve it
 - `designs/` - Design previews
 
@@ -81,11 +81,18 @@ $types      → src/lib/types
 - `scripts/collect.mjs` runs it through Vite, so it shares the site's TypeScript. Nothing it imports may use `$app` or runes
 - `.github/workflows/collect.yml` runs it twice an hour and force-pushes the result to the `data` branch as a single commit. `state.json.gz` there carries what the next run needs
 - `src/lib/archive/types.ts` describes the files. The site reads them from `VITE_ARCHIVE_URL`, and must work when they are missing
+- `signals.ts` reads the sources other than news (fires, aircraft, ships, US advice and sanctions, deaths, outages). Each has its own interval, and one that fails keeps its last copy and that copy's time
+- `changes.ts` writes `changes.json`. Watch levels and advice are compared with the last run, so their history starts when the collector first ran; the rest is worked out from dated data
+- Raise `VERSION` in `collect.ts` after changing how events are counted, so that the history is counted again
 - `analyze.ts` asks an AI model for a written analysis, only with an `ANTHROPIC_API_KEY` secret. It drops sections that name no report
 
 ### Situations and the briefing (`src/lib/monitor/`)
 - `situations.ts` groups countries that share stories, then puts each story in one group. The United States joins groups but never links two
-- `briefing.ts` writes the text. Every sentence must state something counted
+- `briefing.ts` and `signs.ts` write the text. Every sentence must state something counted. Never type in findings, places or figures as if they were news
+- `rate.ts` works out watch levels for the site and the collector
+- `marks.ts` turns places and signals into marks for `IncidentMap.svelte`, which draws on a canvas
+- GDELT's violence counts include talk of violence. `baseline.ts` gives the trend `threats` where threats outnumber it
+- `archive.svelte.ts` tops up the last 24 hours with GDELT's newest event files, read in the browser
 - `archive/baseline.ts` compares shares of the day's events, not counts, because weekends bring half as much news
 - `src/lib/config/directory.ts` lists known outlets by web address, with their home country and whether a government runs them. Names must match those in `outlets.ts`
 

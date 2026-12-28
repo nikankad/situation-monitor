@@ -16,11 +16,14 @@
 	const PAGES = [
 		{ path: '/', name: 'Overview' },
 		{ path: '/briefing', name: 'Briefing' },
+		{ path: '/changes', name: 'What changed' },
+		{ path: '/map', name: 'Map' },
 		{ path: '/live', name: 'Live' },
 		{ path: '/stories', name: 'Stories' },
 		{ path: '/topics', name: 'Trends' },
 		{ path: '/countries', name: 'Countries' },
 		{ path: '/alerts', name: 'Alerts' },
+		{ path: '/sea-air', name: 'Sea and air' },
 		{ path: '/markets', name: 'Markets' },
 		{ path: '/watchlist', name: 'Watchlist' }
 	];
@@ -115,7 +118,7 @@
 		z-index: 10;
 		display: flex;
 		align-items: center;
-		gap: 28px;
+		gap: 20px;
 		height: 56px;
 		padding: 0 20px;
 		border-bottom: 1px solid var(--line);
@@ -139,14 +142,14 @@
 	nav {
 		display: flex;
 		align-self: stretch;
-		gap: 4px;
 	}
 
 	nav a {
 		display: flex;
 		align-items: center;
-		padding: 0 12px;
+		padding: 0 9px;
 		color: var(--ink-2);
+		white-space: nowrap;
 		box-shadow: inset 0 0 0 transparent;
 	}
 
@@ -236,29 +239,26 @@
 		color: var(--ink-2);
 	}
 
-	@media (max-width: 1180px) {
+	@media (max-width: 1560px) {
 		.bar {
-			gap: 16px;
+			gap: 14px;
 		}
 
 		nav a {
-			padding: 0 9px;
+			padding: 0 8px;
 		}
 
 		.search {
 			width: auto;
+			padding: 0 12px;
 		}
 
 		.search kbd {
 			display: none;
 		}
-
-		.search {
-			padding: 0 12px;
-		}
 	}
 
-	@media (max-width: 1040px) {
+	@media (max-width: 1340px) {
 		.bar {
 			padding: 0 16px;
 		}

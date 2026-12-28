@@ -7,9 +7,14 @@
 	import { findCountries, type FactKey } from '../countries';
 	import { ago, count } from '../derive';
 	import { chance, outcomesOf } from '../odds';
+	import { reportsOf } from '../briefing';
 	import { live } from '../live.svelte';
 	import { watchList } from '../watch.svelte';
-	import { world, type CountryRow } from '../world.svelte';
+	import type { CountryRow } from '../rate';
+	import { signsFor } from '../signs';
+	import { world } from '../world.svelte';
+	import ChangeItem from './ChangeItem.svelte';
+	import Signs from './Signs.svelte';
 	import DayChart from './DayChart.svelte';
 	import HourChart from './HourChart.svelte';
 	import LevelTag from './LevelTag.svelte';
@@ -64,6 +69,10 @@
 			.filter((s) => s.countries.includes(row.code) && s.stories.length > 1)
 			.slice(0, 3)
 	);
+	const signs = $derived(signsFor([row.code], archive.signals));
+	const changes = $derived(
+		archive.changes.filter((c) => c.countries.includes(row.code)).slice(0, 4)
+	);
 	const following = $derived(watchList.hasCountry(row.code));
 </script>
 
@@ -103,22 +112,33 @@
 	{#if history?.now && row.violence && (row.violence.now > 2 || row.violence.usual > 2)}
 		<div class="block">
 			<div class="top">
-				<h2>Violence, three months</h2>
+				<h2>Reports of violence, three months</h2>
 				<TrendTag trend={row.violence.trend} />
 			</div>
 			<p class="fact">
-				{count(row.violence.now)}
-				{row.violence.now === 1 ? 'event' : 'events'} recorded in 24 hours, {describeComparison(
-					row.violence
-				)}.
+				{reportsOf(row.violence.now)} in 24 hours, {describeComparison(row.violence)}.
 			</p>
 			<DayChart
 				days={history.days}
 				values={dailyShare(history, 'conflict', [row.code])}
 				today={(1000 * row.violence.now) / history.now.total}
 				height={92}
-				label="Violent events in {row.name}, share of all recorded worldwide"
+				label="Reports of violence in {row.name}, share of all events worldwide"
 			/>
+		</div>
+	{/if}
+
+	{#if changes.length > 0}
+		<div class="block">
+			<h2>What changed</h2>
+			{#each changes as change (change.id)}<ChangeItem {change} />{/each}
+		</div>
+	{/if}
+
+	{#if signs.length > 0}
+		<div class="block">
+			<h2>Beyond the news</h2>
+			<Signs {signs} />
 		</div>
 	{/if}
 

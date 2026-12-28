@@ -104,14 +104,22 @@ describe('with history', () => {
 		total: daily.map(() => 1000),
 		conflict: { CUB: daily, TCD: daily.map(() => 0) },
 		protest: {},
+		threat: {},
 		pairs: [],
-		now: { at: NOW, total: 1000, conflict: { CUB: 60, TCD: 20 }, protest: {}, pairs: {} }
+		now: {
+			at: NOW,
+			total: 1000,
+			conflict: { CUB: 60, TCD: 20 },
+			protest: {},
+			threat: {},
+			pairs: {}
+		}
 	};
 
 	it('says how violence compares, counting the place and not the visitor', () => {
 		const [cuba] = findSituations(stories(...CUBA), history);
 		expect(violenceSentence(cuba)).toBe(
-			'60 violent events were recorded there in 24 hours, about 6 times the usual 10.'
+			'60 reports of violence there in 24 hours, about 6 times the usual 10.'
 		);
 	});
 

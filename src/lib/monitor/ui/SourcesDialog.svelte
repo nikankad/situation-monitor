@@ -43,8 +43,9 @@
 		</ul>
 		<p class="note">
 			Watch levels are a rule of thumb for where to look first, not a forecast. They add up UK
-			travel advice, disaster alerts and the number of conflict stories, and each country shows its
-			reasons. Places and event types are read from headlines, so some will be wrong.
+			travel advice, disaster alerts, conflict stories and unusual reports of violence, and each
+			country shows its reasons. Places and event types are read from headlines, so some will be
+			wrong.
 		</p>
 		<p class="note">
 			<a href="{base}/about" onclick={() => (open = false)}>How it all works</a>

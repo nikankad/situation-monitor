@@ -2,7 +2,7 @@
 <script lang="ts">
 	import { hierarchy, treemap, treemapSquarify } from 'd3';
 	import { LEVEL_NAMES, type WatchLevel } from '../level';
-	import type { CountryRow } from '../world.svelte';
+	import type { CountryRow } from '../rate';
 
 	interface Props {
 		rows: CountryRow[];

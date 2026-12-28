@@ -26,6 +26,7 @@
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
 	import { tagsFor } from '$lib/monitor/tags';
 	import { world } from '$lib/monitor/world.svelte';
+	import { monthName } from '$lib/monitor/signs';
 	import { nameOf } from '$lib/monitor/situations';
 
 	const history90 = $derived(archive.history);
@@ -53,6 +54,33 @@
 				name: nameOf([p.a, p.b]),
 				value: p.week,
 				note: `usual ${count(p.usual)}`
+			}))
+	);
+
+	const deaths = $derived(archive.signals?.deaths);
+	const deadliest = $derived(
+		Object.entries(deaths?.countries ?? {})
+			.filter(([, d]) => d[1] > 0)
+			.sort((a, b) => b[1][1] - a[1][1])
+			.slice(0, 12)
+			.map(([code, d]) => ({
+				key: code,
+				name: nameOf([code]),
+				value: d[1],
+				note: `before ${count(d[3])}`
+			}))
+	);
+	/** Much more heat than on a usual day, leaving out places with a handful of fires */
+	const burning = $derived(
+		Object.entries(archive.signals?.fires?.countries ?? {})
+			.filter(([, [now, usual]]) => now >= 60 && now > usual * 2)
+			.sort((a, b) => b[1][0] - a[1][0])
+			.slice(0, 12)
+			.map(([code, [now, usual]]) => ({
+				key: code,
+				name: nameOf([code]),
+				value: now,
+				note: `usual ${count(usual)}`
 			}))
 	);
 
@@ -137,47 +165,47 @@
 		<div class="two">
 			<section aria-label="World tension">
 				<div class="top">
-					<h2>Violence worldwide</h2>
+					<h2>Reports of violence worldwide</h2>
 					<TrendTag trend={worldNow.trend} />
 				</div>
 				<p class="facts">
-					{count(worldNow.now)} violent events recorded in 24 hours, {describeComparison(worldNow)}.
+					{count(worldNow.now)} reports of violence in 24 hours, {describeComparison(worldNow)}.
 				</p>
 				<DayChart
 					days={history90.days}
 					values={world90}
 					today={today(worldNow)}
 					height={150}
-					label="Violent events, share of all recorded"
+					label="Reports of violence, share of all events"
 				/>
 			</section>
 			<section aria-label="Protests worldwide">
 				<div class="top">
-					<h2>Protests worldwide</h2>
+					<h2>Reports of protests worldwide</h2>
 					<TrendTag trend={protestNow.trend} />
 				</div>
 				<p class="facts">
-					{count(protestNow.now)} protests recorded in 24 hours, {describeComparison(protestNow)}.
+					{count(protestNow.now)} reports of protests in 24 hours, {describeComparison(protestNow)}.
 				</p>
 				<DayChart
 					days={history90.days}
 					values={protest90}
 					today={today(protestNow)}
 					height={150}
-					label="Protests, share of all recorded"
+					label="Reports of protests, share of all events"
 				/>
 			</section>
 		</div>
 		<div class="two">
 			<section aria-label="Out of the ordinary">
 				<h2>Out of the ordinary</h2>
-				<p class="facts">Where violence differs most from the last 30 days.</p>
+				<p class="facts">Where reports of violence differ most from the last 30 days.</p>
 				<ul class="unusual">
 					{#each unusual.slice(0, 12) as u (u.code)}
 						<li>
 							<button onclick={() => open(u.code)}>{u.name}</button>
 							<TrendTag trend={u.trend} />
-							<span>{count(u.now)}, usually {count(u.usual)}</span>
+							<span>{count(u.stands.now)}, usually {count(u.stands.usual)}</span>
 						</li>
 					{:else}
 						<li>No country stands out today.</li>
@@ -188,6 +216,31 @@
 				<h2>Hostile acts between countries</h2>
 				<p class="facts">Attacks, threats and pressure recorded this week, next to a usual week.</p>
 				<BarList rows={rivals} label="Hostile acts between countries" onpick={openPair} />
+			</section>
+		</div>
+	{/if}
+
+	{#if deaths && deadliest.length > 0}
+		<div class="two">
+			<section aria-label="Deaths in conflict">
+				<h2>Deaths in conflict, {monthName(deaths.month)}</h2>
+				<p class="facts">
+					The best estimate for each event, checked by researchers in Uppsala, next to the month
+					before.
+				</p>
+				<BarList rows={deadliest} label="Deaths in conflict" onpick={open} />
+			</section>
+			<section aria-label="More fires than usual">
+				<h2>More fires than usual</h2>
+				<p class="facts">
+					Hot spots seen by satellite in 24 hours, where there are at least twice the usual. Most
+					are farm or forest fires.
+				</p>
+				{#if burning.length > 0}
+					<BarList rows={burning} label="More fires than usual" onpick={open} />
+				{:else}
+					<p class="empty">No country stands out today.</p>
+				{/if}
 			</section>
 		</div>
 	{/if}

@@ -1,4 +1,4 @@
-<!-- World map. Color shows one measure per country; disasters and strategic sites sit on top. -->
+<!-- World map. Color shows one measure per country; disasters sit on top. -->
 <script lang="ts" module>
 	export const MEASURES = {
 		level: 'Watch level',
@@ -23,24 +23,19 @@
 	import { onMount, untrack } from 'svelte';
 	import { feature } from 'topojson-client';
 	import type { GeometryCollection, Topology } from 'topojson-specification';
-	import { CHOKEPOINTS, MILITARY_BASES, NUCLEAR_SITES } from '$lib/config/map';
 	import { ADVICE_TEXT, type AdviceLevel } from '../advice';
 	import { countryForShape } from '../countries';
 	import type { Disaster } from '../disasters';
 	import { LEVEL_NAMES, type WatchLevel } from '../level';
-	import type { Pair } from '../trends';
 	import type { StoryItem } from '../types';
 	import { tagsFor } from '../tags';
-	import { type CountryRow } from '../world.svelte';
+	import type { CountryRow } from '../rate';
 
 	interface Props {
 		rows: Map<string, CountryRow>;
 		disasters: Disaster[];
 		measure: Measure;
 		showDisasters: boolean;
-		showSites: boolean;
-		/** Countries named in the same stories, to join with lines */
-		pairs?: Pair[];
 		/** Headlines that just came in, to point out where they are about */
 		arrivals?: StoryItem[];
 		selected: string | null;
@@ -52,8 +47,6 @@
 		disasters,
 		measure,
 		showDisasters,
-		showSites,
-		pairs = [],
 		arrivals = [],
 		selected,
 		onselect
@@ -69,11 +62,6 @@
 			[10, -54]
 		]
 	};
-	const SITES = [
-		...CHOKEPOINTS.map((s) => ({ ...s, kind: 'Shipping route' })),
-		...NUCLEAR_SITES.map((s) => ({ ...s, kind: 'Nuclear site' })),
-		...MILITARY_BASES.map((s) => ({ ...s, kind: 'Military base' }))
-	];
 	const MAX_ZOOM = 12;
 
 	let width = $state(900);
@@ -190,37 +178,6 @@
 						return at ? [{ ...d, at: view.apply(at) }] : [];
 					})
 			: []
-	);
-	const sites = $derived(
-		showSites
-			? SITES.flatMap((s) => {
-					const at = projection([s.lon, s.lat]);
-					return at ? [{ ...s, at: view.apply(at) }] : [];
-				})
-			: []
-	);
-
-	/** Curves between capitals, bent upward so lines in both directions stay apart. */
-	const links = $derived(
-		pairs.flatMap((p) => {
-			const [a, b] = [rows.get(p.a), rows.get(p.b)];
-			const from = a && projection([a.lon, a.lat]);
-			const to = b && projection([b.lon, b.lat]);
-			if (!from || !to) return [];
-			const [x1, y1] = view.apply(from);
-			const [x2, y2] = view.apply(to);
-			const bend = Math.min(90, Math.hypot(x2 - x1, y2 - y1) * 0.25);
-			return [
-				{
-					key: p.a + p.b,
-					d: `M${x1},${y1}Q${(x1 + x2) / 2},${(y1 + y2) / 2 - bend} ${x2},${y2}`,
-					width: Math.min(7, 1 + Math.sqrt(p.stories) * 1.1),
-					serious: p.serious > p.stories / 2,
-					title: `${a.name} and ${b.name}`,
-					lines: [`In ${p.stories} stories together`, `${p.serious} about conflict or unrest`]
-				}
-			];
-		})
 	);
 
 	/** A ring for each country in a new headline. It fades by itself after a few seconds. */
@@ -343,33 +300,8 @@
 				/>
 			{/each}
 		</g>
-		{#each links as link (link.key)}
-			<path
-				class="link"
-				class:serious={link.serious}
-				d={link.d}
-				stroke-width={link.width}
-				role="img"
-				aria-label="{link.title}, {link.lines[0]}"
-				onpointermove={(e) => point(e, link.title, link.lines)}
-				onpointerleave={() => (tip = null)}
-			/>
-		{/each}
 		{#each rings as ring (ring.key)}
 			<circle class="pulse" cx={ring.at[0]} cy={ring.at[1]} r="6" />
-		{/each}
-		{#each sites as site (site.name)}
-			<g
-				class="site"
-				transform="translate({site.at[0]},{site.at[1]})"
-				role="img"
-				aria-label="{site.name}, {site.kind}"
-				onpointermove={(e) => point(e, site.name, [site.kind, site.desc ?? ''])}
-				onpointerleave={() => (tip = null)}
-			>
-				<circle r="12" class="hit" />
-				<rect x="-4" y="-4" width="8" height="8" rx="1.5" />
-			</g>
 		{/each}
 		{#each pins as pin (pin.id)}
 			<a
@@ -420,9 +352,7 @@
 				<i style="background: {i === 0 ? 'var(--land)' : `var(--${measure}-${i})`}"></i>{text}
 			</li>
 		{/each}
-		{#if links.length > 0}<li><i class="line"></i>In the same stories</li>{/if}
 		{#if pins.length > 0}<li><i class="triangle"></i>Disaster</li>{/if}
-		{#if sites.length > 0}<li><i class="square"></i>Strategic site</li>{/if}
 	</ul>
 </div>
 
@@ -497,21 +427,6 @@
 		fill: #ff4d5e;
 	}
 
-	.link {
-		fill: none;
-		stroke: var(--accent);
-		stroke-linecap: round;
-		opacity: 0.5;
-	}
-
-	.link.serious {
-		stroke: #ffb199;
-	}
-
-	.link:hover {
-		opacity: 1;
-	}
-
 	.pulse {
 		fill: none;
 		stroke: var(--ink);
@@ -532,12 +447,6 @@
 			transform: scale(4.5);
 			opacity: 0;
 		}
-	}
-
-	.site rect {
-		fill: var(--bg);
-		stroke: var(--accent);
-		stroke-width: 1.5;
 	}
 
 	.tip {
@@ -625,17 +534,6 @@
 	.legend .triangle {
 		background: #ffd76b;
 		clip-path: polygon(50% 0, 100% 100%, 0 100%);
-	}
-
-	.legend .line {
-		height: 3px;
-		background: var(--accent);
-	}
-
-	.legend .square {
-		width: 9px;
-		height: 9px;
-		border: 1.5px solid var(--accent);
 	}
 
 	@media (max-width: 760px) {

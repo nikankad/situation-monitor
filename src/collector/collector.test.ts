@@ -81,7 +81,7 @@ const LATEST: Latest = {
 		}
 	]
 };
-const HISTORY: History = { days: [], total: [], conflict: {}, protest: {}, pairs: [] };
+const HISTORY: History = { days: [], total: [], conflict: {}, protest: {}, threat: {}, pairs: [] };
 const OLD: Analysis = { ...DRAFT, at: 0, sections: [] };
 
 function model(stop_reason: string, text: string) {

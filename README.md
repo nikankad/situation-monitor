@@ -6,26 +6,37 @@ A live view of world affairs: what is happening, how it fits together, and who i
 
 ## Features
 
-- **Overview** - World map colored by watch level, headlines or travel advice, with links between countries in the same stories, disaster alerts, strategic sites, a 24-hour timeline and headlines as they arrive
+- **Overview** - World map colored by watch level, headlines or travel advice, disaster alerts, a 24-hour timeline, situations, recent changes and headlines as they arrive
 - **Briefing** - The day written up as one story: the main situations, what happened in each, how violence compares with usual, and what else stands out
+- **What changed** - What got worse or better since your last visit, or over 1, 7 or 30 days: watch levels, violence, threats, travel advice, sanctions, shipping and disasters, plus who is gaining or losing attention
+- **Map** - Violence, protests and threats by city, with layers for deaths in conflict, military aircraft, shipping routes, fires and disasters
 - **Situations** - Each ongoing situation in full, with three months of history, every development, and what outlets in each country say about it
 - **Live** - Running feed from about a hundred outlets, filtered by region, kind of event or word
 - **Stories** - Headlines about the same event grouped into one story, showing which outlets carried it and when, filtered by kind of event
-- **Trends** - Violence and protests worldwide over three months, countries out of the ordinary, hostile acts between countries, which countries get the attention, names on the rise, countries named together, and hour-by-hour charts of countries, kinds of event and tracked topics
+- **Trends** - Reports of violence and protests worldwide over three months, countries out of the ordinary, hostile acts between countries, which countries get the attention, names on the rise, countries named together, and hour-by-hour charts of countries, kinds of event and tracked topics
 - **Countries** - 193 countries with news, watch level, travel advice, disasters, prediction markets and World Bank figures
-- **Alerts** - Disasters, earthquakes, disease outbreaks and software under attack
+- **Alerts** - Disasters, earthquakes, disease outbreaks, US sanctions and travel warnings, and software under attack
+- **Sea and air** - Ships a day through 28 chokepoints against last year, and military aircraft in the air
 - **Markets** - Metals, crypto, currencies and stocks, Polymarket odds and new US government contracts
 - **Watchlist** - Countries and words you follow, with optional browser notifications
 
 Watch levels are a rule of thumb for where to look first, not a forecast. Each one lists its reasons. Places and kinds of event are read from headlines, so some will be wrong.
 
+## Where the sentences come from
+
+No sentence about the news is stored in the code as finished text. Each one is a template filled with counts when the page opens. "Reports of violence are far above a usual day in Lebanon (183 against 27)" means that GDELT filed 183 events in the last 24 hours as assault, fighting or mass violence there, and that the middle value of the last 30 days, scaled to how much news there is today, is 27. While a page is open, the browser reads GDELT's newest event files every 10 minutes, so these counts move even when the collector is late.
+
+GDELT often files talk of an attack as an attack. Where threats outnumber violence, the site says that threats are up and doesn't count it as violence.
+
 ## The news collector
 
-`.github/workflows/collect.yml` runs `node scripts/collect.mjs` twice an hour. It reads GDELT's raw files (about 160,000 articles a day from 7,700 outlets in 60 languages, plus 90 days of recorded events), groups the headlines into stories, and force-pushes a few JSON files to the `data` branch, where the site reads them. The first run also loads the past, which takes a minute or two. Without the `data` branch the site still works from its live sources.
+`.github/workflows/collect.yml` runs `node scripts/collect.mjs` twice an hour. It reads GDELT's raw files (about 160,000 articles a day from 7,700 outlets in 60 languages, plus 90 days of recorded events), groups the headlines into stories, reads the other sources below, notes what changed since the last run, and force-pushes a few JSON files to the `data` branch, where the site reads them. The first run also loads the past, which takes a minute or two. Without the `data` branch the site still works from its live sources.
 
 Scheduled workflows run only from the default branch, can start late, and GitHub pauses them after 60 days without activity in the repository.
 
 To have an AI model write the analysis at the top of the briefing, add a repository secret `ANTHROPIC_API_KEY`. It writes a new one about every six hours, which is billed to your Anthropic account. Without the secret, the briefing is put together from counts and headlines alone.
+
+To add internet outages, create a free Cloudflare API token that can read Radar and add it as a repository secret `CLOUDFLARE_RADAR_TOKEN`.
 
 To try the collector on your computer:
 
@@ -46,6 +57,12 @@ The earlier dashboard is at `/classic` and the design previews are at `/designs`
   - Bluesky (outlets' own accounts, streamed live; the list is in `src/lib/config/outlets.ts`)
   - News feeds and Polymarket, through a Cloudflare Worker proxy
   - [GDELT](https://www.gdeltproject.org/) (worldwide news index and event history)
+  - [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) (fires and heat seen by satellite)
+  - [IMF PortWatch](https://portwatch.imf.org/) (ships through chokepoints)
+  - [adsb.lol](https://www.adsb.lol/) (military aircraft, Open Database License)
+  - [Uppsala Conflict Data Program](https://ucdp.uu.se/) (deaths in conflict, CC BY 4.0)
+  - US State Department (travel advice) and Federal Register (sanctions notices)
+  - Cloudflare Radar (internet outages, CC BY-NC 4.0, needs a token)
   - GDACS (disaster alerts)
   - USGS (earthquakes), WHO (outbreaks) and CISA (exploited software)
   - Frankfurter (European Central Bank exchange rates)

@@ -53,7 +53,7 @@ const SCHEMA = {
 
 const SYSTEM = `You write the daily analysis for a public website that monitors world events. Readers are ordinary people who want to understand what is happening and why it matters.
 
-You get the last 24 hours of news, already grouped: situations, the numbered stories in each with headlines from several outlets, counts of recorded violent events against what is usual, and the main stories of the past days. Write an analysis that connects them.
+You get the last 24 hours of news, already grouped: situations, the numbered stories in each with headlines from several outlets, counts of reported violent events against what is usual, and the main stories of the past days. Write an analysis that connects them.
 
 Fields:
 - headline: the day in one sentence of at most 14 words.
@@ -120,7 +120,7 @@ export function material(
 		return [
 			`## ${s.name} (${s.countries.join(', ')})`,
 			violence
-				? `Violent events recorded in 24 hours: ${violence.now}, ${describeComparison(violence)}`
+				? `Reports of violence in 24 hours: ${violence.now}, ${describeComparison(violence)}`
 				: '',
 			...listed
 		]

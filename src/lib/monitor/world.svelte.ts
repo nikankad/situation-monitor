@@ -3,55 +3,47 @@
 import { FINNHUB_API_KEY } from '$lib/config';
 import { mentions } from '$lib/config/match';
 import { OUTLETS } from '$lib/config/outlets';
-import { fetchAdvice, SNAPSHOT_LEVELS, type AdviceLevel, type AdviceLevels } from './advice';
-import { compare, type Comparison } from '$lib/archive/baseline';
+import { fetchAdvice, SNAPSHOT_LEVELS, type AdviceLevels } from './advice';
 import { archive } from './archive.svelte';
-import { COUNTRIES, type Country } from './countries';
 import { fetchDayLog, type LoggedEvent } from './daylog';
-import {
-	clock,
-	count,
-	groupStories,
-	hasPublishTime,
-	hourlyCounts,
-	lastDay,
-	type Story
-} from './derive';
+import { ago, clock, count, groupStories, hasPublishTime, lastDay, type Story } from './derive';
 import { fetchDisasters, type Disaster } from './disasters';
-import { watchLevel, type WatchLevel } from './level';
 import { live } from './live.svelte';
 import { fetchCurrencies, type Currency } from './prices';
+import { rateCountries, type CountryRow } from './rate';
 import { fetchOutbreaks, fetchQuakes, type Outbreak, type Quake } from './signals';
 import { countryPairs, risingNames, type Pair, type RisingName } from './trends';
+import type { SignalName } from '$lib/archive/types';
 import { outletNamed } from '$lib/config/directory';
 import { findSituations, type Situation } from './situations';
-import { aboutWorld, isSerious, tagsFor, withTags, type WorldStory } from './tags';
+import { aboutWorld, isSerious, withTags, type WorldStory } from './tags';
 import type { StoryItem } from './types';
 import { startVisit, stillHere } from './visits';
 import { splitWords, watchList, type Watched } from './watch.svelte';
 
 const MINUTE = 60 * 1000;
 
-export interface CountryRow extends Country {
-	stories: WorldStory[];
-	headlines: number;
-	hourly: number[];
-	serious: number;
-	/** Violence in the last 24 hours against what is usual there */
-	violence: Comparison | null;
-	/** Articles that name it, in every language */
-	articles: number;
-	advice: AdviceLevel;
-	disasters: Disaster[];
-	level: WatchLevel;
-	reasons: string[];
-}
-
 export interface SourceStatus {
 	name: string;
 	detail: string;
 	state: 'ok' | 'waiting' | 'down' | 'off';
 }
+
+/** What the collector reads besides news, and after how many hours a copy is too old */
+const SIGNAL_SOURCES: Array<{ key: SignalName; name: string; detail: string; hours: number }> = [
+	{ key: 'fires', name: 'Fires and heat', detail: 'NASA satellites', hours: 12 },
+	{ key: 'aircraft', name: 'Military aircraft', detail: 'adsb.lol, volunteers', hours: 4 },
+	{ key: 'shipping', name: 'Shipping routes', detail: 'IMF PortWatch', hours: 48 },
+	{ key: 'advice', name: 'US travel advice', detail: 'US State Department', hours: 12 },
+	{ key: 'sanctions', name: 'US sanctions', detail: 'US Federal Register', hours: 12 },
+	{
+		key: 'deaths',
+		name: 'Deaths in conflict',
+		detail: 'Uppsala Conflict Data Program, once a month',
+		hours: 72
+	},
+	{ key: 'outages', name: 'Internet outages', detail: 'Cloudflare Radar', hours: 6 }
+];
 
 export function matchesWatch(story: WorldStory, watched: Watched): boolean {
 	if (watched.kind === 'country') return story.countries.includes(watched.value);
@@ -109,50 +101,16 @@ class World {
 		)
 	);
 
-	rows: CountryRow[] = $derived.by(() => {
-		const stories = new Map<string, WorldStory[]>();
-		for (const story of this.stories) {
-			for (const code of story.countries) {
-				const list = stories.get(code);
-				if (list) list.push(story);
-				else stories.set(code, [story]);
-			}
-		}
-		return COUNTRIES.map((c) => {
-			const own = stories.get(c.code) ?? [];
-			const items = own
-				.flatMap((s) => s.items)
-				.filter((i) => tagsFor(i.title).countries.includes(c.code));
-			const serious = own.filter((s) => isSerious(s));
-			const disasters = this.disasters.filter((d) => d.countries.includes(c.code));
-			const advice = this.advice[c.code] ?? 0;
-			const violence = compare(archive.history, 'conflict', [c.code]);
-			return {
-				...c,
-				stories: own,
-				headlines: items.length,
-				hourly: hourlyCounts(items.filter(hasPublishTime), live.now),
-				serious: serious.length,
-				advice,
-				disasters,
-				violence,
-				articles: archive.latest?.countries[c.code]?.[0] ?? 0,
-				...watchLevel({
-					advice,
-					seriousStories: serious.length,
-					confirmed: serious.some((s) => Math.min(s.versions, s.outlets) > 1),
-					disasters,
-					violence
-				})
-			};
-		}).sort(
-			(a, b) =>
-				b.level - a.level ||
-				b.serious - a.serious ||
-				b.headlines - a.headlines ||
-				b.advice - a.advice
-		);
-	});
+	rows: CountryRow[] = $derived(
+		rateCountries({
+			stories: this.stories,
+			advice: this.advice,
+			disasters: this.disasters,
+			history: archive.history,
+			articles: archive.latest?.countries,
+			now: live.now
+		})
+	);
 
 	byCode: Map<string, CountryRow> = $derived(new Map(this.rows.map((r) => [r.code, r])));
 
@@ -269,7 +227,25 @@ class World {
 				name: 'US government contracts',
 				detail: `USAspending, ${live.contracts.length} awards`,
 				state: loaded(live.contracts.length)
-			}
+			},
+			...SIGNAL_SOURCES.map(({ key, name, detail, hours }): SourceStatus => {
+				const at = archive.signals?.fetched[key];
+				return {
+					name,
+					detail: at ? `${detail}. Read ${ago(at)}` : detail,
+					state: at
+						? live.now - at < hours * 60 * MINUTE
+							? 'ok'
+							: 'down'
+						: key === 'outages'
+							? 'off'
+							: archive.signals
+								? 'down'
+								: archive.state === 'ok'
+									? 'waiting'
+									: archive.state
+				};
+			})
 		];
 	});
 

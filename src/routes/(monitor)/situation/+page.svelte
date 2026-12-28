@@ -8,6 +8,8 @@
 	import { ago, count, hasPublishTime, hourlyCounts } from '$lib/monitor/derive';
 	import { live } from '$lib/monitor/live.svelte';
 	import { chance, outcomesOf } from '$lib/monitor/odds';
+	import { signsFor } from '$lib/monitor/signs';
+	import Signs from '$lib/monitor/ui/Signs.svelte';
 	import { matchSituation } from '$lib/monitor/situations';
 	import DayChart from '$lib/monitor/ui/DayChart.svelte';
 	import EventItem from '$lib/monitor/ui/EventItem.svelte';
@@ -52,6 +54,7 @@
 			? (1000 * situation.violence.now) / history.now.total
 			: undefined
 	);
+	const signs = $derived(signsFor(places, archive.signals));
 	const nameDay = (day: string) =>
 		new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
 			weekday: 'long',
@@ -96,14 +99,14 @@
 
 		<div class="charts">
 			{#if history && situation.violence && situation.serious > 0.2}
-				<section aria-label="Three months of violence">
-					<h2>Three months of violence</h2>
-					<p class="facts">Share of all events recorded worldwide that were violent and here.</p>
+				<section aria-label="Three months of reported violence">
+					<h2>Three months of reported violence</h2>
+					<p class="facts">Share of all events reported worldwide that were violent and here.</p>
 					<DayChart
 						days={history.days}
 						values={dailyShare(history, 'conflict', places)}
 						{today}
-						label="Violent events in {situation.name}"
+						label="Reports of violence in {situation.name}"
 					/>
 				</section>
 			{/if}
@@ -149,6 +152,12 @@
 			</section>
 
 			<div>
+				{#if signs.length > 0}
+					<section class="signs" aria-label="Beyond the news">
+						<h2>Beyond the news</h2>
+						<Signs {signs} />
+					</section>
+				{/if}
 				{#if sides.length > 0}
 					<section aria-label="Who says what">
 						<h2>Who says what</h2>
@@ -267,6 +276,10 @@
 
 	.show {
 		margin-top: 16px;
+	}
+
+	.signs {
+		margin-bottom: 36px;
 	}
 
 	.second {

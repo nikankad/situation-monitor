@@ -80,12 +80,14 @@ function archive(name: string): unknown {
 			total: flat(50000),
 			conflict: { UKR: flat(200), RUS: flat(150), TCD: flat(1) },
 			protest: { FRA: flat(30) },
+			threat: { CUB: flat(20) },
 			pairs: [{ a: 'RUS', b: 'UKR', days: flat(180) }],
 			now: {
 				at,
 				total: 50000,
 				conflict: { UKR: 210, RUS: 150, TCD: 60 },
 				protest: { FRA: 31 },
+				threat: { CUB: 300 },
 				pairs: { 'RUS-UKR': 200 }
 			}
 		};
@@ -107,6 +109,89 @@ function archive(name: string): unknown {
 				]
 			}
 		];
+	}
+	const slot = Math.floor(at / (HOUR / 4)) * (HOUR / 4);
+	if (name === 'events') {
+		const place = { articles: 9, last: slot, link: 'https://example.org/strike' };
+		return {
+			slots: [[slot, { total: 9, conflict: {}, protest: {}, threat: {}, pairs: {} }]],
+			places: [
+				{ name: 'Kyiv', code: 'UKR', lat: 50.43, lon: 30.52, kind: 'violence', events: 80 },
+				{ name: 'Paris', code: 'FRA', lat: 48.87, lon: 2.33, kind: 'protest', events: 12 }
+			].map((p) => ({ ...place, ...p, title: `Report from ${p.name}` }))
+		};
+	}
+	if (name === 'signals') {
+		const kinds = ['fires', 'aircraft', 'shipping', 'advice', 'sanctions', 'deaths'];
+		return {
+			fetched: Object.fromEntries(kinds.map((k) => [k, at])),
+			fires: { countries: { UKR: [90, 20] }, cells: [[48.1, 37.8, 12, 80]] },
+			aircraft: [
+				{
+					id: 'ae1234',
+					type: 'K35R',
+					role: 'Tanker',
+					call: 'QID55',
+					code: 'USA',
+					altitude: 28000,
+					track: [
+						[at - HOUR, 50, 20],
+						[at, 50, 24]
+					]
+				}
+			],
+			shipping: [
+				{
+					id: 'c1',
+					name: 'Strait of Hormuz',
+					lat: 26.6,
+					lon: 56.5,
+					until: day(7),
+					ships: Array.from({ length: 90 }, (_, i) => (i < 80 ? 50 : 10)),
+					tankers: [],
+					yearAgo: 100,
+					disruption: null
+				}
+			],
+			advice: {
+				UKR: { level: 4, why: 'Do not travel, war.', updated: at, link: 'https://example.org' }
+			},
+			sanctions: [
+				{
+					id: '1',
+					time: at - 24 * HOUR,
+					action: 'added',
+					title: 'Notice of OFAC Sanctions Actions',
+					text: '',
+					countries: ['RUS'],
+					link: 'https://example.org/notice'
+				}
+			],
+			deaths: {
+				month: '2026-11',
+				countries: { UKR: [200, 4600, 280, 6000] },
+				places: [['Kharkiv', 'UKR', 50, 36.2, 40, 3]]
+			},
+			outages: null
+		};
+	}
+	if (name === 'changes') {
+		const change = (hours: number, kind: string, code: string, title: string, worse: boolean) => ({
+			id: title,
+			time: at - hours * HOUR,
+			kind,
+			countries: [code],
+			title,
+			worse
+		});
+		return {
+			since: at - 48 * HOUR,
+			changes: [
+				change(1, 'level', 'TCD', 'Chad went from Normal to High', true),
+				change(60, 'advice', 'FRA', 'The UK lowered its travel warning for France', false),
+				change(300, 'violence', 'MLI', 'Reports of violence in Mali rose sharply', true)
+			]
+		};
 	}
 	return null;
 }
@@ -267,7 +352,7 @@ test('the briefing writes the day up from the world archive', async ({ page }) =
 	await page.goto('./briefing');
 	await expect(page.getByText('160,000 articles by 7,700 outlets in 2 languages')).toBeVisible();
 	const war = page.getByRole('region', { name: 'Russia and Ukraine' });
-	await expect(war.getByText(/360 violent events .* the usual 350/)).toBeVisible();
+	await expect(war.getByText(/360 reports of violence .* the usual 350/)).toBeVisible();
 	await expect(war.getByText('190 outlets in all')).toBeVisible();
 	const chad = page.getByRole('region', { name: 'Chad' });
 	await expect(chad.getByText('Sharply up')).toBeVisible();
@@ -281,7 +366,7 @@ test('the briefing writes the day up from the world archive', async ({ page }) =
 	await expect(tass.getByText('government-run')).toBeVisible();
 	await expect(page.getByText('Christmas truce between Russia and Ukraine expires')).toBeVisible();
 	await expect(
-		page.getByRole('img', { name: /^Violent events in Russia and Ukraine/ })
+		page.getByRole('img', { name: /^Reports of violence in Russia and Ukraine/ })
 	).toBeVisible();
 });
 
@@ -303,11 +388,74 @@ test('a link to a situation that is over says so', async ({ page }) => {
 test('trends compare the world with the past three months', async ({ page }) => {
 	await mockArchive(page);
 	await page.goto('./topics');
-	await expect(page.getByRole('img', { name: /^Violent events, share of all/ })).toBeVisible();
+	await expect(page.getByRole('img', { name: /^Reports of violence, share of all/ })).toBeVisible();
 	const unusual = page.getByRole('region', { name: 'Out of the ordinary' });
 	await unusual.getByRole('button', { name: 'Chad' }).click();
 	const chad = page.getByRole('region', { name: 'Chad' });
-	await expect(chad.getByText('60 events recorded in 24 hours')).toBeVisible();
+	await expect(
+		chad.getByText(/^60 reports of violence in 24 hours, about 60 times/).first()
+	).toBeVisible();
+});
+
+test('what changed can be narrowed by period and kind', async ({ page }) => {
+	await mockArchive(page);
+	await page.goto('./changes');
+	await expect(page.getByText('1 change for the worse and 1 for the better')).toBeVisible();
+	await expect(page.getByText('Reports of violence in Mali')).toHaveCount(0);
+	await page.getByRole('button', { name: '30 days' }).click();
+	await expect(page.getByText('Reports of violence in Mali')).toBeVisible();
+	await page.getByRole('button', { name: /^Travel advice/ }).click();
+	await expect(page.getByText('Reports of violence in Mali')).toHaveCount(0);
+	const worse = page.getByRole('region', { name: 'Got worse and has not eased' });
+	await worse.getByRole('button', { name: 'Chad' }).click();
+	const chad = page.getByRole('region', { name: 'Chad', exact: true });
+	await expect(chad.getByText('Chad went from Normal to High')).toBeVisible();
+});
+
+test('the map lists the places it shows, by layer', async ({ page }) => {
+	await mockArchive(page);
+	await page.goto('./map');
+	const side = page.getByRole('region', { name: 'Places' });
+	await expect(side.getByRole('button', { name: /^Paris/ })).toBeVisible();
+	await expect(side.getByRole('button', { name: /^Kharkiv/ })).toHaveCount(0);
+	const layers = page.getByRole('group', { name: 'Layers' });
+	await layers.getByRole('button', { name: /^Deaths/ }).click();
+	await expect(side.getByRole('button', { name: /^Kharkiv/ })).toBeVisible();
+	await side.getByRole('button', { name: /^Kyiv/ }).click();
+	await expect(side.getByRole('link', { name: 'Report from Kyiv' })).toBeVisible();
+	await expect(side.getByText('80 reports of violence in 24 hours')).toBeVisible();
+	// The map moved to Kyiv, so far places leave the list
+	await expect(side.getByRole('button', { name: /^Strait of Hormuz/ })).toHaveCount(0);
+});
+
+test('other sources show beside the news', async ({ page }) => {
+	await mockArchive(page);
+	await page.goto('./sea-air');
+	await expect(page.getByText('90% below last year')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'QID55' })).toBeVisible();
+	await page.goto('./alerts');
+	await expect(page.getByText('Names added. The notice mentions Russia')).toBeVisible();
+	await page.goto('./?country=UKR');
+	const panel = page.getByRole('region', { name: 'Ukraine' });
+	await expect(panel.getByText(/^About 4,600 people killed in November/)).toBeVisible();
+	await expect(panel.getByText(/^Level 4 of 4: do not travel/)).toBeVisible();
+});
+
+test('the new pages say so when their data is missing', async ({ page }) => {
+	await page.goto('./changes');
+	await expect(page.getByText('not available right now')).toBeVisible();
+	await page.goto('./map');
+	await expect(page.getByRole('button', { name: /^Disasters/ })).toBeVisible();
+	await page.goto('./sea-air');
+	await expect(page.getByText('Ship counts are not available right now')).toBeVisible();
+});
+
+test('threats are told apart from violence', async ({ page }) => {
+	await mockArchive(page);
+	await page.goto('./topics');
+	const unusual = page.getByRole('region', { name: 'Out of the ordinary' });
+	const cuba = unusual.getByRole('listitem').filter({ hasText: 'Cuba' });
+	await expect(cuba.getByText('Threats up')).toBeVisible();
 });
 
 test('stories can be filtered by kind and word', async ({ page }) => {
@@ -417,6 +565,9 @@ for (const width of [360, 768, 1280]) {
 			'topics',
 			'countries',
 			'alerts',
+			'changes',
+			'map',
+			'sea-air',
 			'markets',
 			'watchlist'
 		]) {

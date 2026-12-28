@@ -2,7 +2,9 @@
 <script lang="ts">
 	import { archive } from '$lib/monitor/archive.svelte';
 	import { OUTLETS } from '$lib/config/outlets';
-	import { ago, count } from '$lib/monitor/derive';
+	import { compare } from '$lib/archive/baseline';
+	import { COUNTRIES } from '$lib/monitor/countries';
+	import { ago, clock, count } from '$lib/monitor/derive';
 	import { world } from '$lib/monitor/world.svelte';
 
 	const STATES = {
@@ -11,6 +13,9 @@
 		down: 'Not answering',
 		off: 'Not set up'
 	} as const;
+
+	const EVERYWHERE = COUNTRIES.map((c) => c.code);
+	const world90 = $derived(compare(archive.history, 'conflict', EVERYWHERE));
 
 	const language = new Intl.DisplayNames('en', { type: 'language' });
 	function nameLanguage(code: string): string {
@@ -51,6 +56,51 @@
 		comparisons with what is usual.
 	</p>
 
+	<h2 id="counting">How the numbers and sentences are made</h2>
+	<p>
+		No sentence about the news here is written in advance. The site counts, compares and fills in
+		the result every time the counts change, which is every 15 minutes while a page is open.
+		{#if world90}
+			Right now it has {count(world90.now)} reports of violence from the last 24 hours, against
+			{count(world90.usual)} on a usual day{#if archive.countedTo}, counted up to {clock(
+					archive.countedTo
+				)}{/if}.
+		{/if}
+	</p>
+	<p>
+		GDELT's software reads each article and files what happened, where, under one of 20 kinds.
+		Fighting, assault and mass violence count here as violence. “Usual” is the middle value of the
+		last 30 days, allowing for quiet news days such as weekends. “Far above” means at least twice
+		that and well outside the normal ups and downs.
+	</p>
+	<p>
+		That software often files talk of an attack as an attack. So where threats outnumber violence,
+		the site says threats are up and doesn't count it as violence.
+	</p>
+
+	<h2>What it shows besides news</h2>
+	<ul class="limits">
+		<li>
+			<b>Deaths in conflict</b> come from researchers at Uppsala University, who check each event. They
+			publish once a month, and use the best estimate they can support.
+		</li>
+		<li>
+			<b>Shipping</b> comes from the IMF, which counts ships from their own signals. It runs about a week
+			behind.
+		</li>
+		<li>
+			<b>Military aircraft</b> are picked up by volunteers with receivers. Those that switch off their
+			signal don't appear.
+		</li>
+		<li>
+			<b>Fires and heat</b> come from a NASA satellite that passes about twice a day. Places that are
+			always hot, such as gas flares, are left out.
+		</li>
+		<li>
+			<b>US travel advice and sanctions</b> come from the State Department and the Federal Register.
+		</li>
+	</ul>
+
 	<h2>How a situation is put together</h2>
 	<ol>
 		<li>
@@ -66,17 +116,16 @@
 			wrote up in their own words. Reprints of one agency text count for little.
 		</li>
 		<li>
-			<b>Compared with usual.</b> GDELT's software turns news reports into a list of events. The site
-			counts the violent ones and compares the last 24 hours with the 30 days before, allowing for quiet
-			news days such as weekends.
+			<b>Compared with usual.</b> Each situation shows how reports of violence there compare with a usual
+			day.
 		</li>
 	</ol>
 
 	<h2>Watch levels</h2>
 	<p>
 		A country's level adds up points for UK travel advice, disaster alerts, the number of conflict
-		stories, and violence above its usual level. Every country lists the reasons for its level. It
-		is a guide to where to look first, not a forecast.
+		stories, and reports of violence above a usual day. Every country lists the reasons for its
+		level. It is a guide to where to look first, not a forecast.
 	</p>
 
 	<h2>What it can't tell you</h2>
@@ -117,7 +166,10 @@
 	<p class="credit">
 		Travel advice contains public sector information licensed under the Open Government Licence
 		v3.0. Country figures are from the World Bank, CC BY 4.0. Daily events are from Wikipedia, CC
-		BY-SA 4.0.
+		BY-SA 4.0. Deaths in conflict: Uppsala Conflict Data Program, UCDP Candidate Events Dataset, CC
+		BY 4.0 (Hegre et al. 2020, Introducing the UCDP Candidate Events Dataset). Shipping: IMF
+		PortWatch. Fires: NASA FIRMS. Aircraft: adsb.lol, Open Database License. Internet outages:
+		Cloudflare Radar, CC BY-NC 4.0.
 	</p>
 </div>
 

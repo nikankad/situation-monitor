@@ -6,7 +6,8 @@
 	import { COUNTRIES } from '$lib/monitor/countries';
 	import CountryPanel from '$lib/monitor/ui/CountryPanel.svelte';
 	import LevelTag from '$lib/monitor/ui/LevelTag.svelte';
-	import { world, type CountryRow } from '$lib/monitor/world.svelte';
+	import type { CountryRow } from '$lib/monitor/rate';
+	import { world } from '$lib/monitor/world.svelte';
 
 	const REGIONS = [...new Set(COUNTRIES.map((c) => c.region))].sort();
 	const COLUMNS: Array<{ id: string; name: string; value: (r: CountryRow) => number | string }> = [
@@ -57,8 +58,8 @@
 		<div>
 			<h1>Countries</h1>
 			<p>
-				Watch levels add up travel advice, disaster alerts, conflict stories and unusual violence in
-				the last 24 hours.
+				Watch levels add up travel advice, disaster alerts, conflict stories and unusual reports of
+				violence in the last 24 hours.
 			</p>
 		</div>
 		<div class="tools">

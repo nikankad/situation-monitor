@@ -3,7 +3,10 @@
 	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { country } from '$lib/monitor/countries';
+	import { archive } from '$lib/monitor/archive.svelte';
 	import { ago } from '$lib/monitor/derive';
+	import { nameOf } from '$lib/monitor/situations';
+	import { US_ADVICE } from '$lib/monitor/signs';
 	import { live } from '$lib/monitor/live.svelte';
 	import { fetchExploited, type Exploited } from '$lib/monitor/signals';
 	import QuakeChart from '$lib/monitor/ui/QuakeChart.svelte';
@@ -14,6 +17,26 @@
 	const strongest = $derived(
 		[...world.quakes].sort((a, b) => b.magnitude - a.magnitude).slice(0, 6)
 	);
+
+	const sanctions = $derived((archive.signals?.sanctions ?? []).slice(0, 10));
+	const ACTIONS = {
+		added: 'Names added',
+		removed: 'Names removed',
+		updated: 'Entries updated',
+		rule: 'Rule'
+	};
+	const advice = $derived(
+		Object.entries(archive.signals?.advice ?? {})
+			.filter(([code]) => country(code))
+			.sort((a, b) => b[1].updated - a[1].updated)
+	);
+	const avoid = $derived(
+		advice
+			.filter(([, a]) => a.level === 4)
+			.map(([code]) => ({ code, name: country(code)!.name }))
+			.sort((a, b) => a.name.localeCompare(b.name))
+	);
+	const outages = $derived(archive.signals?.outages);
 
 	// Two megabytes, so only for readers who open this page
 	let exploited = $state.raw<Exploited[] | null>(null);
@@ -33,8 +56,8 @@
 		<div>
 			<h1>Alerts</h1>
 			<p>
-				Disasters, earthquakes, disease outbreaks and software under attack, from the bodies that
-				track them.
+				Disasters, disease, sanctions, travel warnings and software under attack, from the bodies
+				that track them.
 			</p>
 		</div>
 	</div>
@@ -93,8 +116,78 @@
 					{/each}
 				</ul>
 			</section>
+
+			{#if sanctions.length > 0}
+				<section aria-label="US sanctions">
+					<h2>US sanctions</h2>
+					<ul>
+						{#each sanctions as s (s.id)}
+							<li>
+								<a href={s.link} target="_blank" rel="noopener noreferrer"
+									>{s.action === 'rule'
+										? s.title
+										: ACTIONS[s.action]}{#if s.countries.length > 0 && s.action !== 'rule'}. The
+										notice mentions {nameOf(s.countries.slice(0, 5), true)}{/if}</a
+								>
+								<p class="meta"><span>{day(s.time)}</span><span>US Treasury notice</span></p>
+							</li>
+						{/each}
+					</ul>
+					<p class="note">
+						A country named in a notice is not always its target. It can be where a person was born
+						or a company is based.
+					</p>
+				</section>
+			{/if}
 		</div>
 		<div>
+			{#if outages}
+				<section aria-label="Internet outages">
+					<h2>Internet outages</h2>
+					<ul>
+						{#each outages.slice(0, 10) as o (o.id)}
+							<li>
+								<a href={o.link} target="_blank" rel="noopener noreferrer"
+									>{o.countries.length > 0 ? nameOf(o.countries) : o.scope}</a
+								>
+								<p class="meta">
+									<span class:red={!o.to}>{o.to ? `Ended ${ago(o.to)}` : 'Ongoing'}</span>
+									<span>{o.cause}</span><span>began {ago(o.from)}</span>
+								</p>
+							</li>
+						{:else}
+							<li class="empty">No outages in the last four weeks.</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+
+			{#if advice.length > 0}
+				<section aria-label="US travel warnings">
+					<h2>US travel warnings</h2>
+					<ul>
+						{#each advice.slice(0, 6) as [code, a] (code)}
+							<li>
+								<a href={a.link} target="_blank" rel="noopener noreferrer"
+									>{country(code)?.name}: {US_ADVICE[a.level].toLowerCase()}</a
+								>
+								<p class="what">{a.why}</p>
+								<p class="meta">
+									<span class:red={a.level === 4}>Level {a.level} of 4</span>
+									<span>updated {day(a.updated)}</span>
+								</p>
+							</li>
+						{/each}
+					</ul>
+					<p class="note">
+						“Do not travel” applies to {avoid.length} places:
+						{#each avoid as c, i (c.code)}{i > 0 ? ', ' : ''}<button
+								onclick={() => void goto(`${base}/?country=${c.code}`)}>{c.name}</button
+							>{/each}.
+					</p>
+				</section>
+			{/if}
+
 			<section aria-label="Earthquakes">
 				<h2>Earthquakes this week, magnitude 4.5 and up</h2>
 				{#if world.quakes.length > 0}
@@ -171,6 +264,10 @@
 
 	.meta {
 		margin-top: 3px;
+	}
+
+	.note button {
+		color: var(--accent);
 	}
 
 	.meta button {

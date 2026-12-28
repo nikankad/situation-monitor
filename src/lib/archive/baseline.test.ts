@@ -1,15 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { compare, dailyShare, describeComparison } from './baseline';
+import { compare, dailyShare, describeComparison, pastTrends } from './baseline';
 import type { History } from './types';
 
-function history(daily: number[], now: number, total = 1000): History {
+function history(
+	daily: number[],
+	now: number,
+	total = 1000,
+	threats?: [number[], number]
+): History {
 	return {
 		days: daily.map((_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`),
 		total: daily.map(() => total),
 		conflict: { AAA: daily },
 		protest: {},
+		threat: threats ? { AAA: threats[0] } : {},
 		pairs: [],
-		now: { at: 0, total, conflict: { AAA: now }, protest: {}, pairs: {} }
+		now: {
+			at: 0,
+			total,
+			conflict: { AAA: now },
+			protest: {},
+			threat: threats ? { AAA: threats[1] } : {},
+			pairs: {}
+		}
 	};
 }
 const steady = Array.from({ length: 30 }, (_, i) => 20 + (i % 3));
@@ -31,7 +44,7 @@ describe('compare', () => {
 	it('allows for days with less news', () => {
 		const h = history(steady, 11);
 		h.now!.total = 500;
-		expect(compare(h, 'conflict', ['AAA'])).toEqual({ now: 11, usual: 11, trend: 'usual' });
+		expect(compare(h, 'conflict', ['AAA'])).toMatchObject({ now: 11, usual: 11, trend: 'usual' });
 	});
 
 	it('says nothing without enough to compare with', () => {
@@ -44,6 +57,28 @@ describe('compare', () => {
 		const h = history(steady, 20);
 		h.conflict.BBB = steady;
 		expect(dailyShare(h, 'conflict', ['AAA', 'BBB', 'CCC'])[0]).toBe(40);
+	});
+});
+
+describe('threats', () => {
+	const calm = steady.map(() => 30);
+
+	it('does not call it a rise in violence when most of it is talk', () => {
+		const found = compare(history(steady, 90, 1000, [calm, 270]), 'conflict', ['AAA']);
+		expect(found).toMatchObject({ trend: 'threats', threats: { now: 270, usual: 30 } });
+		expect(describeComparison(found!)).toBe(
+			'outnumbered by 270 reports of threats and shows of force, usually 30'
+		);
+	});
+
+	it('keeps a rise in violence that outnumbers the threats', () => {
+		const found = compare(history(steady, 90, 1000, [calm, 80]), 'conflict', ['AAA']);
+		expect(found?.trend).toBe('far above');
+	});
+
+	it('grades past days with only the days before them', () => {
+		const daily = [...steady, 90, 21];
+		expect(pastTrends(history(daily, 0), ['AAA'], 29)).toEqual(['usual', 'far above', 'usual']);
 	});
 });
 
@@ -61,7 +96,7 @@ describe('describeComparison', () => {
 		expect(say(11, 0, 'far above')).toBe('where there are usually none');
 		expect(say(20, 60, 'below')).toBe('down from the usual 60');
 		expect(say(101, 100, 'usual')).toBe('close to the usual 100');
-		expect(say(4800, 3600, 'usual')).toBe('33% above the usual 3,600 but within the normal range');
-		expect(say(2, 7, 'usual')).toBe('below the usual 7 but within the normal range');
+		expect(say(4800, 3600, 'usual')).toBe('usually 3,600');
+		expect(say(2, 7, 'usual')).toBe('usually 7');
 	});
 });

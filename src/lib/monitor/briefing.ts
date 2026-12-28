@@ -3,7 +3,7 @@
  * sentence states something counted, so nothing here can be made up.
  */
 
-import { compare, describeComparison, type Trend } from '$lib/archive/baseline';
+import { compare, describeComparison, type Comparison, type Trend } from '$lib/archive/baseline';
 import type { History, PastDay, PastStory } from '$lib/archive/types';
 import type { Prediction } from '$lib/api/misc';
 import { outletNamed } from '$lib/config/directory';
@@ -17,10 +17,14 @@ export const TREND_NAMES: Record<Trend, string> = {
 	'far above': 'Sharply up',
 	above: 'Up',
 	usual: 'Steady',
-	below: 'Easing'
+	below: 'Easing',
+	threats: 'Threats up'
 };
 
 /** "A", "A and B", or "A; B and C; and D" when the parts have an "and" of their own */
+/** Fewer reports of threats than this don't belong in the opening. */
+const MIN_THREATS = 30;
+
 export function listOf(parts: string[]): string {
 	if (parts.length < 2) return parts[0] ?? '';
 	const nested = parts.some((p) => / and |, /.test(p));
@@ -32,17 +36,23 @@ export function listOf(parts: string[]): string {
 const inText = (s: Situation) => nameOf(s.countries, true);
 const NUMBERS = ['No', 'One', 'Two', 'Three'];
 
+/** "1 report of violence" */
+export const reportsOf = (n: number, what = 'violence') =>
+	`${count(n)} ${n === 1 ? 'report' : 'reports'} of ${what}`;
+
 /** Violence is worth a sentence where there is some, or where it has changed. */
 export function violenceSentence(situation: Situation): string | null {
 	const { violence } = situation;
 	if (!violence || (violence.trend === 'usual' && (situation.serious < 0.4 || violence.now < 8))) {
 		return null;
 	}
-	const events = violence.now === 1 ? 'violent event was' : 'violent events were';
-	return `${count(violence.now)} ${events} recorded there in 24 hours, ${describeComparison(violence)}.`;
+	return `${reportsOf(violence.now)} there in 24 hours, ${describeComparison(violence)}.`;
 }
 
-/** The opening paragraph: what dominates, where violence stands out, and the world as a whole. */
+/**
+ * The opening paragraph: what dominates, and where violence or threats stand out. Each place comes
+ * with its count and the usual one, so a reader can judge the claim.
+ */
 export function opening(situations: Situation[], history: History | null): string[] {
 	const stories = (list: Situation[]) => list.reduce((sum, s) => sum + s.stories.length, 0);
 	const total = stories(situations);
@@ -53,41 +63,64 @@ export function opening(situations: Situation[], history: History | null): strin
 			? `One situation leads the day: ${inText(lead[0])}.`
 			: `${NUMBERS[lead.length]} situations lead the day: ${listOf(lead.map(inText))}. Together they account for ${count(stories(lead))} of the ${count(total)} stories that name a country.`
 	];
-	const up = situations.slice(0, 12).filter((s) => s.violence?.trend === 'far above');
-	if (up.length > 0) {
-		const places = [...new Set(up.flatMap((s) => s.countries.filter((c) => c !== 'USA')))].filter(
-			(c) => compare(history, 'conflict', [c])?.trend === 'far above'
+	const places = [
+		...new Set(situations.slice(0, 12).flatMap((s) => s.countries.filter((c) => c !== 'USA')))
+	].flatMap((code) => {
+		const found = compare(history, 'conflict', [code]);
+		return found ? [{ name: nameOf([code], true), ...found }] : [];
+	});
+	const against = (name: string, now: number, usual: number) =>
+		`${name} (${count(now)} against ${count(usual)})`;
+	const violent = places
+		.filter((p) => p.trend === 'far above')
+		.sort((a, b) => b.now - a.now)
+		.slice(0, 4);
+	if (violent.length > 0) {
+		sentences.push(
+			`Reports of violence in 24 hours are far above a usual day in ${listOf(violent.map((p) => against(p.name, p.now, p.usual)))}.`
 		);
-		if (places.length > 0) {
-			const named = places.slice(0, 4).map((c) => nameOf([c], true));
-			sentences.push(`Recorded violence is far above its usual level in ${listOf(named)}.`);
-		}
+	}
+	const threatened = places
+		.flatMap((p) =>
+			p.trend === 'threats' && p.threats && p.threats.now >= MIN_THREATS
+				? [{ name: p.name, ...p.threats }]
+				: []
+		)
+		.sort((a, b) => b.now - a.now)
+		.slice(0, 3);
+	if (threatened.length > 0) {
+		sentences.push(
+			`Threats, rather than attacks, are up around ${listOf(threatened.map((p) => against(p.name, p.now, p.usual)))}.`
+		);
 	}
 	const world = compare(
 		history,
 		'conflict',
 		COUNTRIES.map((c) => c.code)
 	);
-	if (world) sentences.push(`Worldwide, it is ${describeComparison(world)}.`);
+	if (world && world.trend !== 'usual') {
+		sentences.push(`Worldwide, reports of violence are ${describeComparison(world)}.`);
+	}
 	return sentences;
 }
 
 /** Countries with unusual violence that none of the situations shown is about. */
-export interface Unusual {
+export interface Unusual extends Comparison {
 	code: string;
 	name: string;
-	now: number;
-	usual: number;
-	trend: Trend;
+	/** What stands out: reports of violence, or of threats where those lead */
+	stands: { now: number; usual: number };
 }
 
 export function unusualCountries(history: History | null, except: ReadonlySet<string>): Unusual[] {
 	return COUNTRIES.filter((c) => !except.has(c.code))
 		.flatMap((c) => {
 			const found = compare(history, 'conflict', [c.code]);
-			return found && found.trend !== 'usual' ? [{ code: c.code, name: c.name, ...found }] : [];
+			if (!found || found.trend === 'usual') return [];
+			const stands = found.trend === 'threats' && found.threats ? found.threats : found;
+			return [{ code: c.code, name: c.name, ...found, stands }];
 		})
-		.sort((a, b) => b.now / (b.usual + 1) - a.now / (a.usual + 1));
+		.sort((a, b) => b.stands.now / (b.stands.usual + 1) - a.stands.now / (a.stands.usual + 1));
 }
 
 export interface Side {

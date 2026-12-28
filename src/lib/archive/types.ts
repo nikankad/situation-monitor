@@ -34,6 +34,8 @@ export interface History {
 	conflict: Record<string, number[]>;
 	/** Protests each day, by country */
 	protest: Record<string, number[]>;
+	/** Threats and shows of force each day, by country */
+	threat: Record<string, number[]>;
 	/** Hostile events between two countries each day, busiest pairs first */
 	pairs: Array<{ a: string; b: string; days: number[] }>;
 	/** The same counts for the 24 hours up to `at` */
@@ -44,7 +46,144 @@ export interface DayCounts {
 	total: number;
 	conflict: Record<string, number>;
 	protest: Record<string, number>;
+	threat: Record<string, number>;
 	pairs: Record<string, number>;
+}
+
+export type PlaceKind = 'violence' | 'protest' | 'threat';
+
+/** Events of one kind in one city over the last 24 hours */
+export interface EventPlace {
+	name: string;
+	code: string | null;
+	lat: number;
+	lon: number;
+	kind: PlaceKind;
+	events: number;
+	articles: number;
+	/** When the newest of them was reported */
+	last: number;
+	/** The report most outlets repeated, with its headline if it is in English */
+	link: string;
+	title?: string;
+}
+
+/** events.json: the last 24 hours of events, in steps of 15 minutes so a browser can add to them. */
+export interface Events {
+	slots: Array<[number, DayCounts]>;
+	places: EventPlace[];
+}
+
+export type SignalName =
+	'fires' | 'aircraft' | 'shipping' | 'advice' | 'sanctions' | 'deaths' | 'outages';
+
+/** signals.json: what satellites, ships, aircraft, governments and researchers show. */
+export interface Signals {
+	/** When each source last answered. Missing if it never has. */
+	fetched: Partial<Record<SignalName, number>>;
+	fires: Fires | null;
+	aircraft: Aircraft[];
+	shipping: Route[];
+	/** US State Department advice by country */
+	advice: Record<string, Advisory>;
+	sanctions: SanctionNotice[];
+	deaths: Deaths | null;
+	/** Null without a Cloudflare token */
+	outages: Outage[] | null;
+}
+
+export interface Fires {
+	/** Detections in the last 24 hours and on a usual day, by country. Constant heat is left out. */
+	countries: Record<string, [number, number]>;
+	/** Squares of a quarter degree: [lat, lon, detections, strongest in megawatts] */
+	cells: Array<[number, number, number, number]>;
+}
+
+export interface Aircraft {
+	id: string;
+	/** Type code, such as C17 */
+	type: string;
+	role: string;
+	call: string;
+	/** Country it is registered to */
+	code: string | null;
+	/** Feet; null on the ground or unknown */
+	altitude: number | null;
+	/** Oldest first: [time, lat, lon] */
+	track: Array<[number, number, number]>;
+}
+
+export interface Route {
+	id: string;
+	name: string;
+	lat: number;
+	lon: number;
+	/** Last day counted, YYYY-MM-DD */
+	until: string;
+	/** Ships a day, oldest first */
+	ships: number[];
+	/** Of which tankers */
+	tankers: number[];
+	/** Ships a day around the same dates a year earlier */
+	yearAgo: number | null;
+	/** Name of a disruption that PortWatch lists as ongoing */
+	disruption: { since: number; text: string } | null;
+}
+
+export interface Advisory {
+	/** 1 normal precautions, 2 increased caution, 3 reconsider travel, 4 do not travel */
+	level: number;
+	/** Its first sentence, which gives the reasons */
+	why: string;
+	updated: number;
+	link: string;
+}
+
+export interface SanctionNotice {
+	id: string;
+	/** Date of publication in the Federal Register */
+	time: number;
+	action: 'added' | 'removed' | 'updated' | 'rule';
+	title: string;
+	text: string;
+	/** Countries its text names */
+	countries: string[];
+	link: string;
+}
+
+export interface Deaths {
+	/** The newest month counted, YYYY-MM */
+	month: string;
+	/** By country: [events, deaths, of which civilians, deaths the month before] */
+	countries: Record<string, [number, number, number, number]>;
+	/** Deadliest places: [name, country, lat, lon, deaths, events] */
+	places: Array<[string, string | null, number, number, number, number]>;
+}
+
+export interface Outage {
+	id: string;
+	countries: string[];
+	from: number;
+	to: number | null;
+	cause: string;
+	scope: string;
+	link: string;
+}
+
+export type ChangeKind =
+	'level' | 'violence' | 'advice' | 'sanctions' | 'shipping' | 'disaster' | 'outage';
+
+/** changes.json: what moved in the last 30 days, newest first. */
+export interface Change {
+	id: string;
+	time: number;
+	kind: ChangeKind;
+	countries: string[];
+	title: string;
+	detail?: string;
+	link?: string;
+	/** Whether things got worse (true), better (false) or neither */
+	worse: boolean | null;
 }
 
 /** days.json: the main stories of each past day, newest day first. */

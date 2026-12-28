@@ -66,7 +66,9 @@ export function watchLevel(input: LevelInput): { level: WatchLevel; reasons: str
 
 	if (violence?.trend === 'above' || violence?.trend === 'far above') {
 		news += violence.trend === 'above' ? 1 : 2;
-		reasons.push(`${violence.now} violent events in 24 hours, ${describeComparison(violence)}`);
+		reasons.push(
+			`${violence.now} reports of violence in 24 hours, ${describeComparison(violence)}`
+		);
 	}
 
 	const points = news + onTheGround;

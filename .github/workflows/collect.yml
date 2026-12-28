@@ -1,7 +1,8 @@
 # Collects the world's news twice an hour and publishes it for the site to read.
 #
 # The files go to the "data" branch, which holds only the newest copy, so the repository doesn't
-# grow. To have an AI model write the analysis too, add a repository secret ANTHROPIC_API_KEY.
+# grow. Optional repository secrets: ANTHROPIC_API_KEY has an AI model write an analysis too, and
+# CLOUDFLARE_RADAR_TOKEN adds internet outages.
 name: Collect news
 
 on:
@@ -14,6 +15,7 @@ on:
       - 'scripts/collect.mjs'
       - 'src/collector/**'
       - 'src/lib/archive/**'
+      - 'src/lib/monitor/*.ts'
       - '.github/workflows/collect.yml'
 
 permissions:
@@ -53,6 +55,7 @@ jobs:
         run: node scripts/collect.mjs "$RUNNER_TEMP/archive"
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLOUDFLARE_RADAR_TOKEN: ${{ secrets.CLOUDFLARE_RADAR_TOKEN }}
 
       - name: Publish
         run: |

@@ -12,18 +12,31 @@ import { join } from 'node:path';
 import { outletAt } from '$lib/config/directory';
 import {
 	countEvents,
+	mergePlaces,
 	noCounts,
 	parseArticles,
 	parseStamp,
+	placesIn,
 	stampOf,
+	sumCounts,
 	type Article
 } from '$lib/archive/gdelt';
-import type { ArchivedStory, DayCounts, History, Latest, PastDay } from '$lib/archive/types';
+import type {
+	ArchivedStory,
+	DayCounts,
+	EventPlace,
+	Events,
+	History,
+	Latest,
+	PastDay
+} from '$lib/archive/types';
 import { country, findCountries } from '$lib/monitor/countries';
 import { isWorldAffairs, kindsOf } from '$lib/monitor/events';
 import { assignStories, withoutOutlet } from '$lib/monitor/stories';
 import type { NewsItem } from '$lib/types';
-import { unzip } from './zip';
+import type { ChangeState } from './changes';
+import type { SignalState } from './signals';
+import { unzip } from '$lib/archive/unzip';
 
 /** The bucket behind data.gdeltproject.org, which has no valid certificate of its own. */
 const SOURCE = 'https://storage.googleapis.com/data.gdeltproject.org';
@@ -47,6 +60,10 @@ const ARTICLES_PER_STORY = 6;
 const LOCAL_STORIES = 10;
 /** Pairs of countries to keep a history for */
 const PAIRS = 120;
+/** Cities to publish */
+const PLACES = 1200;
+/** Raised when events are counted in a new way, so that the history is counted again */
+const VERSION = 2;
 
 /** [title, link, domain, time in ms] */
 type Headline = [string, string, string, number];
@@ -59,7 +76,8 @@ interface HourCounts {
 	countries: Record<string, [number, number, number]>;
 }
 
-interface State {
+export interface State {
+	version: number;
 	/** Newest 15-minute slot read */
 	slot: number;
 	headlines: Headline[];
@@ -69,16 +87,23 @@ interface State {
 	events: Record<string, DayCounts>;
 	/** Events in each of the last 96 slots */
 	slots: Record<string, DayCounts>;
+	/** Where the events of each of those slots were */
+	places: Record<string, EventPlace[]>;
 	past: PastDay[];
+	/** What the other modules keep between runs */
+	signals?: SignalState;
+	changes?: ChangeState;
 }
 
 const EMPTY: State = {
+	version: VERSION,
 	slot: 0,
 	headlines: [],
 	hours: {},
 	outlets: {},
 	events: {},
 	slots: {},
+	places: {},
 	past: []
 };
 
@@ -98,7 +123,7 @@ async function download(path: string): Promise<string | null> {
 			const response = await fetch(`${SOURCE}/${path}`, { signal: AbortSignal.timeout(60_000) });
 			if (response.status === 404) return null;
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
-			return unzip(Buffer.from(await response.arrayBuffer()));
+			return await unzip(new Uint8Array(await response.arrayBuffer()));
 		} catch (error) {
 			if (attempt === 3) {
 				console.warn(`Skipped ${path}: ${String(error)}`);
@@ -262,19 +287,13 @@ export function buildLatest(state: State): Latest {
 
 export function buildHistory(state: State): History {
 	const days = Object.keys(state.events).sort();
-	const series = (kind: 'conflict' | 'protest') => {
+	const series = (kind: 'conflict' | 'protest' | 'threat') => {
 		const codes = new Set(days.flatMap((d) => Object.keys(state.events[d][kind])));
 		return Object.fromEntries(
 			[...codes].sort().map((c) => [c, days.map((d) => state.events[d][kind][c] ?? 0)])
 		);
 	};
-	const now = Object.values(state.slots).reduce<DayCounts>((all, slot) => {
-		all.total += slot.total;
-		for (const kind of ['conflict', 'protest', 'pairs'] as const) {
-			for (const [key, n] of Object.entries(slot[kind])) all[kind][key] = (all[kind][key] ?? 0) + n;
-		}
-		return all;
-	}, noCounts());
+	const now = sumCounts(Object.values(state.slots));
 
 	const totals = new Map<string, number>();
 	for (const day of [...days.map((d) => state.events[d]), now]) {
@@ -296,9 +315,24 @@ export function buildHistory(state: State): History {
 		total: days.map((d) => state.events[d].total),
 		conflict: series('conflict'),
 		protest: series('protest'),
+		threat: series('threat'),
 		pairs,
 		now: Object.keys(state.slots).length >= 90 ? { ...now, at: state.slot } : undefined
 	};
+}
+
+export function buildEvents(state: State): Events {
+	return {
+		slots: Object.entries(state.slots)
+			.map(([slot, counts]): [number, DayCounts] => [Number(slot), counts])
+			.sort((a, b) => a[0] - b[0]),
+		places: mergePlaces(Object.values(state.places).flat()).slice(0, PLACES)
+	};
+}
+
+function readEvents(state: State, slot: number, file: string, titles?: Map<string, string>): void {
+	state.slots[slot] = countEvents(file, noCounts());
+	state.places[slot] = placesIn(file, slot, titles);
 }
 
 async function readSlots(state: State, slots: number[]): Promise<void> {
@@ -311,11 +345,27 @@ async function readSlots(state: State, slots: number[]): Promise<void> {
 			download(`gdeltv2/${stamp}.export.CSV.zip`)
 		]);
 		if (!english) missing++;
-		countArticles(state, slot, parseArticles(english ?? ''));
+		const articles = parseArticles(english ?? '');
+		countArticles(state, slot, articles);
 		countArticles(state, slot, parseArticles(translated ?? ''));
-		if (events) state.slots[slot] = countEvents(events, noCounts());
+		const titles = articles.flatMap((a): Array<[string, string]> =>
+			a.title ? [[a.link, withoutOutlet(a.title)]] : []
+		);
+		if (events) readEvents(state, slot, events, new Map(titles));
 	});
 	if (missing > 0) console.warn(`${missing} of ${slots.length} news files were missing`);
+}
+
+/** After a change of version, count the last day's events again. Their articles stay as they are. */
+async function readAgain(state: State): Promise<void> {
+	console.log('Counting events again');
+	const known = new Map(state.headlines.map(([title, link]) => [link, title]));
+	const slots = Array.from({ length: 96 }, (_, i) => state.slot - i * SLOT);
+	Object.assign(state, { version: VERSION, events: {}, slots: {}, places: {} });
+	await inBatches(slots, async (slot) => {
+		const file = await download(`gdeltv2/${stampOf(slot)}.export.CSV.zip`);
+		if (file) readEvents(state, slot, file, known);
+	});
 }
 
 /** GDELT publishes a day's events the next morning. */
@@ -359,26 +409,35 @@ function prune(state: State): void {
 		Object.fromEntries(Object.entries(record).filter(([time]) => Number(time) > from));
 	state.hours = keep(state.hours, state.slot - 27 * HOUR);
 	state.slots = keep(state.slots, state.slot - DAY);
+	state.places = keep(state.places, state.slot - DAY);
 	state.outlets = Object.fromEntries(
 		Object.entries(state.outlets).filter(([, hour]) => hour > state.slot - 27 * HOUR)
 	);
 }
 
-export async function collect(
-	folder: string
-): Promise<{ latest: Latest; past: PastDay[]; history: History }> {
-	await mkdir(folder, { recursive: true });
-	let state = structuredClone(EMPTY);
+async function load(folder: string): Promise<State> {
 	try {
-		state = {
-			...state,
-			...(JSON.parse(
-				gunzipSync(await readFile(join(folder, 'state.json.gz'))).toString('utf8')
-			) as State)
-		};
+		const saved = gunzipSync(await readFile(join(folder, 'state.json.gz'))).toString('utf8');
+		return { ...structuredClone(EMPTY), version: 1, ...(JSON.parse(saved) as Partial<State>) };
 	} catch {
 		console.log('No earlier state, so this run starts from scratch');
+		return structuredClone(EMPTY);
 	}
+}
+
+export const save = (folder: string, name: string, value: unknown) =>
+	writeFile(join(folder, name), JSON.stringify(value));
+
+export async function saveState(folder: string, state: State): Promise<void> {
+	await writeFile(join(folder, 'state.json.gz'), gzipSync(JSON.stringify(state)));
+}
+
+export async function collect(
+	folder: string
+): Promise<{ latest: Latest; past: PastDay[]; history: History; state: State }> {
+	await mkdir(folder, { recursive: true });
+	const state = await load(folder);
+	if (state.version !== VERSION && state.slot) await readAgain(state);
 
 	const pointer = await fetch(`${SOURCE}/gdeltv2/lastupdate.txt`);
 	if (!pointer.ok) throw new Error(`GDELT answered ${pointer.status}`);
@@ -408,17 +467,15 @@ export async function collect(
 
 	const latest = buildLatest(state);
 	const history = buildHistory(state);
-	const save = (name: string, value: unknown) =>
-		writeFile(join(folder, name), JSON.stringify(value));
 	await Promise.all([
-		save('latest.json', latest),
-		save('history.json', history),
-		save('days.json', state.past),
-		writeFile(join(folder, 'state.json.gz'), gzipSync(JSON.stringify(state)))
+		save(folder, 'latest.json', latest),
+		save(folder, 'history.json', history),
+		save(folder, 'events.json', buildEvents(state)),
+		save(folder, 'days.json', state.past)
 	]);
 	console.log(
 		`${latest.articles} articles from ${latest.outlets} outlets in ${latest.languages.length} languages, ` +
 			`${latest.stories.length} stories, ${history.days.length} days of history`
 	);
-	return { latest, past: state.past, history };
+	return { latest, past: state.past, history, state };
 }

@@ -147,20 +147,22 @@
 	{#if unusual.length > 0 || easing.length > 0}
 		<section class="chapter" aria-label="Out of the ordinary">
 			<h2>Out of the ordinary</h2>
-			<p class="sentence">Violent events in 24 hours, in places the chapters above don't cover.</p>
+			<p class="sentence">
+				Reports of violence in 24 hours, in places the chapters above don't cover.
+			</p>
 			<ul class="list">
 				{#each unusual.slice(0, 6) as u (u.code)}
 					<li>
 						<a href="{base}/?country={u.code}">{u.name}</a>
 						<TrendTag trend={u.trend} />
-						<span>{u.now} recorded, {describeComparison(u)}</span>
+						<span>{u.now} reports, {describeComparison(u)}</span>
 					</li>
 				{/each}
 				{#each easing.slice(0, 3) as u (u.code)}
 					<li>
 						<a href="{base}/?country={u.code}">{u.name}</a>
 						<TrendTag trend={u.trend} />
-						<span>{u.now} recorded, {describeComparison(u)}</span>
+						<span>{u.now} reports, {describeComparison(u)}</span>
 					</li>
 				{/each}
 			</ul>
