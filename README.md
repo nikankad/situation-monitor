@@ -18,6 +18,7 @@ A live view of world affairs: what is happening, how it fits together, and who i
 - **Alerts** - Disasters, earthquakes, disease outbreaks, US sanctions and travel warnings, and software under attack
 - **Sea and air** - Ships a day through 28 chokepoints against last year, and military aircraft in the air
 - **Markets** - Metals, crypto, currencies and stocks, Polymarket odds and new US government contracts
+- **Ask AI** - Ask about anything the site shows. Answers cite the reports they rest on. Runs on the reader's own account: sign in with OpenRouter (Claude, ChatGPT, Gemini and free models) or paste a Claude or Gemini key
 - **Watchlist** - Countries and words you follow, with optional browser notifications
 
 Watch levels are a rule of thumb for where to look first, not a forecast. Each one lists its reasons. Places and kinds of event are read from headlines, so some will be wrong.
@@ -27,6 +28,12 @@ Watch levels are a rule of thumb for where to look first, not a forecast. Each o
 No sentence about the news is stored in the code as finished text. Each one is a template filled with counts when the page opens. "Reports of violence are far above a usual day in Lebanon (183 against 27)" means that GDELT filed 183 events in the last 24 hours as assault, fighting or mass violence there, and that the middle value of the last 30 days, scaled to how much news there is today, is 27. While a page is open, the browser reads GDELT's newest event files every 10 minutes, so these counts move even when the collector is late.
 
 GDELT often files talk of an attack as an attack. Where threats outnumber violence, the site says that threats are up and doesn't count it as violence.
+
+## Ask AI
+
+The browser sends each question straight to the service the reader connects, with the counts, numbered headlines and signals on the site at that moment. There is no server in between, and the site's owner pays nothing. The key is kept in the tab, or on the device if the reader asks for that.
+
+Signing in directly with a claude.ai or ChatGPT plan isn't possible here. Anthropic doesn't allow it in other products, and OpenAI limits it to programs on the reader's own computer unless it approves the site. OpenAI's API also hides its error replies from web pages, so their models are offered through OpenRouter.
 
 ## The news collector
 

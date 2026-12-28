@@ -96,6 +96,12 @@ $types      → src/lib/types
 - `archive/baseline.ts` compares shares of the day's events, not counts, because weekends bring half as much news
 - `src/lib/config/directory.ts` lists known outlets by web address, with their home country and whether a government runs them. Names must match those in `outlets.ts`
 
+### Ask AI (`src/lib/monitor/ask/`)
+- `material.ts` writes out what the site shows for the model, and numbers the reports. Add new data there too when a page gets a new source
+- `providers.ts` calls OpenRouter, Claude and Gemini straight from the browser; `login.ts` signs in to OpenRouter. Never send a reader's key anywhere but to its own service, the CORS proxy included
+- `reply.ts` turns an answer into pieces to draw. Headlines and answers are untrusted: no `{@html}`, and link only to reports the site listed
+- The system prompt stays the same for a whole conversation, so that report numbers hold and it can be cached
+
 ### Service Layer (`src/lib/services/`)
 All HTTP requests go through `ServiceClient` which integrates:
 - **CacheManager**: Per-service caching with TTL

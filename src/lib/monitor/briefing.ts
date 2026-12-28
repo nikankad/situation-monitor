@@ -21,10 +21,10 @@ export const TREND_NAMES: Record<Trend, string> = {
 	threats: 'Threats up'
 };
 
-/** "A", "A and B", or "A; B and C; and D" when the parts have an "and" of their own */
 /** Fewer reports of threats than this don't belong in the opening. */
 const MIN_THREATS = 30;
 
+/** "A", "A and B", or "A; B and C; and D" when the parts have an "and" of their own */
 export function listOf(parts: string[]): string {
 	if (parts.length < 2) return parts[0] ?? '';
 	const nested = parts.some((p) => / and |, /.test(p));

@@ -128,6 +128,18 @@
 		level. It is a guide to where to look first, not a forecast.
 	</p>
 
+	<h2>Asking AI</h2>
+	<p>
+		“Ask AI” sends your question to an AI service you connect, together with what this site shows at
+		that moment: the situations, numbered headlines, counts and signals. The model is told to answer
+		from those and to cite them, and each citation links to the report. It reads headlines, not
+		whole articles, and it can still be wrong.
+	</p>
+	<p>
+		Your browser talks to that service directly. This site never receives your sign-in, your
+		questions or the answers.
+	</p>
+
 	<h2>What it can't tell you</h2>
 	<ul class="limits">
 		<li>

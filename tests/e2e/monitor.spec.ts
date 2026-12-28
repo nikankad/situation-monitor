@@ -458,6 +458,125 @@ test('threats are told apart from violence', async ({ page }) => {
 	await expect(cuba.getByText('Threats up')).toBeVisible();
 });
 
+/** OpenRouter, with one paid and one free model, and an account that has bought credit. */
+async function mockRouter(page: Page, answer: string) {
+	const asked: Array<{ model: string; messages: Array<{ role: string; content: string }> }> = [];
+	const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+	const model = (id: string, name: string, price: string) => ({
+		id,
+		name,
+		architecture: { output_modalities: ['text'] },
+		pricing: { prompt: price, completion: price }
+	});
+	await page.route('https://openrouter.ai/**', async (route) => {
+		const request = route.request();
+		const url = new URL(request.url());
+		if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+		if (url.pathname === '/auth') {
+			const back = new URL(url.searchParams.get('callback_url')!);
+			back.searchParams.set('code', 'code-1');
+			back.searchParams.set('state', url.searchParams.get('state')!);
+			return route.fulfill({ status: 302, headers: { location: back.href } });
+		}
+		if (url.pathname.endsWith('/auth/keys')) {
+			const { code, code_verifier } = request.postDataJSON();
+			expect([code, code_verifier.length]).toEqual(['code-1', 43]);
+			return route.fulfill({ json: { key: 'sk-or-reader' }, headers });
+		}
+		if (url.pathname.endsWith('/models')) {
+			return route.fulfill({
+				json: {
+					data: [
+						model('openrouter/free', 'Free Models Router', '0'),
+						model('~anthropic/claude-opus-latest', 'Anthropic: Claude Opus Latest', '0.000004')
+					]
+				},
+				headers
+			});
+		}
+		if (request.headers().authorization !== 'Bearer sk-or-reader') {
+			return route.fulfill({ status: 401, json: { error: { message: 'No' } }, headers });
+		}
+		if (url.pathname.endsWith('/key')) {
+			return route.fulfill({ json: { data: { is_free_tier: false } }, headers });
+		}
+		asked.push(request.postDataJSON());
+		const chunk = (content: string, finish_reason: string | null) =>
+			`data: ${JSON.stringify({ choices: [{ delta: { content }, finish_reason }] })}\n\n`;
+		return route.fulfill({
+			body: `: OPENROUTER PROCESSING\n\n${chunk(answer.slice(0, 9), null)}${chunk(answer.slice(9), null)}${chunk('', 'stop')}data: [DONE]\n\n`,
+			contentType: 'text/event-stream',
+			headers
+		});
+	});
+	return asked;
+}
+
+test('signing in with OpenRouter returns to the page and answers from its reports', async ({
+	page
+}) => {
+	await mockArchive(page);
+	const asked = await mockRouter(page, '**Fighting** goes on [1]. See [999] <img src=x>.');
+	await page.goto('./situation?id=RUS-UKR');
+	await page.getByRole('button', { name: 'Ask AI' }).click();
+	const panel = page.getByRole('complementary', { name: 'Ask AI' });
+	await panel.getByRole('button', { name: 'Sign in with OpenRouter' }).click();
+	await expect(page).toHaveURL(/situation\?id=RUS-UKR$/);
+	await expect(panel.getByLabel('AI model')).toHaveValue('~anthropic/claude-opus-latest');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Russia and Ukraine');
+
+	await panel.getByRole('button', { name: 'What does each side say?' }).click();
+	await expect(panel.getByText('goes on')).toBeVisible();
+	const cited = panel.getByRole('link');
+	await expect(cited).toHaveCount(1);
+	await expect(cited).toHaveAttribute('href', /^https:/);
+	await expect(panel.getByText('<img src=x>')).toBeVisible();
+	const [{ messages }] = asked;
+	expect(messages[0].content).toContain('[1] ');
+	expect(messages[0].content).toContain('360 reports of violence');
+	expect(messages[1].content).toContain('## Ukraine');
+
+	await panel.getByLabel('Your question').fill('And why?');
+	await panel.getByLabel('Your question').press('Enter');
+	await expect(panel.getByText('goes on')).toHaveCount(2);
+	expect(asked[1].messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+	expect(asked[1].messages[0]).toEqual(messages[0]);
+
+	// Kept for this tab only, unless asked otherwise
+	expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('sk-or-reader');
+	await panel.getByRole('button', { name: 'Disconnect' }).click();
+	expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toContain('sk-or-reader');
+});
+
+test('a sign-in this tab did not start is ignored', async ({ page }) => {
+	const asked = await mockRouter(page, '');
+	await page.goto('./?code=stolen&state=other');
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	await expect(page.getByRole('complementary', { name: 'Ask AI' })).toHaveCount(0);
+	expect(asked).toEqual([]);
+});
+
+test('a key that does not work says so and is not kept', async ({ page }) => {
+	await page.route('https://generativelanguage.googleapis.com/**', (route) =>
+		route.fulfill({
+			status: 400,
+			json: { error: { code: 400, message: 'API key not valid. Please pass a valid API key.' } },
+			headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+		})
+	);
+	await page.goto('./stories');
+	await page.getByRole('button', { name: 'Ask AI' }).click();
+	const panel = page.getByRole('complementary', { name: 'Ask AI' });
+	await panel.getByRole('button', { name: 'Google Gemini' }).click();
+	await panel.getByLabel('Google Gemini API key').fill('AIza-wrong');
+	await panel.getByRole('button', { name: 'Connect', exact: true }).click();
+	await expect(panel.getByRole('alert')).toContainText('was not accepted');
+	const kept = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
+	expect(kept).not.toContain('AIza-wrong');
+	await page.keyboard.press('Escape');
+	await expect(panel).toHaveCount(0);
+});
+
 test('stories can be filtered by kind and word', async ({ page }) => {
 	await page.goto('./stories');
 	const list = stories(page).getByRole('article');
@@ -578,5 +697,11 @@ for (const width of [360, 768, 1280]) {
 			);
 			expect(extra, path).toBe(0);
 		}
+		await page.getByRole('button', { name: 'Ask AI' }).click();
+		const panel = page.getByRole('complementary', { name: 'Ask AI' });
+		await panel.getByRole('button', { name: 'Claude', exact: true }).click();
+		expect(
+			await panel.evaluate((e) => [...e.children].every((c) => c.scrollWidth <= c.clientWidth))
+		).toBe(true);
 	});
 }

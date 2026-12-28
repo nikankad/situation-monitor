@@ -1,12 +1,16 @@
 <script lang="ts">
 	import '@fontsource-variable/instrument-sans';
 	import '$lib/monitor/ui/theme.css';
+	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount, type Snippet } from 'svelte';
+	import { ask } from '$lib/monitor/ask/ask.svelte';
+	import { returned } from '$lib/monitor/ask/login';
 	import { clock } from '$lib/monitor/derive';
 	import { live } from '$lib/monitor/live.svelte';
 	import { notifier } from '$lib/monitor/notify.svelte';
+	import AskPanel from '$lib/monitor/ui/AskPanel.svelte';
 	import SearchDialog from '$lib/monitor/ui/SearchDialog.svelte';
 	import SourcesDialog from '$lib/monitor/ui/SourcesDialog.svelte';
 	import { world } from '$lib/monitor/world.svelte';
@@ -37,7 +41,15 @@
 	);
 	const working = $derived(world.sources.filter((s) => s.state === 'ok').length);
 
-	onMount(() => world.start());
+	onMount(() => {
+		// The end of signing in to an AI service: take the code out of the address and go back
+		const signIn = returned(page.url);
+		if (signIn) {
+			void goto(signIn.pending.from, { replaceState: true });
+			void ask.finishSignIn(signIn);
+		}
+		return world.start();
+	});
 	// On a phone the menu scrolls sideways, so keep the current page's name in view
 	let menu = $state<HTMLElement>();
 	$effect(() => {
@@ -85,6 +97,9 @@
 			{/each}
 		</nav>
 		<div class="tools">
+			<button class="ask" aria-expanded={ask.open} onclick={() => (ask.open = !ask.open)}
+				>Ask AI</button
+			>
 			<button class="search" onclick={() => (searching = true)}>Search <kbd>/</kbd></button>
 			<button class="sources" onclick={() => (showSources = true)}>
 				<i class:ok={working > 0} class:beat={live.stream === 'live'}></i>
@@ -105,6 +120,7 @@
 	{/if}
 	<SearchDialog bind:open={searching} />
 	<SourcesDialog bind:open={showSources} />
+	<AskPanel {name} />
 </div>
 
 <style>
@@ -184,6 +200,20 @@
 		padding: 0 8px 0 12px;
 		border: 1px solid var(--line-2);
 		border-radius: 8px;
+	}
+
+	.ask {
+		height: 34px;
+		padding: 0 12px;
+		border-radius: 8px;
+		background: var(--ink);
+		color: var(--bg);
+		font-weight: 500;
+	}
+
+	.tools .ask:hover {
+		background: var(--ink-2);
+		color: var(--bg);
 	}
 
 	kbd {
