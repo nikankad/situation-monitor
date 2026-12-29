@@ -110,7 +110,7 @@
 		align-items: start;
 		overflow: hidden;
 		padding: 5px 7px;
-		border-radius: 4px;
+		border-radius: var(--radius);
 		font-size: 13px;
 		line-height: 1.25;
 		text-align: left;
@@ -127,7 +127,7 @@
 	}
 
 	.l0 {
-		background: #262e3b;
+		background: #242427;
 	}
 
 	.l1 {
@@ -160,7 +160,7 @@
 		width: 12px;
 		height: 12px;
 		margin-right: 6px;
-		border-radius: 3px;
+		border-radius: var(--radius);
 		vertical-align: -1px;
 	}
 </style>

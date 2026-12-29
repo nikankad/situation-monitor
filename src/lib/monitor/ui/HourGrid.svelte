@@ -75,7 +75,7 @@
 
 	.cells i {
 		height: 22px;
-		border-radius: 3px;
+		border-radius: var(--radius);
 	}
 
 	.s0 {
@@ -112,7 +112,7 @@
 		width: 12px;
 		height: 12px;
 		margin-right: 6px;
-		border-radius: 3px;
+		border-radius: var(--radius);
 		vertical-align: -1px;
 	}
 </style>

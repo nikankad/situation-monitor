@@ -458,7 +458,7 @@
 		max-width: 260px;
 		padding: 8px 11px;
 		border: 1px solid var(--line-2);
-		border-radius: 8px;
+		border-radius: var(--radius);
 		background: var(--raise);
 		color: var(--ink-2);
 		font-size: 13px;
@@ -486,13 +486,12 @@
 	.zoom button {
 		min-width: 32px;
 		height: 32px;
-		border: 1px solid var(--line-2);
-		border-radius: 8px;
-		background: var(--panel);
+		border-radius: var(--radius);
+		background: var(--raise);
 	}
 
 	.zoom button:hover:not(:disabled) {
-		background: var(--raise);
+		background: var(--line-2);
 	}
 
 	.zoom .whole {
@@ -512,8 +511,8 @@
 		gap: 4px 14px;
 		max-width: calc(100% - 210px);
 		padding: 6px 10px;
-		border-radius: 8px;
-		background: rgb(10 12 16 / 82%);
+		border-radius: var(--radius);
+		background: var(--bg);
 		color: var(--ink-2);
 		font-size: 12px;
 		pointer-events: none;
@@ -528,7 +527,7 @@
 	.legend i {
 		width: 12px;
 		height: 12px;
-		border-radius: 3px;
+		border-radius: var(--radius);
 	}
 
 	.legend .triangle {

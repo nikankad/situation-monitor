@@ -93,7 +93,7 @@
 		position: absolute;
 		top: -22px;
 		padding: 2px 8px;
-		border-radius: 5px;
+		border-radius: var(--radius);
 		background: var(--raise);
 		color: var(--ink-2);
 		font-size: 12px;

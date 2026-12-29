@@ -196,7 +196,6 @@
 	.fill {
 		display: block;
 		height: 100%;
-		border-radius: 0 3px 3px 0;
 		background: var(--news-3);
 	}
 

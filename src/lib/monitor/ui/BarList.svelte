@@ -78,7 +78,6 @@
 	}
 
 	.track i {
-		border-radius: 0 3px 3px 0;
 		background: var(--news-3);
 		transition: width 0.4s;
 	}

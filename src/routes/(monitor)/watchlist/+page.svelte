@@ -125,7 +125,7 @@
 
 	section {
 		padding: 18px 20px 6px;
-		border-radius: 14px;
+		border-radius: var(--radius);
 		background: var(--panel);
 	}
 

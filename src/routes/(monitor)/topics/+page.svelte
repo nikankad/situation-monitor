@@ -525,7 +525,7 @@
 
 	.cells i {
 		height: 26px;
-		border-radius: 3px;
+		border-radius: var(--radius);
 	}
 
 	.num {
@@ -570,7 +570,7 @@
 		width: 12px;
 		height: 12px;
 		margin-right: 6px;
-		border-radius: 3px;
+		border-radius: var(--radius);
 		vertical-align: -1px;
 	}
 

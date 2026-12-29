@@ -312,8 +312,8 @@
 	.state {
 		margin-right: 4px;
 		padding: 0 6px;
-		border: 1px solid var(--line-2);
-		border-radius: 4px;
+		border-radius: var(--radius);
+		background: var(--raise);
 		font-size: 12px;
 		white-space: nowrap;
 	}

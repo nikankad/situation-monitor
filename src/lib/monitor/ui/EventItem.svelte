@@ -75,7 +75,7 @@
 
 	.new {
 		padding: 0 6px;
-		border-radius: 4px;
+		border-radius: var(--radius);
 		background: var(--accent);
 		color: var(--bg);
 		font-size: 12px;

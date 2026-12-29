@@ -337,7 +337,7 @@
 
 	.rising a {
 		padding: 2px 10px;
-		border-radius: 13px;
+		border-radius: var(--radius);
 		background: var(--raise);
 		color: var(--ink);
 		line-height: 22px;

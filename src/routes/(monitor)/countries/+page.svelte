@@ -142,7 +142,6 @@
 	}
 
 	.bars i {
-		border-radius: 1px 1px 0 0;
 		background: var(--news-3);
 	}
 
@@ -165,7 +164,7 @@
 		max-height: calc(100vh - 104px);
 		overflow-y: auto;
 		padding: 20px 24px;
-		border-radius: 14px;
+		border-radius: var(--radius);
 		background: var(--panel);
 	}
 

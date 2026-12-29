@@ -144,13 +144,13 @@
 		margin: 12vh auto auto;
 		padding: 0;
 		border: 1px solid var(--line-2);
-		border-radius: 14px;
+		border-radius: var(--radius);
 		background: var(--panel);
 		color: var(--ink);
 	}
 
 	dialog::backdrop {
-		background: rgb(4 6 9 / 65%);
+		background: rgb(0 0 0 / 75%);
 	}
 
 	input {
@@ -178,7 +178,7 @@
 		justify-content: space-between;
 		gap: 16px;
 		padding: 9px 10px;
-		border-radius: 8px;
+		border-radius: var(--radius);
 		cursor: pointer;
 	}
 

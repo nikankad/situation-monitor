@@ -248,7 +248,6 @@
 	}
 
 	.rate i {
-		border-radius: 2px 2px 0 0;
 		background: var(--news-3);
 		transition: height 0.4s;
 	}

@@ -198,14 +198,14 @@
 		width: 180px;
 		height: 34px;
 		padding: 0 8px 0 12px;
-		border: 1px solid var(--line-2);
-		border-radius: 8px;
+		border-radius: var(--radius);
+		background: var(--raise);
 	}
 
 	.ask {
 		height: 34px;
 		padding: 0 12px;
-		border-radius: 8px;
+		border-radius: var(--radius);
 		background: var(--ink);
 		color: var(--bg);
 		font-weight: 500;
@@ -218,8 +218,8 @@
 
 	kbd {
 		padding: 1px 7px;
-		border-radius: 4px;
-		background: var(--raise);
+		border-radius: var(--radius);
+		background: var(--line-2);
 		font: inherit;
 		font-size: 12px;
 	}
@@ -238,17 +238,12 @@
 	}
 
 	.sources i.beat {
-		animation: beat 2s ease-out infinite;
+		animation: beat 2s ease-in-out infinite;
 	}
 
 	@keyframes beat {
-		from {
-			box-shadow: 0 0 0 0 color-mix(in srgb, var(--up) 60%, transparent);
-		}
-
-		70%,
-		to {
-			box-shadow: 0 0 0 7px transparent;
+		50% {
+			opacity: 0.35;
 		}
 	}
 

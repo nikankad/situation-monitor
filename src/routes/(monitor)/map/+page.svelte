@@ -194,8 +194,7 @@
 		gap: 7px;
 		height: 32px;
 		padding: 0 11px;
-		border: 1px solid var(--line);
-		border-radius: 8px;
+		border-radius: var(--radius);
 		color: var(--ink-3);
 	}
 
@@ -204,7 +203,6 @@
 	}
 
 	.layers button[aria-pressed='true'] {
-		border-color: var(--line-2);
 		background: var(--raise);
 		color: var(--ink);
 	}
@@ -245,7 +243,7 @@
 		gap: 4px;
 		margin-bottom: 20px;
 		padding: 14px 16px;
-		border-radius: 10px;
+		border-radius: var(--radius);
 		background: var(--raise);
 		color: var(--ink-2);
 	}

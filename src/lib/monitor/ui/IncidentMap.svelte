@@ -356,7 +356,7 @@
 		max-width: 270px;
 		padding: 8px 11px;
 		border: 1px solid var(--line-2);
-		border-radius: 8px;
+		border-radius: var(--radius);
 		background: var(--raise);
 		color: var(--ink-2);
 		font-size: 13px;
@@ -380,19 +380,17 @@
 		display: flex;
 		gap: 1px;
 		overflow: hidden;
-		border: 1px solid var(--line-2);
-		border-radius: 8px;
-		background: var(--line-2);
+		border-radius: var(--radius);
 	}
 
 	.zoom button {
 		min-width: 34px;
 		height: 32px;
-		background: var(--panel);
+		background: var(--raise);
 	}
 
 	.zoom button:hover:not(:disabled) {
-		background: var(--raise);
+		background: var(--line-2);
 	}
 
 	.zoom .whole {

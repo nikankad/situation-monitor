@@ -36,7 +36,7 @@
 	section {
 		margin-top: 32px;
 		padding: 22px 24px 24px;
-		border-radius: 14px;
+		border-radius: var(--radius);
 		background: var(--panel);
 		font-size: 16px;
 		line-height: 1.55;

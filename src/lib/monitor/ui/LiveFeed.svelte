@@ -139,11 +139,10 @@
 	.waiting button {
 		height: 34px;
 		padding: 0 16px;
-		border-radius: 17px;
+		border-radius: var(--radius);
 		background: var(--accent);
 		color: var(--bg);
 		font-weight: 600;
-		box-shadow: 0 6px 20px rgb(0 0 0 / 50%);
 	}
 
 	.row {
@@ -198,7 +197,7 @@
 	.urgent {
 		margin-right: 4px;
 		padding: 1px 6px;
-		border-radius: 4px;
+		border-radius: var(--radius);
 		background: var(--signal);
 		color: var(--bg);
 		font-size: 12px;

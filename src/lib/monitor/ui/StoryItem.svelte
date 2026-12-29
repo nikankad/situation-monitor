@@ -93,7 +93,7 @@
 
 	.new {
 		padding: 0 6px;
-		border-radius: 4px;
+		border-radius: var(--radius);
 		background: var(--accent);
 		color: var(--bg);
 		font-size: 12px;
@@ -139,7 +139,7 @@
 
 	.countries button {
 		padding: 2px 8px;
-		border-radius: 5px;
+		border-radius: var(--radius);
 		background: var(--raise);
 		color: var(--ink-2);
 		font-size: 13px;

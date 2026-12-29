@@ -302,7 +302,6 @@
 		width: min(460px, 100vw);
 		border-left: 1px solid var(--line-2);
 		background: var(--panel);
-		box-shadow: -16px 0 40px rgb(4 6 9 / 45%);
 	}
 
 	header {
@@ -343,7 +342,7 @@
 		max-width: 88%;
 		margin: 0 0 14px auto;
 		padding: 8px 14px;
-		border-radius: 14px;
+		border-radius: var(--radius);
 		background: var(--line);
 		white-space: pre-wrap;
 	}
@@ -381,7 +380,7 @@
 	.ref {
 		margin-left: 5px;
 		padding: 1px 6px;
-		border-radius: 5px;
+		border-radius: var(--radius);
 		background: var(--raise);
 		color: var(--accent);
 		font-size: 12px;

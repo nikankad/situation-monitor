@@ -1,31 +1,34 @@
 /* Look of the monitor pages. Scoped to .monitor so the earlier pages keep theirs. */
 .monitor {
-	--bg: #0a0c10;
-	--panel: #10131a;
-	--raise: #191e27;
-	--line: #222935;
-	--line-2: #333c4b;
-	--ink: #eef1f6;
-	--ink-2: #a8b1bf;
-	--ink-3: #838d9c;
+	--bg: #050505;
+	--panel: #0c0c0d;
+	--raise: #18181a;
+	--line: #1d1d20;
+	--line-2: #303034;
+	--ink: #f2f2f3;
+	--ink-2: #adadb3;
+	--ink-3: #86868d;
 	--accent: #8db4ff;
 	--signal: #ff6a45;
 	--up: #63c98e;
 	--down: #ff8f7a;
 
 	/* Ordered ramps, quiet to loud, over the map's land color */
-	--land: #1c222d;
-	--level-1: #633526;
+	--land: #232327;
+	--level-1: #5c2e20;
 	--level-2: #b0482f;
 	--level-3: #ff6a45;
-	--news-1: #24405f;
+	--news-1: #1f3a58;
 	--news-2: #32669a;
 	--news-3: #5b96d6;
 	--news-4: #a9d0ff;
-	--advice-1: #4a3b1c;
+	--advice-1: #44361a;
 	--advice-2: #7d6022;
 	--advice-3: #c08f2a;
 	--advice-4: #ffc64d;
+
+	/* Flat: surfaces differ by fill only, with no shadows and nearly square corners */
+	--radius: 2px;
 
 	color-scheme: dark;
 	scrollbar-color: var(--line-2) transparent;
@@ -87,16 +90,16 @@
 .monitor :where(a, button, input, select, summary, [role='button']):focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 2px;
-	border-radius: 4px;
+	border-radius: var(--radius);
 }
 
 /* Shared controls */
 .monitor .field {
 	height: 36px;
 	padding: 0 12px;
-	border: 1px solid var(--line-2);
-	border-radius: 8px;
-	background: var(--panel);
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	background: var(--raise);
 }
 
 .monitor .field::placeholder {
@@ -109,19 +112,19 @@
 	gap: 8px;
 	height: 36px;
 	padding: 0 14px;
-	border: 1px solid var(--line-2);
-	border-radius: 8px;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	background: var(--raise);
 	white-space: nowrap;
 	transition: background 0.15s;
 }
 
 .monitor .button:hover {
-	background: var(--raise);
+	background: var(--line-2);
 	text-decoration: none;
 }
 
 .monitor .button[aria-pressed='true'] {
-	border-color: var(--ink);
 	background: var(--ink);
 	color: var(--bg);
 }
@@ -129,15 +132,14 @@
 /* One choice out of a few */
 .monitor .segments {
 	display: inline-flex;
-	padding: 3px;
-	border-radius: 9px;
+	border-radius: var(--radius);
 	background: var(--raise);
 }
 
 .monitor .segments button {
-	height: 28px;
+	height: 34px;
 	padding: 0 12px;
-	border-radius: 6px;
+	border-radius: var(--radius);
 	color: var(--ink-2);
 	white-space: nowrap;
 }

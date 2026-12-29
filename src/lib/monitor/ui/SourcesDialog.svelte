@@ -61,13 +61,13 @@
 		margin: auto;
 		padding: 0;
 		border: 1px solid var(--line-2);
-		border-radius: 14px;
+		border-radius: var(--radius);
 		background: var(--panel);
 		color: var(--ink);
 	}
 
 	dialog::backdrop {
-		background: rgb(4 6 9 / 65%);
+		background: rgb(0 0 0 / 75%);
 	}
 
 	.box {

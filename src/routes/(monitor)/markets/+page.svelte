@@ -227,14 +227,14 @@
 
 	.track {
 		height: 6px;
-		border-radius: 3px;
+		border-radius: var(--radius);
 		background: var(--raise);
 	}
 
 	.fill {
 		display: block;
 		height: 100%;
-		border-radius: 3px;
+		border-radius: var(--radius);
 		background: var(--news-3);
 	}
 

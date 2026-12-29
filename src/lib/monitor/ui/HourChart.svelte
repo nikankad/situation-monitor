@@ -61,7 +61,6 @@
 
 	.hour {
 		min-width: 0;
-		border-radius: 3px 3px 0 0;
 	}
 
 	button.hour:hover {
@@ -80,12 +79,10 @@
 	}
 
 	.rest {
-		border-radius: 2px 2px 0 0;
 		background: var(--news-3);
 	}
 
 	.marked {
-		border-radius: 1px 1px 0 0;
 		background: var(--signal);
 	}
 
