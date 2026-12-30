@@ -32,6 +32,7 @@ export default tseslint.config(
 		ignores: [
 			'build/',
 			'.svelte-kit/',
+			'.wrangler/',
 			'dist/',
 			// Legacy files - not part of SvelteKit migration
 			'js/',

@@ -1,5 +1,6 @@
 <!-- The reader's own topics: make them, change them, and choose what the site shows. -->
 <script lang="ts">
+	import { account } from '$lib/monitor/account.svelte';
 	import { goto, replaceState } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
@@ -65,7 +66,9 @@
 			<h1>My topics</h1>
 			<p>
 				Choose what you want to follow. Select topics in the bar above and every page shows only the
-				news about them. Your topics are saved in this browser.
+				news about them. {account.user
+					? 'Your topics are saved in your account.'
+					: 'Your topics are saved in this browser.'}
 			</p>
 		</div>
 		<div class="tools">

@@ -4,9 +4,12 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"predev": "npm run db",
 		"dev": "vite dev --config config/vite.ts",
 		"build": "vite build --config config/vite.ts",
-		"preview": "vite preview --config config/vite.ts",
+		"preview": "npm run db && wrangler dev --port 4173",
+		"db": "wrangler d1 migrations apply situation-monitor-accounts --local",
+		"deploy": "node scripts/deploy.mjs",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test": "vitest --config config/vitest.config.ts",
@@ -16,7 +19,9 @@
 		"format": "prettier --write ."
 	},
 	"devDependencies": {
+		"@cloudflare/workers-types": "^5.20261227.1",
 		"@playwright/test": "^1.49.0",
+		"@sveltejs/adapter-cloudflare": "^7.2.10",
 		"@sveltejs/adapter-static": "^3.0.10",
 		"@sveltejs/kit": "^2.0.0",
 		"@sveltejs/vite-plugin-svelte": "^5.0.0",
@@ -43,11 +48,14 @@
 		"typescript-eslint": "^8.52.0",
 		"vite": "^6.0.0",
 		"vitest": "^5.0.5",
-		"world-atlas": "^2.0.2"
+		"world-atlas": "^2.0.2",
+		"wrangler": "^4.177.0"
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.25.0",
 		"@fontsource-variable/instrument-sans": "^6.0.0",
+		"@simplewebauthn/browser": "^14.2.0",
+		"@simplewebauthn/server": "^14.2.1",
 		"d3": "^7.9.0",
 		"topojson-client": "^3.1.0"
 	}

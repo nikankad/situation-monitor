@@ -1,6 +1,7 @@
 <!-- Where the data comes from, how it is worked out, and what it can't tell you. -->
 <script lang="ts">
 	import { base } from '$app/paths';
+	import { HAS_ACCOUNTS } from '$lib/monitor/account.svelte';
 	import { archive } from '$lib/monitor/archive.svelte';
 	import { OUTLETS } from '$lib/config/outlets';
 	import { compare } from '$lib/archive/baseline';
@@ -35,8 +36,8 @@
 	<h1>How this works</h1>
 	<p class="lede">
 		Situation Monitor reads the world's news as it is published and shows how the pieces fit
-		together. It is free, has no ads and doesn't track you. What you follow is saved only in your
-		browser.
+		together. It is free, has no ads and doesn't track you. What you follow is saved in your
+		browser, and in your account if you make one.
 	</p>
 
 	<h2>Where the news comes from</h2>
@@ -99,9 +100,8 @@
 		levels and counts of violence always cover all news.
 	</p>
 	<p>
-		Topics are matched against English headlines of the last 24 hours, not whole articles. They are
-		saved in your browser and nowhere else. To find more headlines, your browser sends a topic's
-		words to GDELT's search.
+		Topics are matched against English headlines of the last 24 hours, not whole articles. To find
+		more headlines, your browser sends a topic's words to GDELT's search.
 	</p>
 
 	<h2>What it shows besides news</h2>
@@ -158,6 +158,40 @@
 		stories, and reports of violence above a usual day. Every country lists the reasons for its
 		level. It is a guide to where to look first, not a forecast.
 	</p>
+
+	<h2 id="foryou">The For you order</h2>
+	<p>
+		For you starts from your topics, what you asked for more or less of, how many outlets wrote
+		their own report, how fast a story grows, how serious it is and how old it is. It moves down
+		stories you opened, keeps one country or outlet from filling the list, and after three stories
+		in a row on your topics it adds one from outside them. The steps are modelled on <a
+			href="https://github.com/xai-org/x-algorithm">the feed X published</a
+		>, but it doesn't guess what will make you react, and every story says why it is there. The
+		order is worked out in your browser.
+	</p>
+
+	<h2 id="accounts">Accounts</h2>
+	{#if HAS_ACCOUNTS}
+		<p>
+			You don't need one. An account keeps the same things on all your devices: your topics, what
+			you asked for more or less of, the outlets you hid, the order you picked and when you last had
+			the site open. If you turn on learning, it also keeps how often you opened news on each
+			country and kind of event, but never which stories.
+		</p>
+		<p>
+			Besides that it holds the name you chose, the public half of your passkeys, and Google's
+			number for you if you sign in that way. It has no password and no email address. Keys for AI
+			services stay in your browser. You can download or delete everything on
+			<a href="{base}/account">your account page</a>. Deleting is immediate, though Cloudflare,
+			which runs the site, can hold a copy in its automatic backups for up to 30 days. It also
+			handles every request and may keep technical logs of its own.
+		</p>
+	{:else}
+		<p>
+			This copy of the site has no accounts. Your topics and settings are saved in this browser and
+			nowhere else.
+		</p>
+	{/if}
 
 	<h2>Asking AI</h2>
 	<p>

@@ -19,7 +19,9 @@ import {
 	type Story
 } from './derive';
 import { fetchDisasters, type Disaster } from './disasters';
+import { forYou, type Pick } from './foryou';
 import { live } from './live.svelte';
+import { preferences } from './preferences.svelte';
 import { fetchCurrencies, type Currency } from './prices';
 import { rateCountries, type CountryRow } from './rate';
 import { fetchOutbreaks, fetchQuakes, type Outbreak, type Quake } from './signals';
@@ -189,6 +191,26 @@ class World {
 			: this.everyStory
 	);
 	stories: WorldStory[] = $derived(this.focused ? this.allStories : this.worldStories);
+	/** The stories in the order this reader is likely to want them, each with the reasons why. */
+	forYou: Pick[] = $derived.by(() => {
+		// Stories on topics are grouped apart from the rest, so the same headline can be in both
+		const followed = new Set(this.topicStories.flatMap((s) => s.items.map((i) => i.id)));
+		const pool = this.focused
+			? this.stories
+			: [
+					...this.topicStories,
+					...this.worldStories.filter((s) => !s.items.some((i) => followed.has(i.id)))
+				];
+		return forYou(
+			pool,
+			{
+				...preferences.current,
+				read: preferences.read,
+				topicsOf: (s) => myTopics.items.filter((t) => matchesStory(t, s)).map((t) => t.name)
+			},
+			live.now
+		);
+	});
 	/** Their headlines. */
 	headlines: StoryItem[] = $derived(this.stories.flatMap((s) => s.items));
 	latest: WorldStory[] = $derived([...this.stories].sort((a, b) => b.lastSeen - a.lastSeen));

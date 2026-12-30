@@ -5,6 +5,7 @@
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount, untrack, type Snippet } from 'svelte';
+	import { account, HAS_ACCOUNTS } from '$lib/monitor/account.svelte';
 	import { ask } from '$lib/monitor/ask/ask.svelte';
 	import { returned } from '$lib/monitor/ask/login';
 	import { clock } from '$lib/monitor/derive';
@@ -50,7 +51,12 @@
 			void goto(signIn.pending.from, { replaceState: true });
 			void ask.finishSignIn(signIn);
 		}
-		return world.start();
+		const stopWorld = world.start();
+		const stopAccount = account.start();
+		return () => {
+			stopAccount();
+			stopWorld();
+		};
 	});
 	// On a phone the menu scrolls sideways, so keep the current page's name in view
 	let menu = $state<HTMLElement>();
@@ -104,6 +110,20 @@
 				<button class="ask" aria-expanded={ask.open} onclick={() => (ask.open = !ask.open)}
 					>Ask AI</button
 				>
+				{#if HAS_ACCOUNTS}
+					<a
+						class="account"
+						href="{base}/account"
+						aria-current={here === '/account' ? 'page' : undefined}
+						aria-label={account.user ? 'Account' : 'Sign in'}
+					>
+						<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+							<circle cx="10" cy="6.5" r="3.5" fill="currentColor" />
+							<path d="M3 18a7 7 0 0 1 14 0Z" fill="currentColor" />
+						</svg>
+						<span>{account.user ? 'Account' : 'Sign in'}</span>
+					</a>
+				{/if}
 				<button class="search" onclick={() => (searching = true)}>Search <kbd>/</kbd></button>
 				<button class="sources" onclick={() => (showSources = true)}>
 					<i class:ok={working > 0} class:beat={live.stream === 'live'}></i>
@@ -225,6 +245,21 @@
 		color: var(--bg);
 	}
 
+	.account {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		height: 34px;
+		padding: 0 10px;
+		border-radius: var(--radius);
+		background: var(--raise);
+	}
+
+	.account:hover,
+	.account[aria-current] {
+		color: var(--ink);
+	}
+
 	kbd {
 		padding: 1px 7px;
 		border-radius: var(--radius);
@@ -292,7 +327,7 @@
 		}
 	}
 
-	@media (max-width: 1340px) {
+	@media (max-width: 1400px) {
 		.bar {
 			padding: 0 16px;
 		}
@@ -332,6 +367,20 @@
 	@media print {
 		.top {
 			display: none;
+		}
+	}
+
+	@media (max-width: 760px) {
+		.account span {
+			display: none;
+		}
+
+		.tools {
+			gap: 8px;
+		}
+
+		.search {
+			padding: 0 10px;
 		}
 	}
 

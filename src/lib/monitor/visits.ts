@@ -1,10 +1,10 @@
 /**
- * Remembers when this browser last had the page open, for the Catch-up design.
+ * Remembers when this browser last had the page open, to say what is new since then.
  */
 
 const KEY = 'designs_last_visit_v1';
 /** Coming back sooner than this counts as the same visit, so a reload doesn't reset the page. */
-const SAME_VISIT = 30 * 60 * 1000;
+export const SAME_VISIT = 30 * 60 * 1000;
 
 interface Visits {
 	/** End of the visit before this one. */
@@ -35,6 +35,11 @@ export function startVisit(now = Date.now()): number | undefined {
 	const since = saved && now - saved.seen > SAME_VISIT ? saved.seen : saved?.since;
 	write({ since, seen: now });
 	return since;
+}
+
+/** The last visit was on another device, and ended then. */
+export function visitedElsewhere(since: number, now = Date.now()): void {
+	write({ since, seen: now });
 }
 
 /** Call while the page is open, so the visit ends when the reader really left. */

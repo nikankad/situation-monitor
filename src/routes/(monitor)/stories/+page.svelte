@@ -12,7 +12,8 @@
 	const STEP = 40;
 
 	let words = $state(page.url.searchParams.get('q') ?? '');
-	let order = $state<'top' | 'latest'>('top');
+	let order = $state<'you' | 'top' | 'latest'>('top');
+	const reasons = $derived(new Map(world.forYou.map((p) => [p.story.id, p.reasons])));
 	let onlyNew = $state(false);
 	let everything = $state(false);
 	let shown = $state(STEP);
@@ -35,7 +36,13 @@
 	const matching = $derived.by(() => {
 		const q = words.trim().toLowerCase();
 		const pool = everything ? world.allStories : world.stories;
-		return (order === 'top' ? pool : [...pool].sort((a, b) => b.lastSeen - a.lastSeen)).filter(
+		const ordered =
+			order === 'you'
+				? world.forYou.map((p) => p.story)
+				: order === 'top'
+					? pool
+					: [...pool].sort((a, b) => b.lastSeen - a.lastSeen);
+		return ordered.filter(
 			(s) =>
 				(!code || s.countries.includes(code)) &&
 				(!onlyNew || world.isNew(s)) &&
@@ -79,6 +86,7 @@
 				bind:value={words}
 			/>
 			<div class="segments" role="group" aria-label="Order">
+				<button aria-pressed={order === 'you'} onclick={() => (order = 'you')}>For you</button>
 				<button aria-pressed={order === 'top'} onclick={() => (order = 'top')}>Most covered</button>
 				<button aria-pressed={order === 'latest'} onclick={() => (order = 'latest')}>Latest</button>
 			</div>
@@ -101,7 +109,7 @@
 				New since last visit <span>{world.newCount}</span>
 			</button>
 		{/if}
-		{#if !world.focused}
+		{#if !world.focused && order !== 'you'}
 			<label><input type="checkbox" bind:checked={everything} />Include other news</label>
 		{/if}
 	</div>
@@ -109,7 +117,11 @@
 	<div class="columns">
 		<section aria-label="Stories">
 			{#each stories.slice(0, shown) as story (story.id)}
-				<StoryItem {story} oncountry={(c) => filter('country', c)} />
+				<StoryItem
+					{story}
+					reasons={order === 'you' ? reasons.get(story.id) : undefined}
+					oncountry={(c) => filter('country', c)}
+				/>
 			{:else}
 				<p class="empty">
 					{live.ready ? 'No stories match. Remove a filter to see more.' : 'Loading headlines…'}

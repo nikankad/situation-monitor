@@ -1,12 +1,14 @@
 # Situation Monitor
 
-A live view of world affairs: what is happening, how it fits together, and who is reporting it. A small job counts the news of thousands of outlets twice an hour, and a static site joins that with live sources in the browser. Built for educational purposes.
+A live view of world affairs: what is happening, how it fits together, and who is reporting it. A small job counts the news of thousands of outlets twice an hour, and the site joins that with live sources in the browser. Readers can make an account, which keeps their topics and settings on all their devices. Built for educational purposes.
 
 ![Situation Monitor Dashboard](static/ss.png)
 
 ## Features
 
 - **Overview** - World map colored by watch level, headlines or travel advice, disaster alerts, a 24-hour timeline, situations, recent changes and headlines as they arrive
+- **For you** - Stories in the reader's own order, each with the reason it is there. “More or less like this” changes it
+- **Accounts** - Optional. Sign in with a passkey or Google; no password and no email address
 - **Briefing** - The day written up as one story: the main situations, what happened in each, how violence compares with usual, and what else stands out
 - **What changed** - What got worse or better since your last visit, or over 1, 7 or 30 days: watch levels, violence, threats, travel advice, sanctions, shipping and disasters, plus who is gaining or losing attention
 - **Map** - Violence, protests and threats by city, with layers for deaths in conflict, military aircraft, shipping routes, fires and disasters
@@ -133,12 +135,28 @@ npm run test:e2e
 # Build for production
 npm run build
 
-# Preview production build
+# Run the built site as Cloudflare would, with a local database
 npm run preview
 
 # Update where countries are (codes, capitals, locations)
 node scripts/update-countries.mjs
 ```
+
+### Accounts and hosting
+
+The site is a [Cloudflare Worker](https://developers.cloudflare.com/workers/) that serves the pages and answers `/api`, with a D1 database for accounts. `npm run dev` and `npm run preview` make a local copy of the database by themselves. To try signing in with Google locally, put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in a file named `.dev.vars`.
+
+`.github/workflows/deploy-app.yml` deploys it on every push to `main`, once these repository secrets exist:
+
+| Secret | What it is |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | A token that can edit Workers and D1. Start from Cloudflare's “Edit Cloudflare Workers” template and add “D1: Edit” |
+| `CLOUDFLARE_ACCOUNT_ID` | Shown on the Workers page of the Cloudflare dashboard |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional: an OAuth client for a web application, with `https://<the site's address>/api/google/callback` as its redirect address |
+
+The first deployment creates the database. Passkeys belong to the address they were made on, so settle on an address before people sign up: moving to another one locks out everyone who only has a passkey.
+
+GitHub Pages can only serve files. The copy that `deploy.yml` puts there is built with `VITE_GITHUB_PAGES=1`, and has everything except accounts.
 
 ## Project Structure
 
@@ -153,12 +171,14 @@ src/
 │   ├── api/            # External API integrations
 │   ├── components/     # Svelte components (panels, modals, layout)
 │   ├── config/         # Dashboard data and feature configuration
+│   ├── server/         # Accounts: database, sessions, passkeys, Google
 │   ├── services/       # Cache, circuit breaker, deduplication
 │   ├── stores/         # Svelte stores (state management)
 │   ├── types/          # TypeScript type definitions
 │   └── utils/          # Utility functions
 └── routes/             # SvelteKit routes
 static/                 # Public assets
+migrations/             # Tables of the accounts database
 .github/workflows/      # CI and deployment
 ```
 

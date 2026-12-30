@@ -3,6 +3,7 @@
 	paused it, the list holds still and a button says how many are waiting.
 -->
 <script lang="ts">
+	import { preferences } from '../preferences.svelte';
 	import { onMount } from 'svelte';
 	import { country } from '../countries';
 	import { clock } from '../derive';
@@ -86,7 +87,12 @@
 			<li class="row" class:fresh={fresh.has(item.id)}>
 				<time datetime={new Date(item.timestamp).toISOString()}>{clock(item.timestamp)}</time>
 				<div>
-					<a href={item.link} target="_blank" rel="noopener noreferrer">
+					<a
+						href={item.link}
+						target="_blank"
+						rel="noopener noreferrer"
+						onclick={() => preferences.open(item)}
+					>
 						{#if item.urgent}<b class="urgent">Breaking</b>{/if}
 						{item.title}
 					</a>

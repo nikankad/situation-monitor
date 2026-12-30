@@ -1,6 +1,6 @@
 /**
- * The reader's own topics, and which of them the site shows right now. Kept in this browser: there
- * is no server to keep them on.
+ * The reader's own topics, and which of them the site shows right now. Kept in this browser, and
+ * in the reader's account if they have one (account.svelte.ts).
  */
 
 import { fetchGdeltTopic } from '$lib/api/news';
@@ -85,6 +85,11 @@ class MyTopics {
 	private save(items: Topic[]): void {
 		this.items = items;
 		write(KEY, items);
+	}
+
+	/** Take over the topics another device saved. */
+	replace(items: Topic[]): void {
+		if (JSON.stringify(items) !== JSON.stringify(this.items)) this.save(items);
 	}
 
 	private show(ids: string[]): void {

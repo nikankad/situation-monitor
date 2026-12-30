@@ -1,21 +1,29 @@
-import adapter from '@sveltejs/adapter-static';
+import cloudflare from '@sveltejs/adapter-cloudflare';
+import pages from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+
+/** GitHub Pages can only serve files, so the copy built for it has no accounts. */
+const forPages = process.env.VITE_GITHUB_PAGES === '1';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	preprocess: vitePreprocess(),
 
 	kit: {
-		// Static adapter for deployment to any static host
-		adapter: adapter({
-			pages: 'build',
-			assets: 'build',
-			fallback: 'app.html',
-			precompress: false,
-			strict: true
-		}),
+		adapter: forPages
+			? pages({ pages: 'build', assets: 'build', fallback: 'app.html', strict: true })
+			: cloudflare(),
 		paths: {
-			base: '/situation-monitor'
+			base: forPages ? '/situation-monitor' : ''
+		},
+		// Headlines come from strangers: even if one slipped through as markup, it could not run
+		csp: {
+			mode: 'hash',
+			directives: {
+				'script-src': ['self'],
+				'object-src': ['none'],
+				'base-uri': ['none']
+			}
 		},
 		alias: {
 			$lib: 'src/lib',

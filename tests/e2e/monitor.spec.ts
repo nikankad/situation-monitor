@@ -459,7 +459,7 @@ test('travel advice and country figures come from the collector, not the site', 
 }) => {
 	const panel = page.getByRole('region', { name: 'Ukraine' });
 	await page.goto('./?country=UKR');
-	await expect(panel.getByRole('heading', { name: 'Ukraine' })).toBeVisible();
+	await expect(panel.getByRole('heading', { name: 'Ukraine', exact: true })).toBeVisible();
 	await expect(panel.getByText('UK travel advice')).toBeHidden();
 	await expect(panel.getByText('Population')).toBeHidden();
 	await mockArchive(page);

@@ -39,6 +39,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
+          # Pages only serves files, so this copy has no accounts
+          VITE_GITHUB_PAGES: '1'
           VITE_FINNHUB_API_KEY: ${{ secrets.VITE_FINNHUB_API_KEY }}
           VITE_ARCHIVE_URL: https://raw.githubusercontent.com/${{ github.repository }}/data
 

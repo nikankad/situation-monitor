@@ -9,7 +9,7 @@ export default defineConfig({
 	workers: process.env.CI ? 1 : undefined,
 	reporter: 'html',
 	use: {
-		baseURL: 'http://localhost:4173/situation-monitor/',
+		baseURL: 'http://localhost:4173/',
 		trace: 'on-first-retry',
 		// Use an installed Chromium instead of the one Playwright downloads
 		launchOptions: { executablePath: process.env.CHROMIUM_PATH }
@@ -22,7 +22,7 @@ export default defineConfig({
 	],
 	webServer: {
 		command: 'npm run preview',
-		url: 'http://localhost:4173/situation-monitor/',
+		url: 'http://localhost:4173/',
 		reuseExistingServer: !process.env.CI
 	}
 });

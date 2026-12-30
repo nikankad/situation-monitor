@@ -11,14 +11,16 @@
 
 	const PLACES = new Set(['/map', '/alerts', '/changes']);
 	const LEVELS = new Set(['/', '/countries']);
-	const ALWAYS_ALL = new Set(['/sea-air', '/about', '/my-topics']);
+	const ALWAYS_ALL = new Set(['/sea-air', '/about', '/my-topics', '/account']);
 
 	/** The reader chose the countries, so there is no need to name them */
 	const chosen = $derived(world.focus.every((v) => v.topic.countries.length > 0));
 	const note = $derived.by(() => {
 		if (!world.focused) return '';
 		if (ALWAYS_ALL.has(here))
-			return here === '/my-topics' ? '' : 'This page always shows everything';
+			return here === '/my-topics' || here === '/account'
+				? ''
+				: 'This page always shows everything';
 		if (LEVELS.has(here)) return 'Watch levels still count all news';
 		if (PLACES.has(here) && world.focusPlaces.length > 0 && !chosen) {
 			return `Including ${nameOf(world.focusPlaces.slice(0, 4), true)}${world.focusPlaces.length > 4 ? ' and more' : ''}`;
@@ -96,7 +98,7 @@
 		font-size: 13px;
 	}
 
-	@media (max-width: 1340px) {
+	@media (max-width: 1400px) {
 		.topics {
 			padding: 0 12px;
 		}

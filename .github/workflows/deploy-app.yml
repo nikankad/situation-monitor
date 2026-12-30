@@ -1,0 +1,58 @@
+name: Deploy the site with accounts
+
+# Puts the site on Cloudflare. Does nothing until the two CLOUDFLARE_ secrets are set.
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 'app'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: See whether Cloudflare is set up
+        id: setup
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to deploy the site with accounts"
+          fi
+
+      - name: Checkout
+        if: steps.setup.outputs.ready
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        if: steps.setup.outputs.ready
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install, check and test
+        if: steps.setup.outputs.ready
+        run: npm ci && npm run check && npm run test:unit
+
+      - name: Build
+        if: steps.setup.outputs.ready
+        run: npm run build
+        env:
+          VITE_FINNHUB_API_KEY: ${{ secrets.VITE_FINNHUB_API_KEY }}
+          VITE_ARCHIVE_URL: https://raw.githubusercontent.com/${{ github.repository }}/data
+
+      - name: Deploy
+        if: steps.setup.outputs.ready
+        run: npm run deploy
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}

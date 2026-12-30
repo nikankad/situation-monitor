@@ -4,16 +4,20 @@
 	import { country } from '../countries';
 	import { KINDS } from '../events';
 	import { type WorldStory } from '../tags';
+	import { preferences } from '../preferences.svelte';
 	import { world } from '../world.svelte';
+	import StoryTune from './StoryTune.svelte';
 
 	interface Props {
 		story: WorldStory;
 		oncountry?: (code: string) => void;
 		/** Country the reader is already looking at */
 		without?: string;
+		/** Why it is this high in the For you order */
+		reasons?: string[];
 	}
 
-	let { story, oncountry, without }: Props = $props();
+	let { story, oncountry, without, reasons }: Props = $props();
 
 	const countries = $derived(story.countries.filter((c) => c !== without).slice(0, 4));
 	const serious = $derived(story.kinds.includes('conflict') || story.kinds.includes('unrest'));
@@ -27,8 +31,18 @@
 
 <article>
 	<h3>
-		<a href={story.items[0].link} target="_blank" rel="noopener noreferrer">{story.title}</a>
+		<a
+			href={story.items[0].link}
+			target="_blank"
+			rel="noopener noreferrer"
+			onclick={() => preferences.open(story)}>{story.title}</a
+		>
 	</h3>
+	{#if reasons}
+		<p class="meta reasons">
+			{#each reasons as reason (reason)}<span>{reason}</span>{/each}
+		</p>
+	{/if}
 	<p class="meta">
 		{#if world.isNew(story)}<span class="new">New</span>{/if}
 		{#if story.kinds.length > 0}
@@ -49,7 +63,12 @@
 				{#each outlets as item (item.id)}
 					<li>
 						<time>{clock(item.timestamp)}</time>
-						<a href={item.link} target="_blank" rel="noopener noreferrer">
+						<a
+							href={item.link}
+							target="_blank"
+							rel="noopener noreferrer"
+							onclick={() => preferences.open(story)}
+						>
 							<b>{item.source}</b>
 							{item.title}
 						</a>
@@ -68,9 +87,14 @@
 			{/each}
 		</p>
 	{/if}
+	{#if reasons}<StoryTune {story} />{/if}
 </article>
 
 <style>
+	.meta.reasons {
+		color: var(--accent);
+	}
+
 	article {
 		padding: 14px 0;
 		border-bottom: 1px solid var(--line);

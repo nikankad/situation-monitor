@@ -13,8 +13,8 @@ When working on a new feature:
 
 ```bash
 npm run dev          # Start dev server (localhost:5173)
-npm run build        # Build to /build directory
-npm run preview      # Preview production build (localhost:4173)
+npm run build        # Build the Worker (VITE_GITHUB_PAGES=1 builds the files for GitHub Pages)
+npm run preview      # Run the build with a local database (localhost:4173)
 npm run check        # TypeScript type checking
 npm run check:watch  # Type checking in watch mode
 npm run test         # Run Vitest in watch mode
@@ -30,7 +30,7 @@ npm run format       # Auto-format with Prettier
 - **TypeScript** (strict mode enabled)
 - **Tailwind CSS** with custom dark theme
 - **Vitest** (unit) + **Playwright** (E2E) for testing
-- **Static adapter** - deploys as pure static site to GitHub Pages
+- **Cloudflare** - a Worker serves the prerendered pages and `/api`, with a D1 database for accounts. GitHub Pages gets a copy without accounts
 
 ## Project Architecture
 
@@ -60,7 +60,7 @@ $types      → src/lib/types
 
 ### Routes
 
-- `(monitor)/` - The site: `/`, `/my-topics`, `/briefing`, `/changes`, `/map`, `/sea-air`, `/situation?id=RUS-UKR`, `/about`, `/live`, `/stories`, `/topics` (named Trends), `/countries`, `/alerts`, `/markets`
+- `(monitor)/` - The site: `/`, `/my-topics`, `/account`, `/briefing`, `/changes`, `/map`, `/sea-air`, `/situation?id=RUS-UKR`, `/about`, `/live`, `/stories`, `/topics` (named Trends), `/countries`, `/alerts`, `/markets`
 - `classic/` - The earlier panel dashboard. `components/`, `stores/refresh.ts` and most of `services/` serve it
 - `designs/` - Design previews
 
@@ -104,6 +104,15 @@ $types      → src/lib/types
 - `reply.ts` turns an answer into pieces to draw. Headlines and answers are untrusted: no `{@html}`, and link only to reports the site listed
 - The system prompt stays the same for a whole conversation, so that report numbers hold and it can be cached
 
+### Accounts and For you
+- `src/lib/server/` runs only on the Worker: `accounts.ts` holds every SQL statement, `request.ts` the cookies, sessions and rate limit, then `passkeys.ts` and `google.ts`. Routes are in `src/routes/api/`. `hooks.server.ts` turns down changes sent from other sites
+- Pages stay prerendered and must work without an account, and without a server (`HAS_ACCOUNTS`)
+- `profile.ts` is what an account keeps. The server and the site both clean it with `cleanProfile`, and `mergeProfiles` joins two devices. A new setting goes there, in `preferences.svelte.ts` if it isn't a topic, and in the "Accounts" part of the About page
+- Never store email addresses, AI keys, or which stories someone opened. Learning from what is opened stays off until the reader turns it on
+- `foryou.ts` sorts stories in the browser. Every reason for a story's place must be shown with it
+- Never edit a file in `migrations/` that has been deployed; add a new one
+- The Worker is `situation-monitor-app`. `situation-monitor` is the news proxy: never deploy over it
+
 ### Service Layer (`src/lib/services/`)
 All HTTP requests go through `ServiceClient` which integrates:
 - **CacheManager**: Per-service caching with TTL
@@ -133,11 +142,11 @@ Unique business logic for intelligence analysis:
 ## Testing
 
 **Unit tests**: Located alongside source as `*.test.ts` or `*.spec.ts`
-**E2E tests**: In `tests/e2e/*.spec.ts`, run against preview server
+**E2E tests**: In `tests/e2e/*.spec.ts`, run on the built Worker with a local database
 
 ## Deployment
 
-GitHub Actions workflow builds with `BASE_PATH=/situation-monitor` and deploys to GitHub Pages at `https://hipcityreg.github.io/situation-monitor/`
+`deploy-app.yml` puts the site on Cloudflare with `scripts/deploy.mjs`, once the `CLOUDFLARE_` secrets are set. `deploy.yml` builds with `VITE_GITHUB_PAGES=1` for GitHub Pages at `https://nikankad.github.io/situation-monitor/`
 
 ## External Dependencies
 

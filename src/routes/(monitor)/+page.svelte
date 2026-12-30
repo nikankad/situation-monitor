@@ -27,6 +27,8 @@
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
 	import WorldMap, { MEASURES, type Measure } from '$lib/monitor/ui/WorldMap.svelte';
 	import type { CountryRow } from '$lib/monitor/rate';
+	import { account } from '$lib/monitor/account.svelte';
+	import { preferences } from '$lib/monitor/preferences.svelte';
 	import { myTopics } from '$lib/monitor/topics.svelte';
 	import { world } from '$lib/monitor/world.svelte';
 
@@ -36,7 +38,8 @@
 	let picked = $state<Measure | null>(null);
 	const measure = $derived(picked ?? (world.focused ? 'news' : 'level'));
 	let showDisasters = $state(true);
-	let order = $state<'live' | 'top'>('live');
+	/** Until the reader picks one: their own order if they have an account */
+	const order = $derived(preferences.current.order ?? (account.user ? 'you' : 'live'));
 	let hour = $state<number | null>(null);
 	let side = $state<'situations' | 'countries' | 'changes'>('situations');
 
@@ -107,12 +110,24 @@
 				<button class="clear" onclick={() => (hour = null)}>Show all</button>
 			{:else}
 				<div class="segments" role="group" aria-label="Order">
-					<button aria-pressed={order === 'live'} onclick={() => (order = 'live')}>Live</button>
-					<button aria-pressed={order === 'top'} onclick={() => (order = 'top')}>Top</button>
+					<button aria-pressed={order === 'you'} onclick={() => (preferences.order = 'you')}
+						>For you</button
+					>
+					<button aria-pressed={order === 'live'} onclick={() => (preferences.order = 'live')}
+						>Live</button
+					>
+					<button aria-pressed={order === 'top'} onclick={() => (preferences.order = 'top')}
+						>Top</button
+					>
 				</div>
 			{/if}
 		</div>
-		{#if order === 'live' && inHour.length > 0}
+		{#if hour === null && order === 'you' && world.forYou.length > 0}
+			{#each world.forYou.slice(0, FEED) as { story, reasons } (story.id)}
+				<StoryItem {story} {reasons} oncountry={pick} />
+			{/each}
+			<p class="more"><a href="{base}/account#for-you">Change what is shown here</a></p>
+		{:else if order !== 'top' && inHour.length > 0}
 			{#key `${hour}|${myTopics.focusKey}`}<LiveFeed
 					items={inHour}
 					compact

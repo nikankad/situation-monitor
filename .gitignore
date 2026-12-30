@@ -14,6 +14,11 @@ dist/
 build/
 .svelte-kit/
 
+# Cloudflare's local database, secrets and deployment file
+.wrangler/
+.dev.vars*
+wrangler.deploy.json
+
 # Logs
 npm-debug.log*
 yarn-debug.log*
