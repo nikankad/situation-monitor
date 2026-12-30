@@ -6,7 +6,6 @@ import { watchLevel } from './level';
 import { chance, outcomesOf } from './odds';
 import { parseCoins, parseRates } from './prices';
 import { parseExploited, parseOutbreaks, parseQuakes } from './signals';
-import { splitWords } from './watch.svelte';
 
 const DAY = Date.UTC(2026, 11, 25);
 
@@ -261,8 +260,4 @@ describe('alerts', () => {
 			ransomware: true
 		});
 	});
-});
-
-it('splits watched words on commas', () => {
-	expect(splitWords(' chip exports, TSMC ,, ')).toEqual(['chip exports', 'TSMC']);
 });

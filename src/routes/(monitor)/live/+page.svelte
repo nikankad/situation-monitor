@@ -8,6 +8,7 @@
 	import BarList from '$lib/monitor/ui/BarList.svelte';
 	import LiveFeed from '$lib/monitor/ui/LiveFeed.svelte';
 	import { tagsFor } from '$lib/monitor/tags';
+	import { myTopics } from '$lib/monitor/topics.svelte';
 	import { world } from '$lib/monitor/world.svelte';
 	import type { StoryItem } from '$lib/monitor/types';
 
@@ -22,7 +23,7 @@
 	let region = $state('');
 	let words = $state('');
 
-	const pool = $derived(everything ? live.news : world.feed);
+	const pool = $derived(everything && !world.focused ? live.news : world.feed);
 	const query = $derived(words.trim().toLowerCase());
 	const filtered = $derived(kind !== null || region !== '' || query !== '');
 	const items = $derived(
@@ -122,18 +123,20 @@
 					{#each Object.entries(KINDS) as [key, name] (key)}<option value={key}>{name}</option
 						>{/each}
 				</select>
-				<label><input type="checkbox" bind:checked={everything} />Include other news</label>
+				{#if !world.focused}
+					<label><input type="checkbox" bind:checked={everything} />Include other news</label>
+				{/if}
 				{#if filtered}<button class="clear" onclick={clear}>Clear filters</button>{/if}
 			</div>
 			{#if items.length > 0}
 				<!-- A new list for new filters, so nothing counts as "waiting" just because it now matches -->
-				{#key `${kind}|${region}|${query}|${everything}`}
+				{#key `${kind}|${region}|${query}|${everything}|${myTopics.focusKey}`}
 					<LiveFeed {items} bind:paused oncountry={open} />
 				{/key}
 			{:else}
 				<p class="empty">
-					{filtered
-						? 'No headline matches these filters yet. New ones will show up here.'
+					{filtered || (world.focused && live.ready)
+						? 'No headline matches yet. New ones will show up here.'
 						: live.ready
 							? 'No headlines arrived. The page keeps trying.'
 							: 'Loading headlines…'}
@@ -223,7 +226,7 @@
 
 	aside {
 		position: sticky;
-		top: 80px;
+		top: calc(var(--top) + 24px);
 		display: grid;
 		gap: 32px;
 	}

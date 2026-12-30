@@ -125,7 +125,7 @@
 
 	.waiting {
 		position: sticky;
-		top: 64px;
+		top: calc(var(--top) + 8px);
 		z-index: 2;
 		display: flex;
 		justify-content: center;

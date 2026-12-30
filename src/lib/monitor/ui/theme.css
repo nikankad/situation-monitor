@@ -30,6 +30,9 @@
 	/* Flat: surfaces differ by fill only, with no shadows and nearly square corners */
 	--radius: 2px;
 
+	/* Height of what stays at the top: the menu and the topics under it */
+	--top: 100px;
+
 	color-scheme: dark;
 	scrollbar-color: var(--line-2) transparent;
 	scrollbar-width: thin;

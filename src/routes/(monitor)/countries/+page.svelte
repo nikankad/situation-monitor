@@ -160,8 +160,8 @@
 
 	aside {
 		position: sticky;
-		top: 80px;
-		max-height: calc(100vh - 104px);
+		top: calc(var(--top) + 24px);
+		max-height: calc(100vh - var(--top) - 48px);
 		overflow-y: auto;
 		padding: 20px 24px;
 		border-radius: var(--radius);

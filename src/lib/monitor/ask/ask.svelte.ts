@@ -2,6 +2,7 @@
 
 import { archive } from '../archive.svelte';
 import { live } from '../live.svelte';
+import { describeTopic } from '../topics';
 import { world } from '../world.svelte';
 import { finishLogin, startLogin, type Returned } from './login';
 import { details, overview, Reports, subjects, type Shown } from './material';
@@ -58,6 +59,12 @@ function shown(): Shown {
 		now: live.now,
 		countedTo: archive.countedTo,
 		totals: archive.latest,
+		topics: {
+			names: (world.focused ? world.focus : world.mine).map(
+				(v) => `${v.topic.name} (${describeTopic(v.topic)})`
+			),
+			only: world.focused
+		},
 		situations: world.situations,
 		stories: world.stories,
 		rows: world.rows,

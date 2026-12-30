@@ -13,12 +13,28 @@
 
 	let allOdds = $state(false);
 	// World affairs first; the busiest questions are often about sport, weather or token prices
+	/** Questions and contracts on the topics shown */
+	const wanted = $derived(
+		live.predictions.filter((p) => monitor.matches(p.question, findCountries(p.question)))
+	);
+	const contracts = $derived(
+		live.contracts.filter((c) => {
+			const text = `${c.description} ${c.vendor} ${c.agency}`;
+			return monitor.matches(text, findCountries(text));
+		})
+	);
 	const world = $derived(
 		live.predictions.filter(
 			(p) => findCountries(p.question).length > 0 || kindsOf(p.question).length > 0
 		)
 	);
-	const odds = $derived(allOdds || world.length === 0 ? live.predictions : world);
+	const odds = $derived(
+		allOdds || (world.length === 0 && !monitor.focused)
+			? live.predictions
+			: monitor.focused
+				? wanted
+				: world
+	);
 	const until = (date: string) =>
 		new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 </script>
@@ -95,9 +111,11 @@
 		<section>
 			<div class="head">
 				<h2>Prediction markets</h2>
-				{#if world.length > 0}
+				{#if world.length > 0 || monitor.focused}
 					<div class="segments" role="group" aria-label="Questions">
-						<button aria-pressed={!allOdds} onclick={() => (allOdds = false)}>World affairs</button>
+						<button aria-pressed={!allOdds} onclick={() => (allOdds = false)}
+							>{monitor.focused ? 'My topics' : 'World affairs'}</button
+						>
 						<button aria-pressed={allOdds} onclick={() => (allOdds = true)}>All</button>
 					</div>
 				{/if}
@@ -120,7 +138,13 @@
 						</p>
 					</li>
 				{:else}
-					<li class="empty">{live.miscLoaded ? 'Polymarket is not answering.' : 'Loading…'}</li>
+					<li class="empty">
+						{live.predictions.length > 0
+							? `No open question is about ${monitor.focusName}.`
+							: live.miscLoaded
+								? 'Polymarket is not answering.'
+								: 'Loading…'}
+					</li>
 				{/each}
 			</ul>
 		</section>
@@ -128,7 +152,7 @@
 		<section>
 			<h2>US government contracts</h2>
 			<ul>
-				{#each live.contracts as c (c.id)}
+				{#each contracts as c (c.id)}
 					<li>
 						<a href={c.url} target="_blank" rel="noopener noreferrer"
 							>{contractTitle(c.description)}</a
@@ -139,7 +163,13 @@
 						</p>
 					</li>
 				{:else}
-					<li class="empty">{live.miscLoaded ? 'USAspending is not answering.' : 'Loading…'}</li>
+					<li class="empty">
+						{live.contracts.length > 0
+							? `No new contract mentions ${monitor.focusName}.`
+							: live.miscLoaded
+								? 'USAspending is not answering.'
+								: 'Loading…'}
+					</li>
 				{/each}
 			</ul>
 		</section>

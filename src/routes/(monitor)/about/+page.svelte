@@ -1,5 +1,6 @@
 <!-- Where the data comes from, how it is worked out, and what it can't tell you. -->
 <script lang="ts">
+	import { base } from '$app/paths';
 	import { archive } from '$lib/monitor/archive.svelte';
 	import { OUTLETS } from '$lib/config/outlets';
 	import { compare } from '$lib/archive/baseline';
@@ -79,15 +80,28 @@
 	<h2 id="fixed">What is fixed and what is live</h2>
 	<p>
 		Everything said about the news comes from recent headlines and the sources below, read again as
-		they change. There is no list of topics, hotspots or people to watch: a topic appears on the
+		they change. The site has no list of topics, hotspots or people to watch: a topic appears on the
 		Trends page because at least three outlets named it in the last 24 hours, and goes when they
-		stop. When a source doesn't answer, the site shows its last copy with the time it was read, or
-		leaves that part out.
+		stop. The only other topics are the ones you make yourself. When a source doesn't answer, the
+		site shows its last copy with the time it was read, or leaves that part out.
 	</p>
 	<p>
 		Some things are set by hand, because the headlines can't be read without them: where each
 		country is and what it is called, which words mark a headline as conflict, politics or another
 		kind, which outlets to follow and who owns them, and the rules behind the watch levels.
+	</p>
+
+	<h2 id="topics">Your own topics</h2>
+	<p>
+		On <a href="{base}/my-topics">My topics</a> you choose words and countries to follow. Select topics
+		in the bar under the menu, and headlines, stories, situations, the briefing and trends are about those
+		alone. The map, alerts and changes keep to what mentions them or the countries they are about. Watch
+		levels and counts of violence always cover all news.
+	</p>
+	<p>
+		Topics are matched against English headlines of the last 24 hours, not whole articles. They are
+		saved in your browser and nowhere else. To find more headlines, your browser sends a topic's
+		words to GDELT's search.
 	</p>
 
 	<h2>What it shows besides news</h2>

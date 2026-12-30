@@ -1,12 +1,23 @@
 /** Everything the monitor shows, worked out from the live headlines and the other sources. */
 
 import { FINNHUB_API_KEY } from '$lib/config';
-import { mentions } from '$lib/config/match';
 import { OUTLETS } from '$lib/config/outlets';
 import { fetchAdvice, levelsOf, type AdvicePages } from './advice';
 import { archive } from './archive.svelte';
+import { listOf, topicOpening } from './briefing';
 import { fetchDayLog, type LoggedEvent } from './daylog';
-import { ago, clock, count, groupStories, hasPublishTime, lastDay, type Story } from './derive';
+import {
+	ago,
+	clock,
+	count,
+	groupStories,
+	hasPublishTime,
+	hourlyCounts,
+	lastDay,
+	sum,
+	WINDOW,
+	type Story
+} from './derive';
 import { fetchDisasters, type Disaster } from './disasters';
 import { live } from './live.svelte';
 import { fetchCurrencies, type Currency } from './prices';
@@ -23,10 +34,12 @@ import {
 import type { SignalName } from '$lib/archive/types';
 import { outletNamed } from '$lib/config/directory';
 import { findSituations, type Situation } from './situations';
-import { aboutWorld, isSerious, withTags, type WorldStory } from './tags';
+import { aboutWorld, isSerious, tagsFor, withTags, type WorldStory } from './tags';
 import type { StoryItem } from './types';
 import { startVisit, stillHere } from './visits';
-import { splitWords, watchList, type Watched } from './watch.svelte';
+import { assignStories } from './stories';
+import { matchesStory, matchesText, placesOf, rowOf, type Topic, type TopicFields } from './topics';
+import { myTopics } from './topics.svelte';
 
 const MINUTE = 60 * 1000;
 /** Pages of travel advice to read in one round, for when there is no copy to start from */
@@ -55,10 +68,19 @@ const SIGNAL_SOURCES: Array<{ key: SignalName; name: string; detail: string; hou
 	{ key: 'outages', name: 'Internet outages', detail: 'Cloudflare Radar', hours: 6 }
 ];
 
-export function matchesWatch(story: WorldStory, watched: Watched): boolean {
-	if (watched.kind === 'country') return story.countries.includes(watched.value);
-	const words = splitWords(watched.value);
-	return story.items.some((i) => words.some((w) => mentions(i.title, w)));
+/** A topic with the stories it matched in the last 24 hours. */
+export interface TopicView {
+	topic: Topic;
+	/** Newest first */
+	stories: WorldStory[];
+	items: StoryItem[];
+	sources: string[];
+	hourly: number[];
+	/** Headlines in the last 6 hours, and in the 6 before */
+	recent: number;
+	previous: number;
+	/** Countries it is about */
+	places: string[];
 }
 
 class World {
@@ -82,15 +104,104 @@ class World {
 
 	news: StoryItem[] = $derived(lastDay(live.news, live.now));
 	/** Every story of the last 24 hours, most widely covered first. */
-	allStories: WorldStory[] = $derived(groupStories(this.news, live.now).map(withTags));
+	private everyStory: WorldStory[] = $derived(groupStories(this.news, live.now).map(withTags));
 	/** The ones about world affairs. */
-	stories: WorldStory[] = $derived(
-		this.allStories.filter((s) => s.items.some((i) => aboutWorld(i)))
+	private worldStories: WorldStory[] = $derived(
+		this.everyStory.filter((s) => s.items.some((i) => aboutWorld(i)))
 	);
+
+	/**
+	 * Stories on any of the reader's topics, with what a search for each topic added. Kept apart
+	 * from the rest, so that following a topic doesn't make it look bigger in the world's news.
+	 */
+	private topicStories: WorldStory[] = $derived.by(() => {
+		const { items: topics, found } = myTopics;
+		const matching = (list: WorldStory[]) =>
+			list.filter((s) => topics.some((t) => matchesStory(t, s)));
+		const own = matching(this.everyStory);
+		const items = own.flatMap((s) => s.items as StoryItem[]);
+		const known = new Set(items.flatMap((i) => [i.link, `${i.source} ${i.title.toLowerCase()}`]));
+		const extra = lastDay(found, live.now).filter((i) => {
+			const copy = `${i.source} ${i.title.toLowerCase()}`;
+			if (known.has(i.link) || known.has(copy)) return false;
+			known.add(i.link).add(copy);
+			return true;
+		});
+		if (extra.length === 0) return own;
+		const all = [...items, ...extra];
+		const ids = assignStories(all, (i) => i.story);
+		return matching(
+			groupStories(
+				all.map((i) => ({ ...i, story: ids.get(i.id) })),
+				live.now
+			).map(withTags)
+		);
+	});
+	/** Each of the reader's topics, in their order. */
+	mine: TopicView[] = $derived(
+		myTopics.items.map((topic) => {
+			const stories = this.topicStories
+				.filter((s) => matchesStory(topic, s))
+				.sort((a, b) => b.lastSeen - a.lastSeen);
+			const { items, sources, hourly, recent, previous } = rowOf(topic, stories, live.now);
+			return {
+				topic,
+				stories,
+				items,
+				sources,
+				hourly,
+				recent,
+				previous,
+				places: placesOf(topic, stories)
+			};
+		})
+	);
+	/** The topics the site is limited to, or none for all news. */
+	focus: TopicView[] = $derived(this.mine.filter((v) => myTopics.isShown(v.topic.id)));
+	focused: boolean = $derived(this.focus.length > 0);
+	/** "Chips and Sudan" */
+	focusName: string = $derived(listOf(this.focus.map((v) => v.topic.name)));
+	/** Countries the shown topics are about, for what has a place but no headline */
+	focusPlaces: string[] = $derived([...new Set(this.focus.flatMap((v) => v.places))]);
+
+	/** Whether a text says what one of the topics shown asks for. */
+	matches(text: string, countries: string[]): boolean {
+		return !this.focused || this.focus.some((v) => matchesText(v.topic, text, countries));
+	}
+
+	/** Whether something other than a story, such as an alert, belongs with the topics shown. */
+	relevant(text: string, countries: string[]): boolean {
+		return countries.some((c) => this.focusPlaces.includes(c)) || this.matches(text, countries);
+	}
+
+	/** Stories that a topic would match, to try one out before saving it. */
+	tryOut(topic: TopicFields): WorldStory[] {
+		return this.everyStory.filter((s) => matchesStory(topic, s));
+	}
+
+	/*
+	 * From here on, everything is about the topics shown. A chosen topic counts as it is, even if
+	 * it isn't about world affairs.
+	 */
+	allStories: WorldStory[] = $derived(
+		this.focused
+			? this.topicStories.filter((s) => this.focus.some((v) => matchesStory(v.topic, s)))
+			: this.everyStory
+	);
+	stories: WorldStory[] = $derived(this.focused ? this.allStories : this.worldStories);
 	/** Their headlines. */
 	headlines: StoryItem[] = $derived(this.stories.flatMap((s) => s.items));
 	latest: WorldStory[] = $derived([...this.stories].sort((a, b) => b.lastSeen - a.lastSeen));
 	outlets: number = $derived(new Set(this.headlines.map((i) => i.source)).size);
+	/** What the topics shown add up to, in sentences */
+	focusOpening: string[] = $derived.by(() => {
+		const hourly = hourlyCounts(this.headlines.filter(hasPublishTime), live.now);
+		return topicOpening(this.focusName, this.stories, {
+			outlets: this.outlets,
+			recent: sum(hourly.slice(-WINDOW)),
+			previous: sum(hourly.slice(-2 * WINDOW, -WINDOW))
+		});
+	});
 	/** Every headline about world affairs, newest first. */
 	feed: StoryItem[] = $derived(
 		this.headlines.filter(hasPublishTime).sort((a, b) => b.timestamp - a.timestamp)
@@ -113,26 +224,50 @@ class World {
 		)
 	);
 
-	rows: CountryRow[] = $derived(
-		rateCountries({
-			stories: this.stories,
+	private rate(stories: WorldStory[]): CountryRow[] {
+		return rateCountries({
+			stories,
 			advice: levelsOf(this.advice),
 			disasters: this.disasters,
 			history: archive.history,
 			articles: archive.latest?.countries,
 			now: live.now
-		})
-	);
+		});
+	}
+	private rated: CountryRow[] = $derived(this.rate(this.worldStories));
+	/** Topics limit the headlines of a country, but not its watch level: that is about all news. */
+	rows: CountryRow[] = $derived.by(() => {
+		if (!this.focused) return this.rated;
+		const levels = new Map(this.rated.map((r) => [r.code, r]));
+		return this.rate(this.stories)
+			.map((r) => {
+				const { level, reasons } = levels.get(r.code)!;
+				return { ...r, level, reasons };
+			})
+			.sort((a, b) => b.headlines - a.headlines || b.level - a.level);
+	});
 
 	byCode: Map<string, CountryRow> = $derived(new Map(this.rows.map((r) => [r.code, r])));
 
-	watched = $derived(
-		watchList.items.map((item) => ({
-			item,
-			stories: this.allStories
-				.filter((s) => matchesWatch(s, item))
-				.sort((a, b) => b.lastSeen - a.lastSeen)
-		}))
+	/** Names in all of the news, to make topics from. */
+	suggested: TopicRow[] = $derived(
+		this.focused
+			? topicRows(
+					this.worldStories
+						.flatMap((s) => s.items as StoryItem[])
+						.filter((i) => !i.archived || outletNamed(i.source)),
+					live.now
+				)
+			: this.topics
+	);
+	busiest: CountryRow[] = $derived(
+		this.rated.filter((r) => r.headlines > 0).sort((a, b) => b.headlines - a.headlines)
+	);
+	/** New headlines for the map to point out. */
+	arrivals: StoryItem[] = $derived(
+		this.focused
+			? live.arrivals.filter((i) => this.matches(i.title, tagsFor(i.title).countries))
+			: live.arrivals
 	);
 
 	isNew(story: Story): boolean {
@@ -268,6 +403,7 @@ class World {
 			setInterval(() => void this.loadDisasters(), 15 * MINUTE),
 			setInterval(() => void this.loadSlow(), 60 * MINUTE),
 			setInterval(() => void this.loadAdvice(), 60 * MINUTE),
+			setInterval(() => void myTopics.search(), 5 * MINUTE),
 			setInterval(() => {
 				if (document.visibilityState === 'visible') stillHere();
 			}, MINUTE)

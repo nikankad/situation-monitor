@@ -2,8 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
-	import { count, hourLabel, hourlyCounts, sum } from '$lib/monitor/derive';
-	import type { TopicRow } from '$lib/monitor/trends';
+	import { count, hourLabel, hourlyCounts, sum, toneOf } from '$lib/monitor/derive';
 	import { compare, dailyShare, describeComparison, type Comparison } from '$lib/archive/baseline';
 	import { archive } from '$lib/monitor/archive.svelte';
 	import { unusualCountries } from '$lib/monitor/briefing';
@@ -18,6 +17,7 @@
 	import HourChart from '$lib/monitor/ui/HourChart.svelte';
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
 	import { tagsFor } from '$lib/monitor/tags';
+	import { myTopics } from '$lib/monitor/topics.svelte';
 	import { world } from '$lib/monitor/world.svelte';
 	import { monthName } from '$lib/monitor/signs';
 	import { nameOf } from '$lib/monitor/situations';
@@ -108,14 +108,33 @@
 				const items = world.feed.filter((i) => tagsFor(i.title).kinds.includes(kind));
 				return { kind, total: items.length, hourly: hourlyCounts(items, live.now) };
 			})
+			.filter((k) => k.total > 0)
 			.sort((a, b) => b.total - a.total)
 	);
 
-	const rows = $derived(world.topics);
+	/** The reader's topics first, then those the headlines share */
+	const own = $derived(
+		(world.focused ? world.focus : world.mine).map((v) => ({
+			...v,
+			id: v.topic.id,
+			name: v.topic.name
+		}))
+	);
+	const rows = $derived([...own, ...world.topics]);
 	const picked = $derived(
 		rows.find((r) => r.id === page.url.searchParams.get('topic')) ?? rows.at(0)
 	);
+	const tone = $derived(toneOf(picked?.items ?? []));
+	const isOwn = $derived(own.some((o) => o.id === picked?.id));
+	const fields = $derived({
+		name: picked?.name ?? '',
+		words: [picked?.name ?? ''],
+		not: [],
+		countries: []
+	});
 	const stories = $derived.by(() => {
+		const view = own.find((o) => o.id === picked?.id);
+		if (view) return view.stories;
 		const ids = new Set(picked?.items.map((i) => i.id));
 		return world.stories.filter((s) => s.items.some((i) => ids.has(i.id)));
 	});
@@ -124,7 +143,7 @@
 	const step = (n: number) => Math.min(4, Math.ceil(n / 2));
 	const LEGEND = ['None', '1–2', '3–4', '5–6', '7 or more'];
 
-	function change(row: TopicRow): string {
+	function change(row: { recent: number; previous: number }): string {
 		const diff = row.recent - row.previous;
 		return diff === 0 ? 'Same' : `${diff > 0 ? '+' : '−'}${count(Math.abs(diff))}`;
 	}
@@ -140,11 +159,15 @@
 	<div class="page-head">
 		<div>
 			<h1>Trends</h1>
-			<p>What is changing in the world, over three months and over the last 24 hours.</p>
+			<p>
+				{world.focused
+					? `What the news on ${world.focusName} is made of, over the last 24 hours.`
+					: 'What is changing in the world, over three months and over the last 24 hours.'}
+			</p>
 		</div>
 	</div>
 
-	{#if history90 && worldNow && protestNow}
+	{#if history90 && worldNow && protestNow && !world.focused}
 		<div class="two">
 			<section aria-label="World tension">
 				<div class="top">
@@ -203,7 +226,7 @@
 		</div>
 	{/if}
 
-	{#if deaths && deadliest.length > 0}
+	{#if deaths && deadliest.length > 0 && !world.focused}
 		<div class="two">
 			<section aria-label="Deaths in conflict">
 				<h2>Deaths in conflict, {monthName(deaths.month)}</h2>
@@ -283,10 +306,12 @@
 
 	<div class="page-head">
 		<div>
-			<h2>Topics in the headlines</h2>
+			<h2>
+				{own.length > 0 ? 'Your topics, and others in the headlines' : 'Topics in the headlines'}
+			</h2>
 			<p>
-				People, places and groups that at least three outlets named in the last 24 hours. The
-				headlines decide what is listed.
+				{#if own.length > 0}Yours come first. The others are{:else}These are{/if} people, places and groups
+				that at least three outlets named in the last 24 hours.
 			</p>
 		</div>
 		<ul class="legend" aria-label="Headlines per hour">
@@ -316,7 +341,7 @@
 					</thead>
 					<tbody>
 						{#each rows as row (row.id)}
-							<tr class:picked={row.id === picked?.id}>
+							<tr class:picked={row.id === picked?.id} class:own={own.some((o) => o.id === row.id)}>
 								<th scope="row"><button onclick={() => choose(row.id)}>{row.name}</button></th>
 								<td class="day">
 									<div class="cells">
@@ -336,12 +361,21 @@
 
 			{#if picked}
 				<section aria-label={picked.name}>
-					<h2>{picked.name}</h2>
+					<div class="top">
+						<h2>{picked.name}</h2>
+						{#if isOwn}
+							<a href="{base}/my-topics">Edit</a>
+						{:else if !myTopics.find(fields)}
+							<button class="button" onclick={() => myTopics.add(fields)}>Add to my topics</button>
+						{/if}
+					</div>
 					<p class="facts">
 						{count(picked.recent)}
-						headlines in the last 6 hours, {count(picked.previous)} in the 6 before. Of {picked
-							.items.length} headlines in 24 hours, {percent(picked.tone.negative)} use negative words
-						and {percent(picked.tone.positive)} positive ones.
+						headlines in the last 6 hours, {count(picked.previous)} in the 6 before.
+						{#if picked.items.length > 0}
+							Of {picked.items.length} headlines in 24 hours, {percent(tone.negative)} use negative words
+							and {percent(tone.positive)} positive ones.
+						{/if}
 					</p>
 					<HourChart counts={picked.hourly} now={live.now} label="{picked.name} per hour" />
 					<div class="stories">
@@ -475,6 +509,10 @@
 	}
 
 	.picked button {
+		font-weight: 600;
+	}
+
+	.own th {
 		font-weight: 600;
 	}
 

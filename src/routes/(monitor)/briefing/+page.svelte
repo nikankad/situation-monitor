@@ -8,13 +8,17 @@
 		asText,
 		marketsFor,
 		opening,
+		topicsAsText,
 		unusualCountries,
 		violenceSentence
 	} from '$lib/monitor/briefing';
+	import { findCountries } from '$lib/monitor/countries';
 	import { ago, clock, count, formatChange, movers } from '$lib/monitor/derive';
 	import { live } from '$lib/monitor/live.svelte';
+	import type { Prediction } from '$lib/api';
 	import { chance, outcomesOf } from '$lib/monitor/odds';
-	import type { Situation } from '$lib/monitor/situations';
+	import { groupEvents, type Situation } from '$lib/monitor/situations';
+	import { matchesText } from '$lib/monitor/topics';
 	import EventItem from '$lib/monitor/ui/EventItem.svelte';
 	import TrendTag from '$lib/monitor/ui/TrendTag.svelte';
 	import WrittenAnalysis from '$lib/monitor/ui/WrittenAnalysis.svelte';
@@ -23,13 +27,26 @@
 	const CHAPTERS = 8;
 	const EVENTS = 4;
 
+	const TOPIC_EVENTS = 6;
+
+	/** While the site shows only the reader's topics, each of them is a chapter */
+	const topics = $derived(
+		world.focus.map(({ topic, stories }) => ({
+			id: topic.id,
+			name: topic.name,
+			events: groupEvents([...stories]),
+			odds: live.predictions
+				.filter((p) => matchesText(topic, p.question, findCountries(p.question)))
+				.slice(0, 3)
+		}))
+	);
 	const chapters = $derived(
 		world.situations
 			// One country's own affairs, without fighting, belong under Elsewhere
 			.filter((s) => s.serious > 0.4 && (s.stories.length > 2 || s.events[0].outlets > 9))
 			.slice(0, CHAPTERS)
 	);
-	const lede = $derived(opening(chapters, archive.history));
+	const lede = $derived(world.focused ? world.focusOpening : opening(chapters, archive.history));
 	const covered = $derived(new Set(chapters.flatMap((s) => s.countries)));
 	const unusual = $derived(
 		unusualCountries(archive.history, covered).filter((u) => u.trend !== 'below')
@@ -61,7 +78,9 @@
 	async function copy() {
 		try {
 			await navigator.clipboard.writeText(
-				asText(chapters, archive.history, live.now, page.url.origin + page.url.pathname)
+				world.focused
+					? topicsAsText(topics, lede, live.now, page.url.origin + page.url.pathname)
+					: asText(chapters, archive.history, live.now, page.url.origin + page.url.pathname)
 			);
 			copied = true;
 			setTimeout(() => (copied = false), 2000);
@@ -78,9 +97,9 @@
 
 <div class="page briefing">
 	<header>
-		<h1>The world on {date}</h1>
+		<h1>{world.focused ? world.focusName : 'The world'} on {date}</h1>
 		<p class="meta">
-			{#if archive.latest}
+			{#if archive.latest && !world.focused}
 				<span
 					>Drawn from {count(archive.latest.articles)} articles by {count(archive.latest.outlets)} outlets
 					in {archive.latest.languages.length} languages</span
@@ -99,6 +118,44 @@
 		{/if}
 	</header>
 
+	{#if world.focused}
+		{#each topics as t (t.id)}
+			<section class="chapter" aria-label={t.name}>
+				<div class="title"><h2>{t.name}</h2></div>
+				{#each t.events.slice(0, TOPIC_EVENTS) as event, i (event.id)}
+					<EventItem {event} large={i === 0} />
+				{:else}
+					<p class="empty">
+						{live.ready ? 'No headline in the last 24 hours.' : 'Reading the news…'}
+					</p>
+				{/each}
+				{#each t.odds as p (p.id)}{@render bet(p)}{/each}
+				{#if t.events.length > TOPIC_EVENTS && topics.length === 1}
+					<p class="more"><a href="{base}/stories">All {t.events.length} developments</a></p>
+				{/if}
+			</section>
+		{/each}
+	{:else}
+		{@render everything()}
+	{/if}
+
+	<p class="note">
+		Software groups the headlines and counts the events, so expect some mistakes. Read the linked
+		reports before relying on anything here. <a href="{base}/about">How this works</a>
+	</p>
+</div>
+
+{#snippet bet(p: Prediction)}
+	{@const top = outcomesOf(p)[0]}
+	{#if top}
+		<p class="odds">
+			Bettors: <a href={p.url} target="_blank" rel="noopener noreferrer">{p.question}</a>
+			{top.title}, {chance(top.price)}
+		</p>
+	{/if}
+{/snippet}
+
+{#snippet everything()}
 	{#if archive.analysis}
 		<WrittenAnalysis analysis={archive.analysis} />
 	{/if}
@@ -118,15 +175,7 @@
 			{#each shown(s) as event, i (event.id)}
 				<EventItem {event} large={i === 0} />
 			{/each}
-			{#each odds(s) as p (p.id)}
-				{@const top = outcomesOf(p)[0]}
-				{#if top}
-					<p class="odds">
-						Bettors: <a href={p.url} target="_blank" rel="noopener noreferrer">{p.question}</a>
-						{top.title}, {chance(top.price)}
-					</p>
-				{/if}
-			{/each}
+			{#each odds(s) as p (p.id)}{@render bet(p)}{/each}
 			<p class="more">
 				<a href="{base}/situation?id={s.id}"
 					>{s.events.length > EVENTS
@@ -205,12 +254,7 @@
 			</ul>
 		</section>
 	{/if}
-
-	<p class="note">
-		Software groups the headlines and counts the events, so expect some mistakes. Read the linked
-		reports before relying on anything here. <a href="{base}/about">How this works</a>
-	</p>
-</div>
+{/snippet}
 
 <style>
 	.page.briefing {

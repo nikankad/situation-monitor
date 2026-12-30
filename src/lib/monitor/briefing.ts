@@ -8,8 +8,8 @@ import type { History, PastDay, PastStory } from '$lib/archive/types';
 import type { Prediction } from '$lib/api/misc';
 import { outletNamed } from '$lib/config/directory';
 import { COUNTRIES, country, findCountries } from './countries';
-import { count, hasPublishTime } from './derive';
-import { nameOf, type Situation } from './situations';
+import { count, hasPublishTime, WINDOW } from './derive';
+import { nameOf, type Situation, type SituationEvent } from './situations';
 import type { WorldStory } from './tags';
 import type { StoryItem } from './types';
 
@@ -102,6 +102,32 @@ export function opening(situations: Situation[], history: History | null): strin
 		sentences.push(`Worldwide, reports of violence are ${describeComparison(world)}.`);
 	}
 	return sentences;
+}
+
+/**
+ * The opening while the site shows only the reader's topics: how much there is, whether it is
+ * growing, and which countries it is about.
+ */
+export function topicOpening(
+	name: string,
+	stories: WorldStory[],
+	headlines: { outlets: number; recent: number; previous: number }
+): string[] {
+	if (stories.length === 0) return [`No headline in the last 24 hours is about ${name}.`];
+	const places = new Map<string, number>();
+	for (const s of stories) for (const c of s.countries) places.set(c, (places.get(c) ?? 0) + 1);
+	const named = [...places]
+		.filter(([, n]) => n > 1)
+		.sort((a, b) => b[1] - a[1])
+		.slice(0, 3)
+		.map(([code]) => nameOf([code], true));
+	const { outlets, recent, previous } = headlines;
+	const s = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`;
+	return [
+		`${s(stories.length, 'story', 'stories')} in 24 hours on ${name}.`,
+		`${s(outlets, 'outlet', 'outlets')} covered ${stories.length === 1 ? 'it' : 'them'}, with ${s(recent, 'headline', 'headlines')} in the last ${WINDOW} hours and ${count(previous)} in the ${WINDOW} before.`,
+		...(named.length > 0 ? [`Named most: ${listOf(named)}.`] : [])
+	];
 }
 
 /** Countries with unusual violence that none of the situations shown is about. */
@@ -233,4 +259,21 @@ export function asText(
 	return [`World briefing, ${date}`, opening(situations, history).join(' '), ...chapters, link]
 		.filter(Boolean)
 		.join('\n\n');
+}
+
+/** The same for the reader's topics, one after another. */
+export function topicsAsText(
+	topics: Array<{ name: string; events: SituationEvent[] }>,
+	lede: string[],
+	now: number,
+	link: string
+): string {
+	const date = new Date(now).toUTCString().replace(/:\d\d GMT$/, ' UTC');
+	const chapters = topics.map(({ name, events }) =>
+		[
+			name.toUpperCase(),
+			...events.slice(0, 5).map((e) => `- ${e.title} (${e.stories[0].sources[0]})`)
+		].join('\n')
+	);
+	return [`Briefing, ${date}`, lede.join(' '), ...chapters, link].join('\n\n');
 }

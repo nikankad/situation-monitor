@@ -61,7 +61,13 @@
 <div class="page">
 	<div class="page-head">
 		<div>
-			<h1>{code ? `Stories about ${country(code)?.name ?? code}` : 'Stories'}</h1>
+			<h1>
+				{code
+					? `Stories about ${country(code)?.name ?? code}`
+					: world.focused
+						? `Stories on ${world.focusName}`
+						: 'Stories'}
+			</h1>
 			<p>The last 24 hours. Different headlines about the same event are grouped into one story.</p>
 		</div>
 		<div class="tools">
@@ -95,7 +101,9 @@
 				New since last visit <span>{world.newCount}</span>
 			</button>
 		{/if}
-		<label><input type="checkbox" bind:checked={everything} />Include other news</label>
+		{#if !world.focused}
+			<label><input type="checkbox" bind:checked={everything} />Include other news</label>
+		{/if}
 	</div>
 
 	<div class="columns">
@@ -114,7 +122,7 @@
 			{/if}
 		</section>
 		<aside>
-			{#if world.dayLog.length > 0}
+			{#if world.dayLog.length > 0 && !world.focused}
 				<h2>Day log</h2>
 				<LoggedEvents events={world.dayLog.slice(0, 30)} />
 			{:else if outlets.length > 0}

@@ -629,24 +629,171 @@ test('stories can be filtered by kind and word', async ({ page }) => {
 	await expect(list).toHaveCount(8);
 });
 
-test('the watchlist is kept after a reload', async ({ page }) => {
-	await page.goto('./watchlist');
-	const field = page.getByLabel('Country or words to follow');
-	await field.fill('ukraine');
-	await field.press('Enter');
-	await field.fill('election delay');
-	await field.press('Enter');
+const bar = (page: Page) => page.getByRole('group', { name: 'What the site shows' });
+const topicCard = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+
+async function addTopic(page: Page, name: string, words = '') {
+	await page.getByRole('button', { name: 'New topic' }).click();
+	const form = page.getByRole('form', { name: 'New topic' });
+	await form.getByLabel('Name').fill(name);
+	if (words) await form.getByLabel('Words to look for').fill(words);
+	await form.getByRole('button', { name: 'Add topic' }).click();
+	await expect(topicCard(page, name)).toBeVisible();
+}
+
+test('a topic can be made, changed and removed, and is kept after a reload', async ({ page }) => {
+	await page.goto('./my-topics');
+	await page.getByRole('button', { name: 'New topic' }).click();
+	const form = page.getByRole('form', { name: 'New topic' });
+	await form.getByLabel('Name').fill('Voting');
+	await form.getByLabel('Words to look for').fill('election, border');
+	await expect(form.getByRole('heading', { name: '2 stories right now' })).toBeVisible();
+	await form.getByLabel('Words to leave out').fill('border');
+	await expect(form.getByRole('heading', { name: '1 story right now' })).toBeVisible();
+	await form.getByRole('button', { name: 'Add topic' }).click();
+	await addTopic(page, 'Ukraine');
+
 	await page.reload();
-	const card = page.getByRole('region', { name: 'Ukraine' });
-	await expect(card.getByText('stories in 24 hours')).toBeVisible();
-	await expect(
-		page.getByRole('region', { name: 'election delay' }).getByRole('article')
-	).toHaveCount(1);
-	await card.getByRole('button', { name: 'Remove' }).click();
-	await expect(card).toHaveCount(0);
+	const voting = topicCard(page, 'Voting');
+	await expect(voting.getByRole('article')).toHaveCount(1);
+	await expect(topicCard(page, 'Ukraine').getByText('Headlines about Ukraine')).toBeVisible();
+	await voting.getByRole('button', { name: 'Edit' }).click();
+	const edit = page.getByRole('form', { name: 'Edit Voting' });
+	await edit.getByLabel('Words to leave out').fill('');
+	await edit.getByRole('button', { name: 'Save changes' }).click();
+	await expect(voting.getByRole('article')).toHaveCount(2);
+	await voting.getByRole('button', { name: 'Remove' }).click();
+	await expect(voting).toHaveCount(0);
+	await expect(bar(page).getByRole('button', { name: 'Voting' })).toHaveCount(0);
 });
 
-test('a new story on the watchlist sends a notification', async ({ page }) => {
+test('the whole site follows the topics chosen in the bar', async ({ page }) => {
+	await mockArchive(page);
+	await page.goto('./my-topics');
+	await addTopic(page, 'Voting', 'election');
+	await addTopic(page, 'Phones', 'phones');
+
+	await page.goto('./stories');
+	await expect(stories(page).getByRole('article').nth(4)).toBeVisible();
+	await bar(page).getByRole('button', { name: 'Voting' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stories on Voting');
+	await expect(stories(page).getByRole('article')).toHaveCount(1);
+	// Chosen by the reader, so it counts even though it isn't about world affairs
+	await bar(page).getByRole('button', { name: 'Phones' }).click();
+	await expect(stories(page).getByRole('article')).toHaveCount(2);
+
+	await page.goto('./');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+		'2 stories in 24 hours on Voting and Phones.'
+	);
+	await page.goto('./briefing');
+	await expect(page.getByRole('region', { name: 'Phones' }).getByRole('article')).toHaveCount(1);
+	await expect(page.getByText('Boko Haram')).toHaveCount(0);
+	await page.goto('./live');
+	await expect(page.getByText('Best phones of the year')).toBeVisible();
+	await expect(page.getByText('Russian drones hit Kharkiv power plant')).toHaveCount(0);
+
+	await page.goto('./stories');
+	await bar(page).getByRole('button', { name: 'All news' }).click();
+	await expect(stories(page).getByRole('article').nth(4)).toBeVisible();
+	await expect(page.getByText('Best phones of the year')).toHaveCount(0);
+});
+
+test('alerts and the map keep to the countries a topic is about', async ({ page }) => {
+	await mockArchive(page);
+	await page.goto('./my-topics');
+	await addTopic(page, 'France');
+	await bar(page).getByRole('button', { name: 'France' }).click();
+	await page.goto('./map');
+	const places = page.getByRole('region', { name: 'Places' });
+	await expect(places.getByRole('button', { name: /Paris/ })).toBeVisible();
+	await expect(places.getByRole('button', { name: /Kyiv/ })).toHaveCount(0);
+	await page.goto('./alerts');
+	await expect(page.getByRole('heading', { name: 'Disaster alerts' })).toBeVisible();
+	await expect(page.getByText('Earthquake in Japan')).toHaveCount(0);
+});
+
+test('topics can be shared by link, and are added only after a yes', async ({ page, context }) => {
+	await page.goto('./my-topics');
+	await addTopic(page, 'Voting', 'election');
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.getByRole('button', { name: 'Copy link to share' }).click();
+	await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible();
+	const link = await page.evaluate(() => navigator.clipboard.readText());
+
+	await page.evaluate(() => localStorage.clear());
+	await page.goto('about:blank');
+	await page.goto(link);
+	const offer = page.getByRole('region', { name: 'Shared topics' });
+	await expect(offer).toContainText('Headlines with “election”');
+	await expect(topicCard(page, 'Voting')).toHaveCount(0);
+	await offer.getByRole('button', { name: 'Add to my topics' }).click();
+	await expect(topicCard(page, 'Voting').getByRole('article')).toHaveCount(1);
+	expect(page.url()).not.toContain('#add');
+});
+
+test('a search of more outlets adds headlines to a topic, and only there', async ({ page }) => {
+	const now = new Date(Date.now() - HOUR).toISOString().replace(/[-:]|\.\d+/g, '');
+	// Other searches answer at once, so that this one doesn't wait for them
+	await page.route(
+		(url) => url.hostname === 'api.gdeltproject.org',
+		(route) => route.fulfill({ json: {}, headers: { 'access-control-allow-origin': '*' } })
+	);
+	await page.route(
+		(url) => url.hostname === 'api.gdeltproject.org' && url.href.includes('election'),
+		(route) =>
+			route.fulfill({
+				json: {
+					articles: [
+						{
+							url: 'https://www.dhakatribune.com/a',
+							title: 'Dhaka sets new election date',
+							seendate: now,
+							domain: 'dhakatribune.com'
+						},
+						{
+							url: 'https://www.example.com/b',
+							title: 'Unrelated headline',
+							seendate: now,
+							domain: 'example.com'
+						}
+					]
+				},
+				headers: { 'access-control-allow-origin': '*' }
+			})
+	);
+	await page.goto('./my-topics');
+	await addTopic(page, 'Voting', 'election');
+	const card = topicCard(page, 'Voting');
+	await expect(card.getByText('Dhaka sets new election date')).toBeVisible({ timeout: 20_000 });
+	await expect(card.getByText('Unrelated headline')).toHaveCount(0);
+	await page.goto('./stories');
+	await expect(stories(page).getByRole('article')).toHaveCount(6);
+	await expect(page.getByText('Dhaka sets new election date')).toHaveCount(0);
+});
+
+test('search can follow what was typed', async ({ page }) => {
+	await page.goto('./stories');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stories');
+	await page.keyboard.press('/');
+	await page.getByRole('combobox').fill('plastic bags');
+	await page.getByRole('option', { name: /Follow “plastic bags”/ }).click();
+	await expect(topicCard(page, 'plastic bags')).toBeVisible();
+});
+
+test('the watchlist of earlier versions becomes topics', async ({ page }) => {
+	await page.addInitScript(() =>
+		localStorage.setItem(
+			'monitor_watch_v1',
+			JSON.stringify([{ id: 'country-UKR', kind: 'country', value: 'UKR' }])
+		)
+	);
+	await page.goto('./watchlist');
+	await expect(topicCard(page, 'Ukraine')).toBeVisible();
+	await expect(page).toHaveURL(/my-topics$/);
+});
+
+test('a new story on a topic sends a notification', async ({ page }) => {
 	await page.clock.install();
 	await page.addInitScript(() => {
 		const shown: string[] = [];
@@ -659,10 +806,8 @@ test('a new story on the watchlist sends a notification', async ({ page }) => {
 		}
 		Object.assign(window, { Notification: FakeNotification, shown });
 	});
-	await page.goto('./watchlist');
-	const field = page.getByLabel('Country or words to follow');
-	await field.fill('Kenya');
-	await field.press('Enter');
+	await page.goto('./my-topics');
+	await addTopic(page, 'Kenya');
 	await page.getByRole('button', { name: 'Turn on notifications' }).click();
 	await expect(page.getByRole('button', { name: 'Notifications on' })).toBeVisible();
 	await page.goto('./stories');
@@ -725,7 +870,7 @@ for (const width of [360, 768, 1280]) {
 			'map',
 			'sea-air',
 			'markets',
-			'watchlist'
+			'my-topics'
 		]) {
 			await page.goto(`./${path}`);
 			await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();

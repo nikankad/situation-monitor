@@ -10,7 +10,7 @@
 	import { chance, outcomesOf } from '../odds';
 	import { reportsOf } from '../briefing';
 	import { live } from '../live.svelte';
-	import { watchList } from '../watch.svelte';
+	import { myTopics } from '../topics.svelte';
 	import type { CountryRow } from '../rate';
 	import { signsFor } from '../signs';
 	import { world } from '../world.svelte';
@@ -75,7 +75,7 @@
 	const changes = $derived(
 		archive.changes.filter((c) => c.countries.includes(row.code)).slice(0, 4)
 	);
-	const following = $derived(watchList.hasCountry(row.code));
+	const following = $derived(myTopics.hasCountry(row.code));
 </script>
 
 <section class="country" aria-label={row.name}>
@@ -92,7 +92,7 @@
 		<button
 			class="button follow"
 			aria-pressed={following}
-			onclick={() => watchList.toggleCountry(row.code)}>{following ? 'Following' : 'Follow'}</button
+			onclick={() => myTopics.toggleCountry(row.code)}>{following ? 'Following' : 'Follow'}</button
 		>
 	</div>
 	{#if row.reasons.length > 0}

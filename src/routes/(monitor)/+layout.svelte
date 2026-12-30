@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
-	import { onMount, type Snippet } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
 	import { ask } from '$lib/monitor/ask/ask.svelte';
 	import { returned } from '$lib/monitor/ask/login';
 	import { clock } from '$lib/monitor/derive';
@@ -13,12 +13,15 @@
 	import AskPanel from '$lib/monitor/ui/AskPanel.svelte';
 	import SearchDialog from '$lib/monitor/ui/SearchDialog.svelte';
 	import SourcesDialog from '$lib/monitor/ui/SourcesDialog.svelte';
+	import TopicBar from '$lib/monitor/ui/TopicBar.svelte';
+	import { myTopics } from '$lib/monitor/topics.svelte';
 	import { world } from '$lib/monitor/world.svelte';
 
 	let { children }: { children: Snippet } = $props();
 
 	const PAGES = [
 		{ path: '/', name: 'Overview' },
+		{ path: '/my-topics', name: 'My topics' },
 		{ path: '/briefing', name: 'Briefing' },
 		{ path: '/changes', name: 'What changed' },
 		{ path: '/map', name: 'Map' },
@@ -28,8 +31,7 @@
 		{ path: '/countries', name: 'Countries' },
 		{ path: '/alerts', name: 'Alerts' },
 		{ path: '/sea-air', name: 'Sea and air' },
-		{ path: '/markets', name: 'Markets' },
-		{ path: '/watchlist', name: 'Watchlist' }
+		{ path: '/markets', name: 'Markets' }
 	];
 
 	let searching = $state(false);
@@ -57,11 +59,12 @@
 			?.querySelector(`[href="${base}${here}"]`)
 			?.scrollIntoView({ inline: 'center', block: 'nearest' });
 	});
+	// Look for more headlines when a topic is added or changed
+	$effect(() => {
+		if (myTopics.items.length > 0) untrack(() => void myTopics.search());
+	});
 	$effect(() =>
-		notifier.check(
-			world.watched,
-			Object.keys(live.feeds).length > 0 && live.stream !== 'connecting'
-		)
+		notifier.check(world.mine, Object.keys(live.feeds).length > 0 && live.stream !== 'connecting')
 	);
 
 	function onkeydown(e: KeyboardEvent) {
@@ -83,34 +86,37 @@
 </svelte:head>
 
 <div class="monitor">
-	<header class="bar">
-		<a class="brand" href="{base}/">
-			<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-				<circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-				<path d="M10 10V1.5A8.5 8.5 0 0 1 18.5 10Z" fill="var(--signal)" />
-			</svg>
-			<span>Situation Monitor</span>
-		</a>
-		<nav aria-label="Main" bind:this={menu}>
-			{#each PAGES as p (p.path)}
-				<a href="{base}{p.path}" aria-current={here === p.path ? 'page' : undefined}>{p.name}</a>
-			{/each}
-		</nav>
-		<div class="tools">
-			<button class="ask" aria-expanded={ask.open} onclick={() => (ask.open = !ask.open)}
-				>Ask AI</button
-			>
-			<button class="search" onclick={() => (searching = true)}>Search <kbd>/</kbd></button>
-			<button class="sources" onclick={() => (showSources = true)}>
-				<i class:ok={working > 0} class:beat={live.stream === 'live'}></i>
-				{#if live.stream === 'live' && live.updated}
-					Live, {clock(live.now)}
-				{:else}
-					{live.updated ? `Updated ${clock(live.updated)}` : 'Loading'}
-				{/if}
-			</button>
-		</div>
-	</header>
+	<div class="top">
+		<header class="bar">
+			<a class="brand" href="{base}/">
+				<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+					<circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+					<path d="M10 10V1.5A8.5 8.5 0 0 1 18.5 10Z" fill="var(--signal)" />
+				</svg>
+				<span>Situation Monitor</span>
+			</a>
+			<nav aria-label="Main" bind:this={menu}>
+				{#each PAGES as p (p.path)}
+					<a href="{base}{p.path}" aria-current={here === p.path ? 'page' : undefined}>{p.name}</a>
+				{/each}
+			</nav>
+			<div class="tools">
+				<button class="ask" aria-expanded={ask.open} onclick={() => (ask.open = !ask.open)}
+					>Ask AI</button
+				>
+				<button class="search" onclick={() => (searching = true)}>Search <kbd>/</kbd></button>
+				<button class="sources" onclick={() => (showSources = true)}>
+					<i class:ok={working > 0} class:beat={live.stream === 'live'}></i>
+					{#if live.stream === 'live' && live.updated}
+						Live, {clock(live.now)}
+					{:else}
+						{live.updated ? `Updated ${clock(live.updated)}` : 'Loading'}
+					{/if}
+				</button>
+			</div>
+		</header>
+		<TopicBar {here} />
+	</div>
 	<main>{@render children()}</main>
 	{#if here !== '/'}
 		<footer>
@@ -128,10 +134,13 @@
 		min-height: 100vh;
 	}
 
-	.bar {
+	.top {
 		position: sticky;
 		top: 0;
 		z-index: 10;
+	}
+
+	.bar {
 		display: flex;
 		align-items: center;
 		gap: 20px;
@@ -321,7 +330,7 @@
 	}
 
 	@media print {
-		.bar {
+		.top {
 			display: none;
 		}
 	}

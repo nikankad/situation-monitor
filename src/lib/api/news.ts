@@ -241,6 +241,18 @@ export async function fetchGdeltNews(
 	}
 }
 
+/** English articles of the last day that GDELT finds for a reader's own search. Throws if it refuses. */
+export async function fetchGdeltTopic(query: string): Promise<NewsItem[]> {
+	const articles = await fetchGdeltArticles({
+		query,
+		timespan: '1d',
+		maxRecords: 250,
+		priority: 'high',
+		sort: 'hybridrel'
+	});
+	return articles.map((article, i) => transformGdeltArticle(article, 'politics', '', i));
+}
+
 /**
  * Fetch all RSS feeds configured for a category
  */

@@ -25,11 +25,13 @@
 		heat: 'Mostly farm and forest fires. Constant heat, such as gas flares, is left out'
 	};
 
-	const all = $derived([
-		...eventMarks(archive.places),
-		...disasterMarks(world.disasters),
-		...signalMarks(archive.signals)
-	]);
+	const all = $derived(
+		[
+			...eventMarks(archive.places),
+			...disasterMarks(world.disasters),
+			...signalMarks(archive.signals)
+		].filter((m) => world.relevant(m.title, m.code ? [m.code] : []))
+	);
 	const layers = $derived(
 		(Object.keys(LAYERS) as Layer[])
 			.map((layer) => ({ layer, n: all.filter((m) => m.layer === layer).length }))
@@ -87,7 +89,11 @@
 				</button>
 			{:else}
 				<p class="wait">
-					{archive.state === 'waiting' ? 'Loading places…' : 'Places are not available right now.'}
+					{archive.state === 'waiting'
+						? 'Loading places…'
+						: world.focused
+							? `Nothing on the map belongs to ${world.focusName}.`
+							: 'Places are not available right now.'}
 				</p>
 			{/each}
 		</div>
@@ -162,7 +168,7 @@
 	.incidents {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 340px;
-		height: calc(100vh - 56px);
+		height: calc(100vh - var(--top));
 		min-height: 560px;
 	}
 

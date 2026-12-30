@@ -27,11 +27,14 @@
 	import StoryItem from '$lib/monitor/ui/StoryItem.svelte';
 	import WorldMap, { MEASURES, type Measure } from '$lib/monitor/ui/WorldMap.svelte';
 	import type { CountryRow } from '$lib/monitor/rate';
+	import { myTopics } from '$lib/monitor/topics.svelte';
 	import { world } from '$lib/monitor/world.svelte';
 
 	const FEED = 40;
 
-	let measure = $state<Measure>('level');
+	/** Until the reader picks one: where the topics are in the news, or the watch levels */
+	let picked = $state<Measure | null>(null);
+	const measure = $derived(picked ?? (world.focused ? 'news' : 'level'));
 	let showDisasters = $state(true);
 	let order = $state<'live' | 'top'>('live');
 	let hour = $state<number | null>(null);
@@ -64,20 +67,36 @@
 		)
 	);
 
-	const watch = $derived(world.rows.filter((r) => r.level > 0 && (r.headlines > 0 || r.level > 1)));
+	const watch = $derived(
+		world.rows.filter((r) =>
+			world.focused ? r.headlines > 0 : r.level > 0 && (r.headlines > 0 || r.level > 1)
+		)
+	);
 	/** The headline behind a country's level, or the first other reason for it. */
 	function why(row: CountryRow): string {
-		return row.stories.find((s) => s.kinds.some((k) => SERIOUS.has(k)))?.title ?? row.reasons[0];
+		const story =
+			row.stories.find((s) => s.kinds.some((k) => SERIOUS.has(k))) ??
+			(world.focused ? row.stories[0] : undefined);
+		return story?.title ?? row.reasons[0] ?? '';
 	}
-	const alerts = $derived(world.disasters.filter((d) => d.alert !== 'Green'));
+	const alerts = $derived(
+		world.disasters.filter((d) => d.alert !== 'Green' && world.relevant(d.title, d.countries))
+	);
+	const changes = $derived(
+		archive.changes.filter((c) => world.relevant(`${c.title} ${c.detail ?? ''}`, c.countries))
+	);
 
 	const prices = $derived(live.markets.slice(0, 4));
 
 	/** One outlet's single story about one country is news, but not yet a situation */
 	const situations = $derived(
-		world.situations.filter((s) => s.countries.length > 1 || s.events[0].outlets > 1).slice(0, 14)
+		world.situations
+			.filter((s) => world.focused || s.countries.length > 1 || s.events[0].outlets > 1)
+			.slice(0, 14)
 	);
-	const summary = $derived(opening(world.situations.slice(0, 12), archive.history));
+	const summary = $derived(
+		world.focused ? world.focusOpening : opening(world.situations.slice(0, 12), archive.history)
+	);
 </script>
 
 <div class="overview">
@@ -94,15 +113,21 @@
 			{/if}
 		</div>
 		{#if order === 'live' && inHour.length > 0}
-			{#key hour}<LiveFeed items={inHour} compact oncountry={pick} />{/key}
+			{#key `${hour}|${myTopics.focusKey}`}<LiveFeed
+					items={inHour}
+					compact
+					oncountry={pick}
+				/>{/key}
 		{:else}
 			{#each feed.slice(0, FEED) as story (story.id)}
 				<StoryItem {story} oncountry={pick} />
 			{:else}
 				<p class="empty">
-					{live.ready
-						? 'No headlines arrived. The news feeds may be down; the page keeps trying every five minutes.'
-						: 'Loading headlines…'}
+					{live.ready && world.focused
+						? 'No headline about this in the last 24 hours. New ones will show up here.'
+						: live.ready
+							? 'No headlines arrived. The news feeds may be down; the page keeps trying every five minutes.'
+							: 'Loading headlines…'}
 				</p>
 			{/each}
 			{#if feed.length > FEED}
@@ -122,7 +147,7 @@
 				<a class="all" href="{base}/briefing">Read the briefing</a>
 			</p>
 			<p class="totals">
-				{#if archive.latest}
+				{#if archive.latest && !world.focused}
 					{count(archive.latest.articles)} articles by {count(archive.latest.outlets)} outlets in {archive
 						.latest.languages.length} languages, 24 hours to {clock(archive.latest.at)}{:else}
 					{count(world.headlines.length)} headlines from {world.outlets} outlets, last 24 hours{/if}{#if archive.countedTo}.
@@ -146,7 +171,7 @@
 		<div class="controls">
 			<div class="segments" role="group" aria-label="Color countries by">
 				{#each Object.entries(MEASURES) as [key, name] (key)}
-					<button aria-pressed={measure === key} onclick={() => (measure = key as Measure)}
+					<button aria-pressed={measure === key} onclick={() => (picked = key as Measure)}
 						>{name}</button
 					>
 				{/each}
@@ -160,7 +185,7 @@
 				disasters={world.disasters}
 				{measure}
 				{showDisasters}
-				arrivals={live.arrivals}
+				arrivals={world.arrivals}
 				selected={selected?.code ?? null}
 				onselect={pick}
 			/>
@@ -230,11 +255,15 @@
 					{/each}
 				</ol>
 			{:else if side === 'changes'}
-				{#each archive.changes.slice(0, 20) as change (change.id)}
+				{#each changes.slice(0, 20) as change (change.id)}
 					<ChangeItem {change} oncountry={pick} brief />
 				{:else}
 					<p class="empty">
-						{archive.state === 'waiting' ? 'Loading…' : 'The list of changes is not available.'}
+						{archive.state === 'waiting'
+							? 'Loading…'
+							: archive.changes.length > 0
+								? 'Nothing about this has changed in the last month.'
+								: 'The list of changes is not available.'}
 					</p>
 				{/each}
 			{:else}
@@ -269,7 +298,7 @@
 	.overview {
 		display: grid;
 		grid-template-columns: 340px minmax(0, 1fr) 340px;
-		height: calc(100vh - 56px);
+		height: calc(100vh - var(--top));
 		min-height: 640px;
 	}
 
@@ -489,7 +518,7 @@
 		.centre {
 			grid-column: 1 / -1;
 			grid-row: 1;
-			height: calc(100vh - 56px);
+			height: calc(100vh - var(--top));
 			min-height: 600px;
 			border-bottom: 1px solid var(--line);
 		}

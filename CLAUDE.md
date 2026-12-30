@@ -60,7 +60,7 @@ $types      → src/lib/types
 
 ### Routes
 
-- `(monitor)/` - The site: `/`, `/briefing`, `/changes`, `/map`, `/sea-air`, `/situation?id=RUS-UKR`, `/about`, `/live`, `/stories`, `/topics` (named Trends), `/countries`, `/alerts`, `/markets`, `/watchlist`
+- `(monitor)/` - The site: `/`, `/my-topics`, `/briefing`, `/changes`, `/map`, `/sea-air`, `/situation?id=RUS-UKR`, `/about`, `/live`, `/stories`, `/topics` (named Trends), `/countries`, `/alerts`, `/markets`
 - `classic/` - The earlier panel dashboard. `components/`, `stores/refresh.ts` and most of `services/` serve it
 - `designs/` - Design previews
 
@@ -74,7 +74,8 @@ $types      → src/lib/types
 - `names.ts` lists how headlines name each country (case-sensitive, whole words); `events.ts` sorts headlines by kind and drops those not about world affairs
 - `level.ts` holds the watch level rules. Every point must come with a reason the reader can see
 - `data/countries.json` holds only places (codes, capitals, locations) and is written by `node scripts/update-countries.mjs`; don't edit it by hand. Never save figures, advice or anything else that changes in the repository
-- There is no list of topics. `topicRows` in `trends.ts` finds the names several outlets share
+- There is no list of topics in the code. `topicRows` in `trends.ts` finds the names several outlets share; readers make their own in `topics.ts` (matching, sharing) and `topics.svelte.ts` (kept in the browser, and which are shown)
+- `world.stories`, `feed`, `situations`, `rows` and the rest are limited to the topics shown (`world.focus`). Use `world.relevant()` for things that aren't stories. Watch levels always use all news
 - Sources other than RSS and Polymarket are called straight from the browser. A source that fails must leave the page working and show in the Sources dialog
 - Avoid Tailwind utility names (`grid`, `hidden`, `table`) as class names in components
 

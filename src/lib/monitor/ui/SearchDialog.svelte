@@ -3,6 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { COUNTRIES } from '../countries';
+	import { cleanTopic } from '../topics';
+	import { myTopics } from '../topics.svelte';
 	import { world } from '../world.svelte';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -35,7 +37,16 @@
 				.split(/[\s-]+/)
 				.some((w) => w.startsWith(q));
 		const full = (text: string) => text.toLowerCase().startsWith(q);
+		const show = (id: string) => () => {
+			myTopics.showOnly(id);
+			void goto(`${base}/`);
+		};
+		const wanted = cleanTopic({ name: query });
 		return [
+			...myTopics.items
+				.filter((t) => starts(t.name))
+				.slice(0, 4)
+				.map((t) => ({ id: t.id, kind: 'Your topic', title: t.name, go: show(t.id) })),
 			...COUNTRIES.filter((c) => full(c.name) || starts(c.name) || starts(c.capital))
 				.sort((a, b) => Number(full(b.name)) - Number(full(a.name)))
 				.slice(0, 5)
@@ -62,7 +73,20 @@
 					kind: 'Story',
 					title: s.title,
 					go: () => void window.open(s.items[0].link, '_blank', 'noopener')
-				}))
+				})),
+			...(wanted && !myTopics.find(wanted)
+				? [
+						{
+							id: 'new',
+							kind: 'New topic',
+							title: `Follow “${wanted.name}”`,
+							go: () => {
+								myTopics.add(wanted);
+								void goto(`${base}/my-topics`);
+							}
+						}
+					]
+				: [])
 		];
 	});
 

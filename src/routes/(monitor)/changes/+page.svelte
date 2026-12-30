@@ -23,7 +23,11 @@
 			? (world.since ?? live.now - DAY)
 			: live.now - (period === 'day' ? 1 : period === 'week' ? 7 : 30) * DAY
 	);
-	const inPeriod = $derived(archive.changes.filter((c) => c.time > from));
+	const inPeriod = $derived(
+		archive.changes.filter(
+			(c) => c.time > from && world.relevant(`${c.title} ${c.detail ?? ''}`, c.countries)
+		)
+	);
 	const shown = $derived(inPeriod.filter((c) => !kind || c.kind === kind));
 	const days = $derived(byDay(shown, live.now));
 	const kinds = $derived(
@@ -34,7 +38,10 @@
 	const worse = $derived(inPeriod.filter((c) => c.worse === true).length);
 	const better = $derived(inPeriod.filter((c) => c.worse === false).length);
 	const worsened = $derived(stillWorse(inPeriod));
-	const shifts = $derived(attentionShifts(world.stories, archive.days));
+	/** Shares of all the news, so not for a few topics */
+	const shifts = $derived(
+		world.focused ? { gaining: [], losing: [] } : attentionShifts(world.stories, archive.days)
+	);
 	const newStories = $derived(
 		period === 'visit' ? world.latest.filter((s) => world.isNew(s)).slice(0, 8) : []
 	);
@@ -95,7 +102,11 @@
 					{/each}
 				</section>
 			{:else}
-				<p class="empty">Nothing has changed in this period.</p>
+				<p class="empty">
+					{world.focused
+						? `Nothing about ${world.focusName} has changed in this period.`
+						: 'Nothing has changed in this period.'}
+				</p>
 			{/each}
 			{#if archive.changesSince}
 				<p class="note">

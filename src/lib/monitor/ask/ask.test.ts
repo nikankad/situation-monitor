@@ -277,6 +277,7 @@ describe('material', () => {
 		now: NOW,
 		countedTo: null,
 		totals: null,
+		topics: { names: [], only: false },
 		situations: findSituations(stories, history),
 		stories,
 		rows: rateCountries({ stories, advice: {}, disasters: [], history, now: NOW }),

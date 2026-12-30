@@ -2,7 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { country } from '$lib/monitor/countries';
+	import { country, findCountries } from '$lib/monitor/countries';
 	import { archive } from '$lib/monitor/archive.svelte';
 	import { ago } from '$lib/monitor/derive';
 	import { nameOf } from '$lib/monitor/situations';
@@ -12,13 +12,27 @@
 	import QuakeChart from '$lib/monitor/ui/QuakeChart.svelte';
 	import { world } from '$lib/monitor/world.svelte';
 
-	const alerts = $derived(world.disasters.filter((d) => d.alert !== 'Green'));
-	const minor = $derived(world.disasters.length - alerts.length);
-	const strongest = $derived(
-		[...world.quakes].sort((a, b) => b.magnitude - a.magnitude).slice(0, 6)
+	const disasters = $derived(world.disasters.filter((d) => world.relevant(d.title, d.countries)));
+	const alerts = $derived(disasters.filter((d) => d.alert !== 'Green'));
+	const minor = $derived(disasters.length - alerts.length);
+	const outbreaks = $derived(
+		world.outbreaks.filter((o) => world.relevant(`${o.disease} ${o.where}`, o.countries))
 	);
+	const quakes = $derived(
+		world.quakes.filter((q) => world.relevant(q.place, findCountries(q.place)))
+	);
+	const strongest = $derived([...quakes].sort((a, b) => b.magnitude - a.magnitude).slice(0, 6));
 
-	const sanctions = $derived((archive.signals?.sanctions ?? []).slice(0, 10));
+	const sanctions = $derived(
+		(archive.signals?.sanctions ?? [])
+			.filter((s) => world.relevant(s.title, s.countries))
+			.slice(0, 10)
+	);
+	/** Up to five, with those the reader asked about first */
+	const mentioned = (codes: string[]) =>
+		[...codes]
+			.sort((a, b) => Number(world.focusPlaces.includes(b)) - Number(world.focusPlaces.includes(a)))
+			.slice(0, 5);
 	const ACTIONS = {
 		added: 'Names added',
 		removed: 'Names removed',
@@ -27,7 +41,7 @@
 	};
 	const advice = $derived(
 		Object.entries(archive.signals?.advice ?? {})
-			.filter(([code]) => country(code))
+			.filter(([code]) => country(code) && world.relevant('', [code]))
 			.sort((a, b) => b[1].updated - a[1].updated)
 	);
 	const avoid = $derived(
@@ -36,10 +50,15 @@
 			.map(([code]) => ({ code, name: country(code)!.name }))
 			.sort((a, b) => a.name.localeCompare(b.name))
 	);
-	const outages = $derived(archive.signals?.outages);
+	const outages = $derived(
+		archive.signals?.outages?.filter((o) => world.relevant(`${o.scope} ${o.cause}`, o.countries))
+	);
 
 	// Two megabytes, so only for readers who open this page
 	let exploited = $state.raw<Exploited[] | null>(null);
+	const flaws = $derived(
+		exploited?.filter((v) => world.relevant(`${v.product} ${v.what}`, [])) ?? []
+	);
 	let failed = $state(false);
 	onMount(() => {
 		fetchExploited()
@@ -97,7 +116,7 @@
 			<section aria-label="Disease outbreaks">
 				<h2>Disease outbreaks</h2>
 				<ul>
-					{#each world.outbreaks.slice(0, 12) as o (o.id)}
+					{#each outbreaks.slice(0, 12) as o (o.id)}
 						<li>
 							<a href={o.url} target="_blank" rel="noopener noreferrer">{o.disease}</a>
 							<p class="meta">
@@ -112,7 +131,11 @@
 							</p>
 						</li>
 					{:else}
-						<li class="empty">Waiting for the World Health Organization.</li>
+						<li class="empty">
+							{world.outbreaks.length > 0
+								? `No recent notice about ${world.focusName}.`
+								: 'Waiting for the World Health Organization.'}
+						</li>
 					{/each}
 				</ul>
 			</section>
@@ -127,7 +150,7 @@
 									>{s.action === 'rule'
 										? s.title
 										: ACTIONS[s.action]}{#if s.countries.length > 0 && s.action !== 'rule'}. The
-										notice mentions {nameOf(s.countries.slice(0, 5), true)}{/if}</a
+										notice mentions {nameOf(mentioned(s.countries), true)}{/if}</a
 								>
 								<p class="meta"><span>{day(s.time)}</span><span>US Treasury notice</span></p>
 							</li>
@@ -180,7 +203,8 @@
 						{/each}
 					</ul>
 					<p class="note">
-						“Do not travel” applies to {avoid.length} places:
+						“Do not travel” applies to {avoid.length}
+						{avoid.length === 1 ? 'place' : 'places'}:
 						{#each avoid as c, i (c.code)}{i > 0 ? ', ' : ''}<button
 								onclick={() => void goto(`${base}/?country=${c.code}`)}>{c.name}</button
 							>{/each}.
@@ -190,8 +214,8 @@
 
 			<section aria-label="Earthquakes">
 				<h2>Earthquakes this week, magnitude 4.5 and up</h2>
-				{#if world.quakes.length > 0}
-					<QuakeChart quakes={world.quakes} now={live.now} />
+				{#if quakes.length > 0}
+					<QuakeChart {quakes} now={live.now} />
 					<ul>
 						{#each strongest as q (q.id)}
 							<li>
@@ -206,14 +230,18 @@
 						{/each}
 					</ul>
 				{:else}
-					<p class="empty">Waiting for the US Geological Survey.</p>
+					<p class="empty">
+						{world.quakes.length > 0
+							? 'None there this week.'
+							: 'Waiting for the US Geological Survey.'}
+					</p>
 				{/if}
 			</section>
 
 			<section aria-label="Software under attack">
 				<h2>Software under attack</h2>
 				<ul>
-					{#each (exploited ?? []).slice(0, 12) as v (v.id)}
+					{#each flaws.slice(0, 12) as v (v.id)}
 						<li>
 							<a href={v.url} target="_blank" rel="noopener noreferrer">{v.product}</a>
 							<p class="what">{v.what}</p>
@@ -224,7 +252,11 @@
 						</li>
 					{:else}
 						<li class="empty">
-							{failed ? 'The CISA list is not answering.' : 'Loading the CISA list…'}
+							{failed
+								? 'The CISA list is not answering.'
+								: exploited
+									? `None about ${world.focusName}.`
+									: 'Loading the CISA list…'}
 						</li>
 					{/each}
 				</ul>

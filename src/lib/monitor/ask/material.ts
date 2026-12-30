@@ -29,6 +29,8 @@ export interface Shown {
 	/** Up to when reports are counted */
 	countedTo: number | null;
 	totals: { at: number; articles: number; outlets: number } | null;
+	/** The reader's own topics, and whether stories and situations are limited to them */
+	topics: { names: string[]; only: boolean };
 	situations: Situation[];
 	stories: WorldStory[];
 	rows: CountryRow[];
@@ -134,6 +136,11 @@ export function overview(shown: Shown, reports: Reports): string {
 		shown.countedTo
 			? `Reports of violence, protests and threats counted to ${when(shown.countedTo)}.`
 			: '',
+		shown.topics.names.length === 0
+			? ''
+			: shown.topics.only
+				? `The reader limited the site to their own topics: ${shown.topics.names.join('; ')}. The situations and reports below are only about those. Counts of violence, changes and signals are about all news.`
+				: `Topics the reader follows: ${shown.topics.names.join('; ')}.`,
 		shown.missing.length > 0 ? `Not available right now: ${shown.missing.join(', ')}.` : '',
 		...opening(shown.situations, history)
 	].filter(Boolean);

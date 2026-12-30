@@ -19,7 +19,7 @@ A live view of world affairs: what is happening, how it fits together, and who i
 - **Sea and air** - Ships a day through 28 chokepoints against last year, and military aircraft in the air
 - **Markets** - Metals, crypto, currencies and stocks, Polymarket odds and new US government contracts
 - **Ask AI** - Ask about anything the site shows. Answers cite the reports they rest on. Runs on the reader's own account: sign in with OpenRouter (Claude, ChatGPT, Gemini and free models) or paste a Claude or Gemini key
-- **Watchlist** - Countries and words you follow, with optional browser notifications
+- **My topics** - Make your own topics from words and countries, pick one from the news, or share a set by link. The bar under the menu limits every page to the topics you choose. Optional browser notifications
 
 Watch levels are a rule of thumb for where to look first, not a forecast. Each one lists its reasons. Places and kinds of event are read from headlines, so some will be wrong.
 
@@ -29,7 +29,13 @@ No sentence about the news is stored in the code as finished text. Each one is a
 
 GDELT often files talk of an attack as an attack. Where threats outnumber violence, the site says that threats are up and doesn't count it as violence.
 
-Nothing about the news is typed in or saved with the site. Topics are names that at least three outlets used in the last 24 hours, so there is no list of topics to keep up to date. Travel advice and country figures are read by the collector, and the browser checks the UK advice again. Only what is needed to read headlines is fixed: country names and locations, words that mark kinds of event, lists of outlets, and the rules for watch levels.
+Nothing about the news is typed in or saved with the site. The topics on the Trends page are names that at least three outlets used in the last 24 hours, so there is no list of topics to keep up to date. The only other topics are the ones a reader makes, which stay in their browser. Travel advice and country figures are read by the collector, and the browser checks the UK advice again. Only what is needed to read headlines is fixed: country names and locations, words that mark kinds of event, lists of outlets, and the rules for watch levels.
+
+## Topics
+
+A topic has words to look for, words to leave out, and countries. A headline needs one of the words and, if countries are chosen, its story must be about one of them. Matching happens in the browser on the headlines it holds (the last 24 hours), and a search of GDELT for each topic adds more outlets when GDELT answers. Those extra headlines count only for the topic, so following something doesn't make it look bigger in the world's news.
+
+While topics are chosen, headlines, stories, situations, the briefing, trends and Ask AI are about them alone. The map, alerts, changes and markets keep to what mentions them or the countries they are about. Watch levels and counts of violence always cover all news.
 
 ## Ask AI
 
