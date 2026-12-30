@@ -2,9 +2,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
-	import { CORRELATION_TOPICS } from '$lib/config/analysis';
 	import { COUNTRIES } from '../countries';
-	import { topicName } from '../derive';
 	import { world } from '../world.svelte';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -47,10 +45,15 @@
 					title: c.name,
 					go: to(`/?country=${c.code}`)
 				})),
-			...CORRELATION_TOPICS.map((t) => ({ id: t.id, name: topicName(t.id) }))
+			...world.topics
 				.filter((t) => starts(t.name))
 				.slice(0, 3)
-				.map((t) => ({ id: t.id, kind: 'Topic', title: t.name, go: to(`/topics?topic=${t.id}`) })),
+				.map((t) => ({
+					id: t.id,
+					kind: 'Topic',
+					title: t.name,
+					go: to(`/topics?topic=${encodeURIComponent(t.id)}`)
+				})),
 			...world.allStories
 				.filter((s) => ` ${s.title.toLowerCase()}`.includes(` ${q}`))
 				.slice(0, 6)

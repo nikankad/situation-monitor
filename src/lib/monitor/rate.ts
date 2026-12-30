@@ -18,7 +18,8 @@ export interface CountryRow extends Country {
 	violence: Comparison | null;
 	/** Articles that name it, in every language */
 	articles: number;
-	advice: AdviceLevel;
+	/** UK travel advice, or null where there is none */
+	advice: AdviceLevel | null;
 	disasters: Disaster[];
 	level: WatchLevel;
 	reasons: string[];
@@ -50,7 +51,7 @@ export function rateCountries(known: Known): CountryRow[] {
 			.filter((i) => tagsFor(i.title).countries.includes(c.code));
 		const serious = own.filter((s) => isSerious(s));
 		const disasters = known.disasters.filter((d) => d.countries.includes(c.code));
-		const advice = known.advice[c.code] ?? 0;
+		const advice = known.advice[c.code] ?? null;
 		const violence = compare(known.history, 'conflict', [c.code]);
 		return {
 			...c,
@@ -63,7 +64,7 @@ export function rateCountries(known: Known): CountryRow[] {
 			violence,
 			articles: known.articles?.[c.code]?.[0] ?? 0,
 			...watchLevel({
-				advice,
+				advice: advice ?? 0,
 				seriousStories: serious.length,
 				confirmed: serious.some((s) => Math.min(s.versions, s.outlets) > 1),
 				disasters,
@@ -72,6 +73,9 @@ export function rateCountries(known: Known): CountryRow[] {
 		};
 	}).sort(
 		(a, b) =>
-			b.level - a.level || b.serious - a.serious || b.headlines - a.headlines || b.advice - a.advice
+			b.level - a.level ||
+			b.serious - a.serious ||
+			b.headlines - a.headlines ||
+			(b.advice ?? 0) - (a.advice ?? 0)
 	);
 }

@@ -3,7 +3,7 @@
 import { FINNHUB_API_KEY } from '$lib/config';
 import { mentions } from '$lib/config/match';
 import { OUTLETS } from '$lib/config/outlets';
-import { fetchAdvice, SNAPSHOT_LEVELS, type AdviceLevels } from './advice';
+import { fetchAdvice, levelsOf, type AdvicePages } from './advice';
 import { archive } from './archive.svelte';
 import { fetchDayLog, type LoggedEvent } from './daylog';
 import { ago, clock, count, groupStories, hasPublishTime, lastDay, type Story } from './derive';
@@ -12,7 +12,14 @@ import { live } from './live.svelte';
 import { fetchCurrencies, type Currency } from './prices';
 import { rateCountries, type CountryRow } from './rate';
 import { fetchOutbreaks, fetchQuakes, type Outbreak, type Quake } from './signals';
-import { countryPairs, risingNames, type Pair, type RisingName } from './trends';
+import {
+	countryPairs,
+	risingNames,
+	topicRows,
+	type Pair,
+	type RisingName,
+	type TopicRow
+} from './trends';
 import type { SignalName } from '$lib/archive/types';
 import { outletNamed } from '$lib/config/directory';
 import { findSituations, type Situation } from './situations';
@@ -22,6 +29,8 @@ import { startVisit, stillHere } from './visits';
 import { splitWords, watchList, type Watched } from './watch.svelte';
 
 const MINUTE = 60 * 1000;
+/** Pages of travel advice to read in one round, for when there is no copy to start from */
+const MAX_ADVICE = 60;
 
 export interface SourceStatus {
 	name: string;
@@ -42,6 +51,7 @@ const SIGNAL_SOURCES: Array<{ key: SignalName; name: string; detail: string; hou
 		detail: 'Uppsala Conflict Data Program, once a month',
 		hours: 72
 	},
+	{ key: 'facts', name: 'Country figures', detail: 'World Bank, yearly', hours: 24 * 14 },
 	{ key: 'outages', name: 'Internet outages', detail: 'Cloudflare Radar', hours: 6 }
 ];
 
@@ -52,7 +62,9 @@ export function matchesWatch(story: WorldStory, watched: Watched): boolean {
 }
 
 class World {
-	advice = $state.raw<AdviceLevels>(SNAPSHOT_LEVELS);
+	/** Checked against GOV.UK in this browser. Until then, what the collector read. */
+	private checkedAdvice = $state.raw<AdvicePages | null>(null);
+	advice: AdvicePages = $derived(this.checkedAdvice ?? archive.signals?.ukAdvice ?? {});
 	disasters = $state.raw<Disaster[]>([]);
 	dayLog = $state.raw<LoggedEvent[]>([]);
 	quakes = $state.raw<Quake[]>([]);
@@ -86,12 +98,12 @@ class World {
 	/** What the stories add up to, most serious first. */
 	situations: Situation[] = $derived(findSituations(this.stories, archive.history));
 	/** Reprints on small sites push up whatever their agency sent, so only known outlets count. */
-	rising: RisingName[] = $derived(
-		risingNames(
-			this.feed.filter((i) => !i.archived || outletNamed(i.source)),
-			live.now
-		)
+	private known: StoryItem[] = $derived(
+		this.feed.filter((i) => !i.archived || outletNamed(i.source))
 	);
+	rising: RisingName[] = $derived(risingNames(this.known, live.now));
+	/** What the headlines are about, besides countries. Read from them, not from a list. */
+	topics: TopicRow[] = $derived(topicRows(this.known, live.now));
 	pairs: Pair[] = $derived(
 		countryPairs(
 			this.stories.map((s) => ({
@@ -104,7 +116,7 @@ class World {
 	rows: CountryRow[] = $derived(
 		rateCountries({
 			stories: this.stories,
-			advice: this.advice,
+			advice: levelsOf(this.advice),
 			disasters: this.disasters,
 			history: archive.history,
 			articles: archive.latest?.countries,
@@ -132,7 +144,8 @@ class World {
 	sources: SourceStatus[] = $derived.by(() => {
 		const feeds = Object.values(live.feeds);
 		const up = feeds.filter((n) => n > 0).length;
-		const topics = Object.keys(live.counts).length;
+		const advised = Object.keys(this.advice).length;
+		const adviceRead = archive.signals?.fetched.ukAdvice;
 		const loaded = (count: number): SourceStatus['state'] =>
 			count > 0 ? 'ok' : live.miscLoaded ? 'down' : 'waiting';
 		return [
@@ -154,14 +167,6 @@ class World {
 				name: 'News feeds',
 				detail: feeds.length ? `${up} of ${feeds.length} feeds answered` : 'Loading',
 				state: up > 0 ? 'ok' : live.ready && feeds.length ? 'down' : 'waiting'
-			},
-			{
-				name: 'Hourly topic counts',
-				detail:
-					topics > 0
-						? `GDELT, ${topics} topics`
-						: 'GDELT, often busy. Topics use the headlines until it answers',
-				state: topics > 0 ? 'ok' : 'waiting'
 			},
 			{
 				name: 'Wikipedia current events',
@@ -193,9 +198,11 @@ class World {
 			{
 				name: 'UK travel advice',
 				detail:
-					this.adviceState === 'down'
-						? 'Showing the copy saved with the site'
-						: 'Every country checked',
+					advised === 0
+						? 'UK government'
+						: this.checkedAdvice || !adviceRead
+							? `UK government, ${advised} countries`
+							: `UK government, ${advised} countries. Read ${ago(adviceRead)}`,
 				state: this.adviceState
 			},
 			{
@@ -253,13 +260,14 @@ class World {
 	start(): () => void {
 		const stopLive = live.start();
 		this.since = startVisit();
-		void archive.load();
+		void archive.load().then(() => this.loadAdvice());
 		void this.loadDisasters();
 		void this.loadSlow();
 		const timers = [
 			setInterval(() => void archive.load(), 10 * MINUTE),
 			setInterval(() => void this.loadDisasters(), 15 * MINUTE),
 			setInterval(() => void this.loadSlow(), 60 * MINUTE),
+			setInterval(() => void this.loadAdvice(), 60 * MINUTE),
 			setInterval(() => {
 				if (document.visibilityState === 'visible') stillHere();
 			}, MINUTE)
@@ -286,15 +294,19 @@ class World {
 		}
 	}
 
+	/** After the collector's copy, so that only pages newer than that are read. */
+	private async loadAdvice(): Promise<void> {
+		try {
+			this.checkedAdvice = await fetchAdvice(this.advice, MAX_ADVICE);
+			this.adviceState = 'ok';
+		} catch {
+			this.adviceState = 'down';
+		}
+	}
+
 	/** Sources that change a few times a day. */
 	private async loadSlow(): Promise<void> {
 		await Promise.all([
-			fetchAdvice()
-				.then((levels) => {
-					this.advice = levels;
-					this.adviceState = 'ok';
-				})
-				.catch(() => (this.adviceState = 'down')),
 			fetchDayLog(Date.now())
 				.then((events) => {
 					this.dayLog = events;

@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { getIconNodes, iconSvg, type IconName } from './icons';
-import { WEATHER_CODES } from './map';
 
 const SHAPES = new Set(['path', 'circle', 'line', 'rect', 'polyline', 'polygon', 'ellipse']);
 
@@ -27,12 +26,6 @@ describe('icons', () => {
 			const nodes = getIconNodes(name);
 			expect(nodes.length).toBeGreaterThan(0);
 			for (const [tag] of nodes) expect(SHAPES.has(tag)).toBe(true);
-		}
-	});
-
-	it('has an icon for every weather condition', () => {
-		for (const condition of Object.values(WEATHER_CODES)) {
-			expect(getIconNodes(condition.icon).length).toBeGreaterThan(0);
 		}
 	});
 });

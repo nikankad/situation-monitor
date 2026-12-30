@@ -2,15 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
-	import {
-		count,
-		historyEnd,
-		hourLabel,
-		hourlyCounts,
-		sum,
-		topicRows,
-		type TopicRow
-	} from '$lib/monitor/derive';
+	import { count, hourLabel, hourlyCounts, sum } from '$lib/monitor/derive';
+	import type { TopicRow } from '$lib/monitor/trends';
 	import { compare, dailyShare, describeComparison, type Comparison } from '$lib/archive/baseline';
 	import { archive } from '$lib/monitor/archive.svelte';
 	import { unusualCountries } from '$lib/monitor/briefing';
@@ -118,9 +111,7 @@
 			.sort((a, b) => b.total - a.total)
 	);
 
-	const history = $derived(live.history);
-	const end = $derived(historyEnd(history, live.now));
-	const rows = $derived(topicRows(world.news, live.now, history));
+	const rows = $derived(world.topics);
 	const picked = $derived(
 		rows.find((r) => r.id === page.url.searchParams.get('topic')) ?? rows.at(0)
 	);
@@ -129,20 +120,9 @@
 		return world.stories.filter((s) => s.items.some((i) => ids.has(i.id)));
 	});
 
-	/** Color step from 0 to 4. Worldwide counts compare each hour with the topic's own average. */
-	function step(row: TopicRow, n: number): number {
-		if (n === 0) return 0;
-		if (row.unit === 'headlines') return Math.min(4, Math.ceil(n / 2));
-		const average = row.hourly.reduce((a, b) => a + b, 0) / row.hourly.length;
-		const ratio = n / average;
-		return ratio < 0.7 ? 1 : ratio < 1.1 ? 2 : ratio < 1.6 ? 3 : 4;
-	}
-
-	const legend = $derived(
-		history
-			? ['None', 'Below average', 'About average', 'Above average', 'Far above']
-			: ['None', '1–2', '3–4', '5–6', '7 or more']
-	);
+	/** Color step from 0 to 4 */
+	const step = (n: number) => Math.min(4, Math.ceil(n / 2));
+	const LEGEND = ['None', '1–2', '3–4', '5–6', '7 or more'];
 
 	function change(row: TopicRow): string {
 		const diff = row.recent - row.previous;
@@ -150,7 +130,10 @@
 	}
 	const percent = (n: number) => `${Math.round(n * 100)}%`;
 	const choose = (id: string) =>
-		void goto(`${base}/topics?topic=${id}`, { keepFocus: true, noScroll: true });
+		void goto(`${base}/topics?topic=${encodeURIComponent(id)}`, {
+			keepFocus: true,
+			noScroll: true
+		});
 </script>
 
 <div class="page">
@@ -300,21 +283,20 @@
 
 	<div class="page-head">
 		<div>
-			<h2>Tracked topics</h2>
+			<h2>Topics in the headlines</h2>
 			<p>
-				{history
-					? 'Articles worldwide each hour, counted by GDELT.'
-					: 'Headlines each hour from all outlets.'}
+				People, places and groups that at least three outlets named in the last 24 hours. The
+				headlines decide what is listed.
 			</p>
 		</div>
-		<ul class="legend" aria-label={history ? 'Articles per hour' : 'Headlines per hour'}>
-			{#each legend as text, i (text)}<li><i class="s{i}"></i>{text}</li>{/each}
+		<ul class="legend" aria-label="Headlines per hour">
+			{#each LEGEND as text, i (text)}<li><i class="s{i}"></i>{text}</li>{/each}
 		</ul>
 	</div>
 
 	{#if rows.length === 0}
 		<p class="empty">
-			{live.ready ? 'No tracked topic is in the headlines right now.' : 'Loading headlines…'}
+			{live.ready ? 'No name is shared by enough headlines right now.' : 'Loading headlines…'}
 		</p>
 	{:else}
 		<div class="columns">
@@ -325,7 +307,7 @@
 							<th scope="col">Topic</th>
 							<th scope="col" class="day">
 								<span class="hours">
-									{#each [0, 6, 12, 18] as i (i)}<span>{hourLabel(i, end)}</span>{/each}
+									{#each [0, 6, 12, 18] as i (i)}<span>{hourLabel(i, live.now)}</span>{/each}
 								</span>
 							</th>
 							<th scope="col" class="num">6 hours</th>
@@ -339,7 +321,7 @@
 								<td class="day">
 									<div class="cells">
 										{#each row.hourly as n, i (i)}
-											<i class="s{step(row, n)}" title="{hourLabel(i, end)}: {count(n)} {row.unit}"
+											<i class="s{step(n)}" title="{hourLabel(i, live.now)}: {count(n)} headlines"
 											></i>
 										{/each}
 									</div>
@@ -357,20 +339,14 @@
 					<h2>{picked.name}</h2>
 					<p class="facts">
 						{count(picked.recent)}
-						{picked.unit} in the last 6 hours, {count(picked.previous)} in the 6 before.
-						{#if picked.items.length > 0}
-							Of {picked.items.length} headlines in the feeds, {percent(picked.tone.negative)} use negative
-							words and {percent(picked.tone.positive)} positive ones.
-						{/if}
+						headlines in the last 6 hours, {count(picked.previous)} in the 6 before. Of {picked
+							.items.length} headlines in 24 hours, {percent(picked.tone.negative)} use negative words
+						and {percent(picked.tone.positive)} positive ones.
 					</p>
-					<HourChart counts={picked.hourly} now={end} label="{picked.name} per hour" />
+					<HourChart counts={picked.hourly} now={live.now} label="{picked.name} per hour" />
 					<div class="stories">
 						{#each stories.slice(0, 12) as story (story.id)}
 							<StoryItem {story} oncountry={(c) => void goto(`${base}/?country=${c}`)} />
-						{:else}
-							<p class="empty">
-								Counted worldwide, but not in the headlines of the news feeds today.
-							</p>
 						{/each}
 					</div>
 				</section>

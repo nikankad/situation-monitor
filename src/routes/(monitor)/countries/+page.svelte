@@ -15,7 +15,7 @@
 		{ id: 'level', name: 'Watch level', value: (r) => r.level },
 		{ id: 'headlines', name: 'Headlines', value: (r) => r.headlines },
 		{ id: 'serious', name: 'Conflict stories', value: (r) => r.serious },
-		{ id: 'advice', name: 'UK travel advice', value: (r) => r.advice }
+		{ id: 'advice', name: 'UK travel advice', value: (r) => r.advice ?? -1 }
 	];
 
 	let words = $state('');
@@ -112,7 +112,7 @@
 									</span>
 								{/if}
 							</td>
-							<td class="advice">{row.adviceSlug ? ADVICE_TEXT[row.advice] : '–'}</td>
+							<td class="advice">{row.advice === null ? '–' : ADVICE_TEXT[row.advice]}</td>
 						</tr>
 					{:else}
 						<tr><td colspan="6" class="empty">No country matches.</td></tr>

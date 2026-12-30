@@ -28,7 +28,7 @@ export interface Shown {
 	now: number;
 	/** Up to when reports are counted */
 	countedTo: number | null;
-	totals: { articles: number; outlets: number } | null;
+	totals: { at: number; articles: number; outlets: number } | null;
 	situations: Situation[];
 	stories: WorldStory[];
 	rows: CountryRow[];
@@ -129,7 +129,7 @@ export function overview(shown: Shown, reports: Reports): string {
 	const about = [
 		`Time: ${when(now)}`,
 		shown.totals
-			? `Drawn from ${count(shown.totals.articles)} articles by ${count(shown.totals.outlets)} outlets in 24 hours.`
+			? `Drawn from ${count(shown.totals.articles)} articles by ${count(shown.totals.outlets)} outlets in the 24 hours to ${when(shown.totals.at)}.`
 			: '',
 		shown.countedTo
 			? `Reports of violence, protests and threats counted to ${when(shown.countedTo)}.`
@@ -234,9 +234,10 @@ export function details(question: string, codes: string[], shown: Shown, reports
 		if (!row) return [];
 		const threats = compare(shown.history, 'threat', [code]);
 		const protests = compare(shown.history, 'protest', [code]);
+		const population = shown.signals?.facts?.[code]?.population;
 		const facts = [
 			describeRow(row),
-			`- Capital ${row.capital}, ${row.region}${row.facts.population ? `, population ${count(row.facts.population[0])} (${row.facts.population[1]})` : ''}`,
+			`- Capital ${row.capital}, ${row.region}${population ? `, population ${count(population[0])} (${population[1]})` : ''}`,
 			row.violence
 				? `- Reports of violence in 24 hours: ${count(row.violence.now)}, ${describeComparison(row.violence)}`
 				: '',

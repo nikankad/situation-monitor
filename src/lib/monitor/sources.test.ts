@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { adviceLevel, fetchAdvice, SNAPSHOT_LEVELS } from './advice';
+import { adviceLevel, fetchAdvice } from './advice';
 import { fetchDayLog, pageFor, parseDayLog } from './daylog';
 import { parseGdacs } from './disasters';
 import { watchLevel } from './level';
@@ -75,35 +75,42 @@ describe('travel advice', () => {
 		expect(
 			adviceLevel(['avoid_all_travel_to_parts', 'avoid_all_but_essential_travel_to_parts'])
 		).toBe(2);
-		expect(SNAPSHOT_LEVELS.YEM).toBeGreaterThanOrEqual(0);
 	});
 
-	it('fetches only the pages that changed since the snapshot', async () => {
-		const page = (slug: string, changed: string) => ({
-			public_updated_at: changed,
-			api_url: `https://www.gov.uk/${slug}`,
-			details: { country: { slug } }
+	const page = (name: string, changed: string) => ({
+		public_updated_at: changed,
+		api_url: `https://www.gov.uk/${name.toLowerCase()}`,
+		details: { country: { name, slug: name.toLowerCase() } }
+	});
+	const serve = (...children: Array<ReturnType<typeof page>>) => {
+		const get = vi.fn(async (url: string) => {
+			if (url.endsWith('/chad')) throw new Error('No answer');
+			return url.endsWith('/foreign-travel-advice')
+				? reply({ links: { children } })
+				: reply({ details: { alert_status: ['avoid_all_travel_to_whole_country'] } });
 		});
-		const get = vi.fn(async (url: string) =>
-			url.endsWith('/france')
-				? reply({ details: { alert_status: ['avoid_all_travel_to_whole_country'] } })
-				: reply({
-						links: {
-							children: [
-								page('france', '2099-01-01T00:00:00Z'),
-								page('spain', '2000-01-01T00:00:00Z')
-							]
-						}
-					})
-		);
 		vi.stubGlobal('fetch', get);
-		const levels = await fetchAdvice();
-		expect(levels.FRA).toBe(4);
-		expect(levels.ESP).toBe(SNAPSHOT_LEVELS.ESP);
+		return get;
+	};
+
+	it('reads only the pages that differ from the copy at hand', async () => {
+		localStorage.clear();
+		const get = serve(page('France', '2026-12-29'), page('Spain', '2026-12-01'));
+		const known = { ESP: { slug: 'spain', changed: '2026-12-01', level: 1 as const } };
+		const pages = await fetchAdvice(known);
+		expect(pages.FRA).toEqual({ slug: 'france', changed: '2026-12-29', level: 4 });
+		expect(pages.ESP).toBe(known.ESP);
 		expect(get).toHaveBeenCalledTimes(2);
 		// The second time, the changed page comes from this browser
-		await fetchAdvice();
+		await fetchAdvice(known);
 		expect(get).toHaveBeenCalledTimes(3);
+	});
+
+	it('leaves out what it could not read, instead of showing old advice', async () => {
+		localStorage.clear();
+		serve(page('France', '2026-12-29'), page('Chad', '2026-12-28'), page('Spain', '2026-12-01'));
+		const old = { TCD: { slug: 'chad', changed: '2026-01-01', level: 0 as const } };
+		expect(Object.keys(await fetchAdvice(old, 2))).toEqual(['FRA']);
 	});
 });
 

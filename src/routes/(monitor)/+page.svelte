@@ -124,7 +124,7 @@
 			<p class="totals">
 				{#if archive.latest}
 					{count(archive.latest.articles)} articles by {count(archive.latest.outlets)} outlets in {archive
-						.latest.languages.length} languages, last 24 hours{:else}
+						.latest.languages.length} languages, 24 hours to {clock(archive.latest.at)}{:else}
 					{count(world.headlines.length)} headlines from {world.outlets} outlets, last 24 hours{/if}{#if archive.countedTo}.
 					Reports counted up to {clock(archive.countedTo)},
 					<a class="all" href="{base}/about#counting">how</a>{/if}{#if world.newCount > 0}.

@@ -17,20 +17,12 @@
 		groupStories,
 		hourLabel,
 		lastDay,
-		sum,
-		topicRows
+		sum
 	} from '$lib/monitor/derive';
+	import { topicRows } from '$lib/monitor/trends';
 	import type { DesignProps } from '$lib/monitor/types';
 
-	let {
-		news,
-		markets,
-		predictions,
-		contracts,
-		now,
-		history,
-		sample = false
-	}: DesignProps = $props();
+	let { news, markets, predictions, contracts, now }: DesignProps = $props();
 
 	const CATEGORIES: Array<{ id: NewsCategory | 'all'; label: string }> = [
 		{ id: 'all', label: 'All' },
@@ -55,7 +47,7 @@
 	const rest = $derived(stories.slice(1, 11));
 	const restMax = $derived(Math.max(1, ...rest.flatMap((s) => s.hourly)));
 
-	const topics = $derived(topicRows(news, now, history));
+	const topics = $derived(topicRows(news, now));
 	const mover = $derived([...topics].sort((a, b) => b.pace - a.pace)[0]);
 	const outletCount = $derived(new Set(today.map((i) => i.source)).size);
 </script>
@@ -69,13 +61,13 @@
 				>
 			{/each}
 		</nav>
-		<p class="stamp">{sample ? 'Sample data, ' : ''}{clock(now)}</p>
+		<p class="stamp">{clock(now)}</p>
 	</header>
 
 	{#if mover && mover.recent > mover.previous}
 		<p class="summary">
 			<strong>{mover.name}</strong> is moving fastest, with {count(mover.recent)}
-			{mover.unit} in the last 6 hours against {count(mover.previous)} in the 6 before.
+			headlines in the last 6 hours against {count(mover.previous)} in the 6 before.
 			<span>{today.length} headlines from {outletCount} outlets in the last 24 hours.</span>
 		</p>
 	{/if}
@@ -138,7 +130,7 @@
 
 		<aside>
 			<section>
-				<h3>Topics, {topics[0]?.unit ?? 'headlines'} in 6 hours</h3>
+				<h3>Topics, headlines in 6 hours</h3>
 				<ul class="topics">
 					{#each topics.slice(0, 7) as topic (topic.id)}
 						{@const change = topic.recent - topic.previous}

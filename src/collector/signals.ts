@@ -1,6 +1,7 @@
 /**
  * Sources other than news: heat seen by satellites, military aircraft, ships through chokepoints,
- * US travel advice and sanctions, deaths counted by researchers and internet outages.
+ * US and UK travel advice, US sanctions, deaths counted by researchers, internet outages and the
+ * World Bank's figures.
  *
  * Each is fetched no more often than it changes. One that fails keeps what it last gave, along
  * with when that was, and never stops the others.
@@ -18,8 +19,10 @@ import type {
 	SignalName,
 	Signals
 } from '$lib/archive/types';
+import { fetchAdvice } from '$lib/monitor/advice';
 import { COUNTRIES, findCountries } from '$lib/monitor/countries';
 import { LIGHT, registeredIn, roleOf } from './aircraft';
+import { fetchFacts } from './facts';
 import { countryAt } from './geo';
 
 const HOUR = 60 * 60 * 1000;
@@ -50,7 +53,9 @@ const EVERY: Record<SignalName, number> = {
 	advice: 2.8,
 	sanctions: 2.8,
 	deaths: 23,
-	outages: 0.8
+	outages: 0.8,
+	ukAdvice: 0,
+	facts: 71
 };
 
 async function get(url: string, headers?: Record<string, string>): Promise<Response> {
@@ -202,7 +207,7 @@ export function followAircraft(before: Aircraft[], seen: Seen[], now: number): A
 			id: s.hex,
 			type: s.t,
 			role: roleOf(s.t),
-			call: s.flight?.trim() ?? '',
+			call: /^[A-Z0-9]+$/.exec(s.flight?.trim() ?? '')?.[0] ?? '',
 			code: registeredIn(s.hex),
 			altitude: typeof s.alt_baro === 'number' ? s.alt_baro : null,
 			track: [...track, [now, Math.round(s.lat * 100) / 100, Math.round(s.lon * 100) / 100]]
@@ -554,6 +559,8 @@ export async function collectSignals(
 		}),
 		update('sanctions', async () => ({ sanctions: await sanctions(data.sanctions, now) })),
 		update('deaths', async () => ({ deaths: await deaths(now) })),
+		update('ukAdvice', async () => ({ ukAdvice: await fetchAdvice(data.ukAdvice ?? {}) })),
+		update('facts', async () => ({ facts: await fetchFacts(data.facts ?? {}, json) })),
 		...(token
 			? [
 					update('outages', async () => {

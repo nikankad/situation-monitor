@@ -42,7 +42,7 @@ npm run format       # Auto-format with Prettier
 - **`analysis/`** - Pattern correlation, narrative tracking, main character detection across news items
 - **`api/`** - Data fetching from GDELT, RSS feeds, market APIs, CoinGecko
 - **`components/`** - Svelte components organized into layout/, panels/, modals/, common/
-- **`config/`** - Centralized configuration for feeds, keywords, analysis patterns, panels, map hotspots
+- **`config/`** - Centralized configuration for feeds, keywords, analysis patterns, panels
 - **`services/`** - Resilience layer: CacheManager, CircuitBreaker, RequestDeduplicator, ServiceClient
 - **`stores/`** - Svelte stores for settings, news, markets, monitors, refresh orchestration
 - **`types/`** - TypeScript interfaces
@@ -73,7 +73,8 @@ $types      → src/lib/types
 - `world.svelte.ts` adds disasters (GDACS), UK travel advice (GOV.UK) and Wikipedia's current events, and derives stories, countries and watch levels. Pages read from it
 - `names.ts` lists how headlines name each country (case-sensitive, whole words); `events.ts` sorts headlines by kind and drops those not about world affairs
 - `level.ts` holds the watch level rules. Every point must come with a reason the reader can see
-- `data/*.json` is written by `node scripts/update-countries.mjs`; don't edit it by hand
+- `data/countries.json` holds only places (codes, capitals, locations) and is written by `node scripts/update-countries.mjs`; don't edit it by hand. Never save figures, advice or anything else that changes in the repository
+- There is no list of topics. `topicRows` in `trends.ts` finds the names several outlets share
 - Sources other than RSS and Polymarket are called straight from the browser. A source that fails must leave the page working and show in the Sources dialog
 - Avoid Tailwind utility names (`grid`, `hidden`, `table`) as class names in components
 
@@ -81,7 +82,7 @@ $types      → src/lib/types
 - `scripts/collect.mjs` runs it through Vite, so it shares the site's TypeScript. Nothing it imports may use `$app` or runes
 - `.github/workflows/collect.yml` runs it twice an hour and force-pushes the result to the `data` branch as a single commit. `state.json.gz` there carries what the next run needs
 - `src/lib/archive/types.ts` describes the files. The site reads them from `VITE_ARCHIVE_URL`, and must work when they are missing
-- `signals.ts` reads the sources other than news (fires, aircraft, ships, US advice and sanctions, deaths, outages). Each has its own interval, and one that fails keeps its last copy and that copy's time
+- `signals.ts` reads the sources other than news (fires, aircraft, ships, UK and US advice, sanctions, deaths, outages, World Bank figures). Each has its own interval, and one that fails keeps its last copy and that copy's time
 - `changes.ts` writes `changes.json`. Watch levels and advice are compared with the last run, so their history starts when the collector first ran; the rest is worked out from dated data
 - Raise `VERSION` in `collect.ts` after changing how events are counted, so that the history is counted again
 - `analyze.ts` asks an AI model for a written analysis, only with an `ANTHROPIC_API_KEY` secret. It drops sections that name no report
@@ -126,7 +127,7 @@ Unique business logic for intelligence analysis:
 - `keywords.ts`: Alert keywords, region detection, topic detection
 - `analysis.ts`: Correlation topics and narrative patterns with severity levels
 - `panels.ts`: Panel registry with display order
-- `map.ts`: Geopolitical hotspots, conflict zones, strategic locations
+- `map.ts`: Map colors and region centers for `/classic`. No typed-in hotspots or descriptions
 
 ## Testing
 

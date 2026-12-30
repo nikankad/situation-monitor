@@ -3,8 +3,9 @@
 	import { base } from '$app/paths';
 	import { dailyShare, describeComparison } from '$lib/archive/baseline';
 	import { archive } from '../archive.svelte';
-	import { ADVICE_TEXT } from '../advice';
-	import { findCountries, type FactKey } from '../countries';
+	import { ADVICE_TEXT, adviceLink } from '../advice';
+	import { findCountries } from '../countries';
+	import type { FactKey } from '$lib/archive/types';
 	import { ago, count } from '../derive';
 	import { chance, outcomesOf } from '../odds';
 	import { reportsOf } from '../briefing';
@@ -48,10 +49,11 @@
 
 	const facts = $derived(
 		FACTS.flatMap(([key, label, format]) => {
-			const fact = row.facts[key];
+			const fact = archive.signals?.facts?.[row.code]?.[key];
 			return fact ? [{ label, value: format(fact[0]), year: fact[1] }] : [];
 		})
 	);
+	const advice = $derived(world.advice[row.code]);
 	const logged = $derived(
 		world.dayLog
 			.filter((e) => findCountries(`${e.topic}. ${e.text}`).includes(row.code))
@@ -213,16 +215,13 @@
 		</div>
 	{/if}
 
-	{#if row.adviceSlug}
+	{#if advice}
 		<div class="block">
 			<h2>UK travel advice</h2>
 			<p>
-				{ADVICE_TEXT[row.advice]}.
-				<a
-					class="link"
-					href="https://www.gov.uk/foreign-travel-advice/{row.adviceSlug}"
-					target="_blank"
-					rel="noopener noreferrer">Read on GOV.UK</a
+				{ADVICE_TEXT[advice.level]}.
+				<a class="link" href={adviceLink(advice)} target="_blank" rel="noopener noreferrer"
+					>Read on GOV.UK</a
 				>
 			</p>
 		</div>

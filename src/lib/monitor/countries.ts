@@ -1,9 +1,5 @@
-import advice from './data/advice.json';
-import facts from './data/countries.json';
+import places from './data/countries.json';
 import { COUNTRY_NAMES } from './names';
-
-export type FactKey =
-	'population' | 'gdp' | 'growth' | 'inflation' | 'military' | 'militaryShare' | 'refugees';
 
 export interface Country {
 	/** ISO 3166 alpha-3, for example "UKR" */
@@ -15,10 +11,6 @@ export interface Country {
 	lat: number;
 	lon: number;
 	region: string;
-	/** World Bank value and the year it describes */
-	facts: Partial<Record<FactKey, [number, number]>>;
-	/** Page name on GOV.UK travel advice */
-	adviceSlug?: string;
 }
 
 /** Countries whose first entry in names.ts isn't the name to show. */
@@ -40,13 +32,10 @@ const REGIONS: Record<string, string> = {
 	'Sub-Saharan Africa': 'Sub-Saharan Africa'
 };
 
-const slugs = advice.levels as Record<string, { slug: string } | undefined>;
-
-export const COUNTRIES: Country[] = (facts as unknown as Array<Omit<Country, 'name'>>).map((c) => ({
+export const COUNTRIES: Country[] = (places as Array<Omit<Country, 'name'>>).map((c) => ({
 	...c,
 	name: DISPLAY[c.code] ?? COUNTRY_NAMES[c.code].split('|')[0],
-	region: REGIONS[c.region] ?? c.region,
-	adviceSlug: slugs[c.code]?.slug
+	region: REGIONS[c.region] ?? c.region
 }));
 
 const byCode = new Map(COUNTRIES.map((c) => [c.code, c]));
@@ -116,6 +105,15 @@ const NAME_PATTERN = new RegExp(
 		.join('|')})(?![\\p{L}\\p{N}])`,
 	'gu'
 );
+
+export const COUNTRY_MARK = '_';
+
+/** Makes each country a headline names one marked word, so "Hong Kong" doesn't leave a "Kong". */
+export function markCountries(text: string): string {
+	return text.replace(NAME_PATTERN, (name) =>
+		codeByName.get(name) ? name.replaceAll(' ', '_') + COUNTRY_MARK : name
+	);
+}
 
 /** Codes of the countries a headline mentions, in the order it mentions them. */
 export function findCountries(text: string): string[] {

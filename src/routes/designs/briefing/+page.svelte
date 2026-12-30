@@ -10,7 +10,7 @@
 	/>
 </svelte:head>
 
-<LiveDesign needsFresh>
+<LiveDesign>
 	{#snippet children(props)}
 		<Briefing {...props} />
 	{/snippet}

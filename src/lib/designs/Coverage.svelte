@@ -6,7 +6,7 @@
 	import { ago, clock, groupStories, lastDay, type Story } from '$lib/monitor/derive';
 	import type { DesignProps } from '$lib/monitor/types';
 
-	let { news, now, sample = false }: DesignProps = $props();
+	let { news, now }: DesignProps = $props();
 
 	const today = $derived(lastDay(news, now));
 
@@ -96,7 +96,7 @@
 				<button aria-pressed={filter === f.id} onclick={() => (filter = f.id)}>{f.label}</button>
 			{/each}
 		</div>
-		<p class="stamp">{sample ? 'Sample data, ' : ''}{clock(now)}</p>
+		<p class="stamp">{clock(now)}</p>
 	</header>
 
 	<p class="key">

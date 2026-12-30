@@ -1,5 +1,7 @@
 /** The files the collector publishes and the site reads. See src/collector/. */
 
+import type { AdvicePages } from '$lib/monitor/advice';
+
 /** latest.json: the last 24 hours of the world's news, from every outlet GDELT reads. */
 export interface Latest {
 	/** When the newest news file was published, in ms */
@@ -75,7 +77,20 @@ export interface Events {
 }
 
 export type SignalName =
-	'fires' | 'aircraft' | 'shipping' | 'advice' | 'sanctions' | 'deaths' | 'outages';
+	| 'fires'
+	| 'aircraft'
+	| 'shipping'
+	| 'advice'
+	| 'sanctions'
+	| 'deaths'
+	| 'outages'
+	| 'ukAdvice'
+	| 'facts';
+
+export type FactKey =
+	'population' | 'gdp' | 'growth' | 'inflation' | 'military' | 'militaryShare' | 'refugees';
+/** World Bank figures by country, each with the year it describes */
+export type Facts = Record<string, Partial<Record<FactKey, [number, number]>>>;
 
 /** signals.json: what satellites, ships, aircraft, governments and researchers show. */
 export interface Signals {
@@ -90,6 +105,9 @@ export interface Signals {
 	deaths: Deaths | null;
 	/** Null without a Cloudflare token */
 	outages: Outage[] | null;
+	/** UK government advice by country. Missing in files from before it was collected. */
+	ukAdvice?: AdvicePages;
+	facts?: Facts;
 }
 
 export interface Fires {

@@ -2,22 +2,8 @@
 	import { onMount } from 'svelte';
 	import { Panel, Icon } from '$lib/components/common';
 	import { getIconNodes, type IconName } from '$lib/config/icons';
-	import {
-		HOTSPOTS,
-		CHOKEPOINTS,
-		CABLE_LANDINGS,
-		NUCLEAR_SITES,
-		MILITARY_BASES,
-		OCEANS,
-		SANCTIONED_COUNTRY_IDS,
-		THREAT_COLORS,
-		WEATHER_CODES,
-		getNewsCoordinates,
-		type Hotspot,
-		type WeatherCondition
-	} from '$lib/config/map';
+	import { OCEANS, THREAT_COLORS, getNewsCoordinates } from '$lib/config/map';
 	import { fetchConflictEventsFromGDELT, type GdeltConflictEvent } from '$lib/api/gdelt-conflicts';
-	import { CACHE_TTLS } from '$lib/config/api';
 	import type { CustomMonitor, NewsItem } from '$lib/types';
 	import { getCountryName } from '$lib/config/countries';
 	import { timeAgo } from '$lib/utils';
@@ -202,11 +188,9 @@
 
 	let mapContainer: HTMLDivElement;
 	// Layer visibility toggles
-	type LayerKey = 'events' | 'hotspots' | 'infra' | 'news';
+	type LayerKey = 'events' | 'news';
 	let layers = $state<Record<LayerKey, boolean>>({
 		events: true,
-		hotspots: true,
-		infra: true,
 		news: true
 	});
 
@@ -223,20 +207,6 @@
 			title: 'Conflict regions from live GDELT coverage',
 			icon: 'swords',
 			color: THREAT_COLORS.critical
-		},
-		{
-			key: 'hotspots',
-			label: 'Hotspots',
-			title: 'Geopolitical hotspots',
-			icon: 'crosshair',
-			color: THREAT_COLORS.high
-		},
-		{
-			key: 'infra',
-			label: 'Strategic',
-			title: 'Chokepoints, nuclear sites and military bases',
-			icon: 'anchor',
-			color: '#2bb8ff'
 		},
 		{
 			key: 'news',
@@ -274,7 +244,6 @@
 
 	// Declutter the map when zoomed out: only the most important markers show at low zoom
 	const ZOOM_THRESHOLDS = {
-		showAllHotspots: 1.8, // Below this only critical/high hotspots are drawn
 		showAllConflicts: 1.8, // Below this only elevated-or-worse conflict regions are drawn
 		showSmallClusters: 1.5, // Below this single-item news clusters are hidden
 		showLabels: 2.2 // Text labels next to markers
@@ -297,75 +266,8 @@
 
 	// Detailed info modal state
 	let selectedGdeltConflict = $state<GdeltConflictEvent | null>(null);
-	let selectedHotspot = $state<(typeof HOTSPOTS)[0] | null>(null);
 	let selectedNewsCluster = $state<NewsCluster | null>(null);
 	let showDetailModal = $state(false);
-
-	// Data cache for tooltips with TTL support
-	interface CacheEntry<T> {
-		data: T;
-		timestamp: number;
-	}
-	const dataCache: Record<string, CacheEntry<unknown>> = {};
-
-	function getCachedData<T>(key: string): T | null {
-		const entry = dataCache[key] as CacheEntry<T> | undefined;
-		if (!entry) return null;
-		// Check if cache entry has expired
-		if (Date.now() - entry.timestamp > CACHE_TTLS.weather) {
-			delete dataCache[key];
-			return null;
-		}
-		return entry.data;
-	}
-
-	function setCachedData<T>(key: string, data: T): void {
-		dataCache[key] = { data, timestamp: Date.now() };
-	}
-
-	// Get local time at longitude
-	function getLocalTime(lon: number): string {
-		const now = new Date();
-		const utcHours = now.getUTCHours();
-		const utcMinutes = now.getUTCMinutes();
-		const offsetHours = Math.round(lon / 15);
-		let localHours = (utcHours + offsetHours + 24) % 24;
-		return `${localHours.toString().padStart(2, '0')}:${utcMinutes.toString().padStart(2, '0')}`;
-	}
-
-	// Weather result type
-	interface WeatherResult {
-		temp: number | null;
-		wind: number | null;
-		condition: WeatherCondition | null;
-	}
-
-	// Fetch weather from Open-Meteo with TTL-based caching
-	async function getWeather(lat: number, lon: number): Promise<WeatherResult | null> {
-		const key = `weather_${lat}_${lon}`;
-		const cached = getCachedData<WeatherResult>(key);
-		if (cached) return cached;
-
-		try {
-			const res = await fetch(
-				`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m`
-			);
-			const data = await res.json();
-			const temp = data.current?.temperature_2m;
-			const tempF = typeof temp === 'number' ? Math.round((temp * 9) / 5 + 32) : null;
-			const wind = data.current?.wind_speed_10m;
-			const code = data.current?.weather_code;
-			const result: WeatherResult = {
-				temp: tempF,
-				wind: typeof wind === 'number' ? Math.round(wind) : null,
-				condition: WEATHER_CODES[code] ?? null
-			};
-			setCachedData(key, result);
-			return result;
-		} catch {
-			return null;
-		}
-	}
 
 	// Enable zoom/pan behavior on the map
 	function enableZoom(): void {
@@ -446,15 +348,6 @@
 	// Show detailed GDELT conflict information modal
 	function showGdeltConflictDetails(conflict: GdeltConflictEvent): void {
 		selectedGdeltConflict = conflict;
-		selectedHotspot = null;
-		selectedNewsCluster = null;
-		showDetailModal = true;
-		hideTooltip();
-	}
-
-	// Show detailed hotspot information modal
-	function showHotspotDetails(hotspot: (typeof HOTSPOTS)[0]): void {
-		selectedHotspot = hotspot;
 		selectedNewsCluster = null;
 		showDetailModal = true;
 		hideTooltip();
@@ -463,7 +356,6 @@
 	// Show detailed news cluster information modal
 	function showNewsClusterDetails(cluster: NewsCluster): void {
 		selectedNewsCluster = cluster;
-		selectedHotspot = null;
 		showDetailModal = true;
 		hideTooltip();
 	}
@@ -472,38 +364,7 @@
 	function closeDetailModal(): void {
 		showDetailModal = false;
 		selectedGdeltConflict = null;
-		selectedHotspot = null;
 		selectedNewsCluster = null;
-	}
-
-	// Hotspot tooltip: description, local time, then current weather once it arrives
-	async function showEnhancedTooltip(
-		event: MouseEvent,
-		name: string,
-		lat: number,
-		lon: number,
-		desc: string | undefined,
-		color: string,
-		level: Hotspot['level']
-	): Promise<void> {
-		const lines: TooltipLine[] = [{ text: `${SEVERITY_LABELS[level]} threat level` }];
-		if (desc) lines.push({ text: desc });
-		lines.push({ text: `Local time ${getLocalTime(lon)}`, icon: 'clock' });
-		showTooltip(event, name, color, lines, 'crosshair');
-
-		const weather = await getWeather(lat, lon);
-		const current = tooltipContent;
-		if (!weather || !tooltipVisible || !current || current.title !== name) return;
-		const details = [
-			weather.condition?.label,
-			weather.temp !== null ? `${weather.temp}°F` : null,
-			weather.wind !== null ? `${weather.wind} mph wind` : null
-		].filter(Boolean);
-		if (details.length === 0) return;
-		tooltipContent = {
-			...current,
-			lines: [...lines, { text: details.join(' · '), icon: weather.condition?.icon ?? 'cloud' }]
-		};
 	}
 
 	// Initialize map
@@ -581,12 +442,8 @@
 				.append('path')
 				.attr('class', 'country')
 				.attr('d', path as unknown as string)
-				.attr('fill', (d: GeoJSON.Feature) =>
-					SANCTIONED_COUNTRY_IDS.includes(+(d.id || 0)) ? '#2a1a1a' : '#0f3028'
-				)
-				.attr('stroke', (d: GeoJSON.Feature) =>
-					SANCTIONED_COUNTRY_IDS.includes(+(d.id || 0)) ? '#4a2020' : '#1a5040'
-				)
+				.attr('fill', '#0f3028')
+				.attr('stroke', '#1a5040')
 				.attr('stroke-width', 0.5)
 				.on('mouseenter', (event: MouseEvent, d: GeoJSON.Feature) => {
 					const countryName = getCountryName(+(d.id || 0));
@@ -663,20 +520,6 @@
 		tension: { label: 'Rising tension', icon: 'triangle-alert' },
 		development: { label: 'Developing story', icon: 'map-pin' }
 	};
-
-	interface InfraLayer {
-		kind: string;
-		icon: IconName;
-		color: string;
-		items: Array<{ name: string; lat: number; lon: number; desc?: string }>;
-	}
-
-	const INFRA_LAYERS: InfraLayer[] = [
-		{ kind: 'Maritime chokepoint', icon: 'anchor', color: '#2bb8ff', items: CHOKEPOINTS },
-		{ kind: 'Undersea cable landing', icon: 'cable', color: '#b36bff', items: CABLE_LANDINGS },
-		{ kind: 'Nuclear site', icon: 'radiation', color: '#ffe033', items: NUCLEAR_SITES },
-		{ kind: 'Military base', icon: 'shield', color: '#ff5ccf', items: MILITARY_BASES }
-	];
 
 	function project(lon: number, lat: number): [number, number] | null {
 		const point = projection?.([lon, lat]);
@@ -838,78 +681,6 @@
 							.on('mouseleave', hideTooltip);
 					}
 				});
-			}
-		}
-
-		// Static geopolitical hotspots; only the most severe at the lowest zoom
-		if (layers.hotspots) {
-			const showAllHotspots = currentZoomScale >= ZOOM_THRESHOLDS.showAllHotspots;
-			for (const h of HOTSPOTS) {
-				if (!showAllHotspots && SEVERITY_RANK[h.level] < SEVERITY_RANK.high) continue;
-				const position = project(h.lon, h.lat);
-				if (!position) continue;
-				const color = THREAT_COLORS[h.level];
-				plans.push({
-					priority: 2,
-					x: position[0],
-					y: position[1],
-					radius: 6.5,
-					draw: () => {
-						appendMarker({
-							x: position[0],
-							y: position[1],
-							icon: 'crosshair',
-							color,
-							radius: 6.5,
-							pulse: SEVERITY_RANK[h.level] >= SEVERITY_RANK.high,
-							className: 'hotspot-marker',
-							label: showLabels ? h.name : undefined
-						})
-							.on('click', (event: MouseEvent) => {
-								event.stopPropagation();
-								showHotspotDetails(h);
-							})
-							.on('mouseenter', (event: MouseEvent) =>
-								showEnhancedTooltip(event, h.name, h.lat, h.lon, h.desc, color, h.level)
-							)
-							.on('mousemove', moveTooltip)
-							.on('mouseleave', hideTooltip);
-					}
-				});
-			}
-		}
-
-		// Infrastructure: chokepoints, cable landings, nuclear sites, military bases
-		if (layers.infra) {
-			for (const layer of INFRA_LAYERS) {
-				for (const item of layer.items) {
-					const position = project(item.lon, item.lat);
-					if (!position) continue;
-					plans.push({
-						priority: 1,
-						x: position[0],
-						y: position[1],
-						radius: 6.5,
-						draw: () => {
-							const lines: TooltipLine[] = [{ text: layer.kind, icon: layer.icon }];
-							if (item.desc) lines.push({ text: item.desc });
-							appendMarker({
-								x: position[0],
-								y: position[1],
-								icon: layer.icon,
-								color: layer.color,
-								radius: 6.5,
-								className: 'infra-marker',
-								label: showLabels ? item.name : undefined
-							})
-								.on('mouseenter click', (event: MouseEvent) =>
-									showTooltip(event, item.name, layer.color, lines, layer.icon)
-								)
-								.on('mousemove', moveTooltip)
-								.on('mouseleave', hideTooltip);
-						}
-					});
-				}
 			}
 		}
 
@@ -1122,16 +893,6 @@
 		};
 	});
 
-	// Nearby headlines for the selected hotspot
-	const hotspotNews = $derived.by<GeoNews[]>(() => {
-		const h = selectedHotspot;
-		if (!h) return [];
-		return geoNews
-			.filter((n) => haversineDistance(h.lat, h.lon, n.lat, n.lon) < 600)
-			.sort((a, b) => Number(b.isAlert) - Number(a.isAlert) || b.timestamp - a.timestamp)
-			.slice(0, 6);
-	});
-
 	// Level shown in the cluster modal header
 	const selectedClusterColor = $derived(
 		selectedNewsCluster ? getClusterColor(selectedNewsCluster) : ''
@@ -1142,7 +903,7 @@
 
 <Panel id="map" title="World Map" {error}>
 	<div class="map-container" bind:this={mapContainer}>
-		<svg class="map-svg" role="img" aria-label="World map of conflicts, hotspots and news"></svg>
+		<svg class="map-svg" role="img" aria-label="World map of conflicts and news"></svg>
 		{#if tooltipVisible && tooltipContent}
 			<div
 				class="map-tooltip"
@@ -1379,69 +1140,6 @@
 								rel="noopener noreferrer">GDELT Project</a
 							>
 						</p>
-					</div>
-				</div>
-			{:else if selectedHotspot}
-				<div class="modal-header" style="border-color: {THREAT_COLORS[selectedHotspot.level]}">
-					<div class="modal-icon" style="background: {THREAT_COLORS[selectedHotspot.level]}">
-						<Icon name="crosshair" size={22} />
-					</div>
-					<div class="modal-title-group">
-						<h3 class="modal-title">{selectedHotspot.name}</h3>
-						<div class="modal-badges">
-							<span class="badge badge-{selectedHotspot.level}"
-								>{selectedHotspot.level.toUpperCase()}</span
-							>
-						</div>
-					</div>
-				</div>
-
-				<div class="modal-body">
-					{#if selectedHotspot.desc}
-						<div class="info-section">
-							<h4>Information</h4>
-							<p>{selectedHotspot.desc}</p>
-						</div>
-					{/if}
-
-					<div class="info-grid">
-						<div class="info-item">
-							<div class="info-label">Location</div>
-							<div class="info-value">
-								{selectedHotspot.lat.toFixed(2)}°, {selectedHotspot.lon.toFixed(2)}°
-							</div>
-						</div>
-						<div class="info-item">
-							<div class="info-label">Threat Level</div>
-							<div class="info-value">{SEVERITY_LABELS[selectedHotspot.level]}</div>
-						</div>
-					</div>
-
-					<div class="info-section">
-						<h4>Nearby Headlines</h4>
-						{#if hotspotNews.length > 0}
-							<div class="news-list">
-								{#each hotspotNews as item}
-									<a
-										href={item.link}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="news-item-card"
-									>
-										<div class="news-item-header">
-											<span class="news-icon">
-												<Icon name={item.isAlert ? 'triangle-alert' : 'newspaper'} size={12} />
-											</span>
-											<span class="news-source">{item.source}</span>
-											<span class="news-time">{timeAgo(item.timestamp)}</span>
-										</div>
-										<div class="news-item-title">{item.title}</div>
-									</a>
-								{/each}
-							</div>
-						{:else}
-							<p class="no-source">No recent headlines mention this area.</p>
-						{/if}
 					</div>
 				</div>
 			{:else if selectedNewsCluster}

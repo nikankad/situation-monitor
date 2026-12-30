@@ -3,12 +3,13 @@
 	Answers "do I need to look up?" The whole screen changes color with the busiest topic.
 -->
 <script lang="ts">
-	import { clock, count, formatChange, topicRows } from '$lib/monitor/derive';
+	import { clock, count, formatChange } from '$lib/monitor/derive';
+	import { topicRows } from '$lib/monitor/trends';
 	import type { DesignProps } from '$lib/monitor/types';
 
-	let { news, markets, now, history, sample = false }: DesignProps = $props();
+	let { news, markets, now }: DesignProps = $props();
 
-	const topics = $derived(topicRows(news, now, history));
+	const topics = $derived(topicRows(news, now));
 	const lead = $derived([...topics].sort((a, b) => b.pace - a.pace)[0]);
 	const others = $derived(topics.filter((t) => t.id !== lead?.id).slice(0, 5));
 
@@ -29,7 +30,6 @@
 <div class="wall {level}">
 	<header>
 		<p class="level">{LEVEL_TEXT[level]}</p>
-		<p>{sample ? 'Sample data' : ''}</p>
 		<p class="time">{clock(now)}</p>
 	</header>
 
@@ -38,7 +38,7 @@
 			<p class="number">{count(lead.recent)}</p>
 			<div>
 				<h1>{lead.name}</h1>
-				<p class="compare">{lead.unit} in 6 hours, {count(lead.previous)} in the 6 before</p>
+				<p class="compare">headlines in 6 hours, {count(lead.previous)} in the 6 before</p>
 				{#if lead.items[0]}<p class="headline">{lead.items[0].title}</p>{/if}
 			</div>
 		</main>

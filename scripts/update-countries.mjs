@@ -1,10 +1,10 @@
 /**
- * Saves the slow-changing country data the monitor ships with:
- *   src/lib/monitor/data/countries.json  codes, location and World Bank figures
- *   src/lib/monitor/data/advice.json     UK travel advice levels
+ * Saves where each country is, which the maps and lists need before anything has loaded:
+ *   src/lib/monitor/data/countries.json  codes, capital, location and region
+ *
+ * Only places belong here. Figures that change are read by the collector.
  *
  * Run with: node scripts/update-countries.mjs
- * The site itself fetches any travel advice that changed after this snapshot.
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -13,16 +13,6 @@ import iso from 'i18n-iso-countries';
 const OUT = new URL('../src/lib/monitor/data/', import.meta.url);
 const NAMES = readFileSync(new URL('../src/lib/monitor/names.ts', import.meta.url), 'utf8');
 const codes = [...NAMES.matchAll(/^\t([A-Z]{3}): /gm)].map((m) => m[1]);
-
-const INDICATORS = {
-	population: 'SP.POP.TOTL',
-	gdp: 'NY.GDP.MKTP.CD',
-	growth: 'NY.GDP.MKTP.KD.ZG',
-	inflation: 'FP.CPI.TOTL.ZG',
-	military: 'MS.MIL.XPND.CD',
-	militaryShare: 'MS.MIL.XPND.GD.ZS',
-	refugees: 'SM.POP.RHCR.EO'
-};
 
 /** Fills or corrects World Bank entries. Coordinates are the capital's. */
 const EXTRA = {
@@ -48,23 +38,6 @@ async function json(url) {
 async function countries() {
 	const [, list] = await json('https://api.worldbank.org/v2/country?format=json&per_page=400');
 	const bank = new Map(list.map((c) => [c.id, c]));
-	const facts = {};
-	for (const [key, id] of Object.entries(INDICATORS)) {
-		try {
-			const [, rows] = await json(
-				`https://api.worldbank.org/v2/country/all/indicator/${id}?format=json&per_page=400&mrnev=1`
-			);
-			for (const row of rows ?? []) {
-				(facts[row.countryiso3code] ??= {})[key] = [
-					Number(row.value.toPrecision(4)),
-					Number(row.date)
-				];
-			}
-			console.log(key, rows?.length ?? 0);
-		} catch (error) {
-			console.log(`${key} skipped: ${error.message}`);
-		}
-	}
 	return codes.map((code) => {
 		const b = bank.get(code);
 		const place = {
@@ -76,47 +49,9 @@ async function countries() {
 		};
 		if (!place.lat) throw new Error(`No location for ${code}`);
 		const numeric = code === 'XKX' ? null : Number(iso.alpha3ToNumeric(code));
-		return { code, numeric, ...place, facts: facts[code] ?? {} };
+		return { code, numeric, ...place };
 	});
 }
 
-/** Travel advice names that differ from names.ts */
-const ADVICE_CODES = { congo: 'COG', 'cote-d-ivoire': 'CIV', georgia: 'GEO', myanmar: 'MMR' };
-
-/** Country code for a travel advice page, or undefined for small territories the monitor skips. */
-function codeFor({ name, slug }) {
-	if (ADVICE_CODES[slug]) return ADVICE_CODES[slug];
-	const plain = name.replace(/^The /, '');
-	return [...NAMES.matchAll(/^\t([A-Z]{3}): ['"](.*)['"],?$/gm)].find((m) =>
-		m[2].split('|').includes(plain)
-	)?.[1];
-}
-
-async function advice() {
-	const index = await json('https://www.gov.uk/api/content/foreign-travel-advice');
-	const pages = index.links.children;
-	const levels = {};
-	const queue = [...pages];
-	await Promise.all(
-		Array.from({ length: 4 }, async () => {
-			for (let page; (page = queue.shift());) {
-				const { details } = await json(page.api_url);
-				const code = codeFor(details.country);
-				if (code) levels[code] = { slug: details.country.slug, status: details.alert_status };
-			}
-		})
-	);
-	const taken = pages
-		.map((p) => p.public_updated_at)
-		.sort()
-		.at(-1);
-	return { taken, levels: Object.fromEntries(Object.entries(levels).sort()) };
-}
-
 mkdirSync(OUT, { recursive: true });
-const save = (name, data) =>
-	writeFileSync(new URL(name, OUT), JSON.stringify(data, null, '\t') + '\n');
-await Promise.all([
-	countries().then((data) => save('countries.json', data)),
-	advice().then((data) => save('advice.json', data))
-]);
+writeFileSync(new URL('countries.json', OUT), JSON.stringify(await countries(), null, '\t') + '\n');

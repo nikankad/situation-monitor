@@ -5,16 +5,7 @@
 		"capital": "Kabul",
 		"lat": 34.5228,
 		"lon": 69.1761,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [43840000, 2025],
-			"gdp": [17780000000, 2024],
-			"growth": [1.873, 2024],
-			"inflation": [-6.601, 2024],
-			"military": [278300000, 2021],
-			"militaryShare": [1.828, 2021],
-			"refugees": [2672000, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "ALB",
@@ -22,16 +13,7 @@
 		"capital": "Tirane",
 		"lat": 41.3317,
 		"lon": 19.8172,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [2350000, 2025],
-			"gdp": [30510000000, 2025],
-			"growth": [3.66, 2025],
-			"inflation": [2.146, 2025],
-			"military": [623600000, 2025],
-			"militaryShare": [2.033, 2025],
-			"refugees": [21450, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "DZA",
@@ -39,16 +21,7 @@
 		"capital": "Algiers",
 		"lat": 36.7397,
 		"lon": 3.05097,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [47440000, 2025],
-			"gdp": [287000000000, 2025],
-			"growth": [3.816, 2025],
-			"inflation": [1.418, 2025],
-			"military": [25440000000, 2025],
-			"militaryShare": [8.831, 2025],
-			"refugees": [9174, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "AND",
@@ -56,13 +29,7 @@
 		"capital": "Andorra la Vella",
 		"lat": 42.5075,
 		"lon": 1.5218,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [82900, 2025],
-			"gdp": [4572000000, 2025],
-			"growth": [3.868, 2025],
-			"refugees": [5, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "AGO",
@@ -70,16 +37,7 @@
 		"capital": "Luanda",
 		"lat": -8.81155,
 		"lon": 13.242,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [39040000, 2025],
-			"gdp": [121300000000, 2025],
-			"growth": [3.134, 2025],
-			"inflation": [20.16, 2025],
-			"military": [1459000000, 2025],
-			"militaryShare": [1.397, 2025],
-			"refugees": [13430, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "ATG",
@@ -87,14 +45,7 @@
 		"capital": "Saint John's",
 		"lat": 17.1175,
 		"lon": -61.8456,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [94210, 2025],
-			"gdp": [2249000000, 2025],
-			"growth": [2.075, 2025],
-			"inflation": [1.369, 2025],
-			"refugees": [97, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "ARG",
@@ -102,16 +53,7 @@
 		"capital": "Buenos Aires",
 		"lat": -34.6118,
 		"lon": -58.4173,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [45850000, 2025],
-			"gdp": [685200000000, 2025],
-			"growth": [4.483, 2025],
-			"inflation": [219.9, 2024],
-			"military": [3876000000, 2025],
-			"militaryShare": [0.5632, 2025],
-			"refugees": [542, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "ARM",
@@ -119,16 +61,7 @@
 		"capital": "Yerevan",
 		"lat": 40.1596,
 		"lon": 44.509,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [3087000, 2025],
-			"gdp": [29310000000, 2025],
-			"growth": [7.1, 2025],
-			"inflation": [3.307, 2025],
-			"military": [1725000000, 2025],
-			"militaryShare": [6.094, 2025],
-			"refugees": [15580, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "AUS",
@@ -136,16 +69,7 @@
 		"capital": "Canberra",
 		"lat": -35.282,
 		"lon": 149.129,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [27610000, 2025],
-			"gdp": [1805000000000, 2025],
-			"growth": [1.58, 2025],
-			"inflation": [2.874, 2025],
-			"military": [35330000000, 2025],
-			"militaryShare": [1.918, 2025],
-			"refugees": [41, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "AUT",
@@ -153,16 +77,7 @@
 		"capital": "Vienna",
 		"lat": 48.2201,
 		"lon": 16.3798,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [9207000, 2025],
-			"gdp": [585600000000, 2025],
-			"growth": [0.6671, 2025],
-			"inflation": [3.527, 2025],
-			"military": [6353000000, 2025],
-			"militaryShare": [1.101, 2025],
-			"refugees": [33, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "AZE",
@@ -170,16 +85,7 @@
 		"capital": "Baku",
 		"lat": 40.3834,
 		"lon": 49.8932,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [10240000, 2025],
-			"gdp": [75940000000, 2025],
-			"growth": [1.45, 2025],
-			"inflation": [5.622, 2025],
-			"military": [4939000000, 2025],
-			"militaryShare": [6.466, 2025],
-			"refugees": [131000, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "BHS",
@@ -187,14 +93,7 @@
 		"capital": "Nassau",
 		"lat": 25.0661,
 		"lon": -77.339,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [403000, 2025],
-			"gdp": [17220000000, 2025],
-			"growth": [3.801, 2025],
-			"inflation": [1.109, 2025],
-			"refugees": [1598, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "BHR",
@@ -202,16 +101,7 @@
 		"capital": "Manama",
 		"lat": 26.1921,
 		"lon": 50.5354,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [1603000, 2025],
-			"gdp": [48970000000, 2025],
-			"growth": [3.481, 2025],
-			"inflation": [-0.1377, 2025],
-			"military": [1468000000, 2025],
-			"militaryShare": [3.105, 2025],
-			"refugees": [267, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "BGD",
@@ -219,16 +109,7 @@
 		"capital": "Dhaka",
 		"lat": 23.7055,
 		"lon": 90.4113,
-		"region": "South Asia",
-		"facts": {
-			"population": [175700000, 2025],
-			"gdp": [456300000000, 2025],
-			"growth": [3.49, 2025],
-			"inflation": [8.769, 2025],
-			"military": [3827000000, 2025],
-			"militaryShare": [0.8106, 2025],
-			"refugees": [31860, 2025]
-		}
+		"region": "South Asia"
 	},
 	{
 		"code": "BRB",
@@ -236,14 +117,7 @@
 		"capital": "Bridgetown",
 		"lat": 13.0935,
 		"lon": -59.6105,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [282600, 2025],
-			"gdp": [8017000000, 2025],
-			"growth": [2.746, 2025],
-			"inflation": [0.8466, 2025],
-			"refugees": [577, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "BLR",
@@ -251,16 +125,7 @@
 		"capital": "Minsk",
 		"lat": 53.9678,
 		"lon": 27.5766,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [9083000, 2025],
-			"gdp": [93400000000, 2025],
-			"growth": [1.3, 2025],
-			"inflation": [6.599, 2025],
-			"military": [1939000000, 2025],
-			"militaryShare": [2.397, 2025],
-			"refugees": [19460, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "BEL",
@@ -268,16 +133,7 @@
 		"capital": "Brussels",
 		"lat": 50.8371,
 		"lon": 4.36761,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [11920000, 2025],
-			"gdp": [725500000000, 2025],
-			"growth": [0.9831, 2025],
-			"inflation": [2.466, 2025],
-			"military": [14530000000, 2025],
-			"militaryShare": [2.009, 2025],
-			"refugees": [113, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "BLZ",
@@ -285,16 +141,7 @@
 		"capital": "Belmopan",
 		"lat": 17.2534,
 		"lon": -88.7713,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [422900, 2025],
-			"gdp": [3334000000, 2025],
-			"growth": [2.918, 2025],
-			"inflation": [1.063, 2025],
-			"military": [33320000, 2025],
-			"militaryShare": [0.9957, 2025],
-			"refugees": [108, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "BEN",
@@ -302,16 +149,7 @@
 		"capital": "Porto-Novo",
 		"lat": 6.4779,
 		"lon": 2.6323,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [14810000, 2025],
-			"gdp": [29090000000, 2025],
-			"growth": [8.072, 2025],
-			"inflation": [1.102, 2025],
-			"military": [216900000, 2025],
-			"militaryShare": [0.8901, 2025],
-			"refugees": [1279, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "BTN",
@@ -319,14 +157,7 @@
 		"capital": "Thimphu",
 		"lat": 27.5768,
 		"lon": 89.6177,
-		"region": "South Asia",
-		"facts": {
-			"population": [796700, 2025],
-			"gdp": [3654000000, 2025],
-			"growth": [8.521, 2025],
-			"inflation": [3.555, 2025],
-			"refugees": [7257, 2025]
-		}
+		"region": "South Asia"
 	},
 	{
 		"code": "BOL",
@@ -334,16 +165,7 @@
 		"capital": "La Paz",
 		"lat": -13.9908,
 		"lon": -66.1936,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [12580000, 2025],
-			"gdp": [64770000000, 2025],
-			"growth": [-1.582, 2025],
-			"inflation": [19.52, 2025],
-			"military": [688300000, 2025],
-			"militaryShare": [1.215, 2025],
-			"refugees": [710, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "BIH",
@@ -351,16 +173,7 @@
 		"capital": "Sarajevo",
 		"lat": 43.8607,
 		"lon": 18.4214,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [3140000, 2025],
-			"gdp": [33510000000, 2025],
-			"growth": [2.429, 2025],
-			"inflation": [3.978, 2025],
-			"military": [231400000, 2025],
-			"militaryShare": [0.7283, 2025],
-			"refugees": [24650, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "BWA",
@@ -368,16 +181,7 @@
 		"capital": "Gaborone",
 		"lat": -24.6544,
 		"lon": 25.9201,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [2562000, 2025],
-			"gdp": [19930000000, 2025],
-			"growth": [-0.7339, 2025],
-			"inflation": [2.66, 2025],
-			"military": [614400000, 2025],
-			"militaryShare": [3.108, 2025],
-			"refugees": [384, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "BRA",
@@ -385,16 +189,7 @@
 		"capital": "Brasilia",
 		"lat": -15.7801,
 		"lon": -47.9292,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [212800000, 2025],
-			"gdp": [2280000000000, 2025],
-			"growth": [2.286, 2025],
-			"inflation": [5.017, 2025],
-			"military": [23950000000, 2025],
-			"militaryShare": [1.054, 2025],
-			"refugees": [6306, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "BRN",
@@ -402,16 +197,7 @@
 		"capital": "Bandar Seri Begawan",
 		"lat": 4.94199,
 		"lon": 114.946,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [466300, 2025],
-			"gdp": [15000000000, 2025],
-			"growth": [0.984, 2025],
-			"inflation": [-0.303, 2025],
-			"military": [560300000, 2024],
-			"militaryShare": [3.652, 2024],
-			"refugees": [5, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "BGR",
@@ -419,16 +205,7 @@
 		"capital": "Sofia",
 		"lat": 42.7105,
 		"lon": 23.3238,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [6430000, 2025],
-			"gdp": [131400000000, 2025],
-			"growth": [3.017, 2025],
-			"inflation": [4.581, 2025],
-			"military": [2589000000, 2025],
-			"militaryShare": [2.006, 2025],
-			"refugees": [533, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "BFA",
@@ -436,16 +213,7 @@
 		"capital": "Ouagadougou",
 		"lat": 12.3605,
 		"lon": -1.53395,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [24070000, 2025],
-			"gdp": [27630000000, 2025],
-			"growth": [5.295, 2025],
-			"inflation": [-0.5862, 2025],
-			"military": [891600000, 2025],
-			"militaryShare": [3.3, 2025],
-			"refugees": [351200, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "BDI",
@@ -453,16 +221,7 @@
 		"capital": "Bujumbura",
 		"lat": -3.3784,
 		"lon": 29.3639,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [14390000, 2025],
-			"gdp": [3652000000, 2025],
-			"growth": [4.261, 2025],
-			"inflation": [34.13, 2025],
-			"military": [226600000, 2025],
-			"militaryShare": [3.242, 2025],
-			"refugees": [318300, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "CPV",
@@ -470,16 +229,7 @@
 		"capital": "Praia",
 		"lat": 14.9218,
 		"lon": -23.5087,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [527300, 2025],
-			"gdp": [3057000000, 2025],
-			"growth": [6.297, 2025],
-			"inflation": [2.343, 2025],
-			"military": [20080000, 2025],
-			"militaryShare": [0.6575, 2025],
-			"refugees": [15, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "KHM",
@@ -487,16 +237,7 @@
 		"capital": "Phnom Penh",
 		"lat": 11.5556,
 		"lon": 104.874,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [17850000, 2025],
-			"gdp": [51270000000, 2025],
-			"growth": [5.349, 2025],
-			"inflation": [2.351, 2025],
-			"military": [739000000, 2025],
-			"militaryShare": [1.45, 2025],
-			"refugees": [11330, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "CMR",
@@ -504,16 +245,7 @@
 		"capital": "Yaounde",
 		"lat": 3.8721,
 		"lon": 11.5174,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [29880000, 2025],
-			"gdp": [59240000000, 2025],
-			"growth": [3.465, 2025],
-			"inflation": [3.404, 2025],
-			"military": [627500000, 2025],
-			"militaryShare": [1.058, 2025],
-			"refugees": [140400, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "CAN",
@@ -521,16 +253,7 @@
 		"capital": "Ottawa",
 		"lat": 45.4215,
 		"lon": -75.6919,
-		"region": "North America",
-		"facts": {
-			"population": [41650000, 2025],
-			"gdp": [2321000000000, 2025],
-			"growth": [1.853, 2025],
-			"inflation": [2.072, 2025],
-			"military": [37490000000, 2025],
-			"militaryShare": [1.627, 2025],
-			"refugees": [360, 2025]
-		}
+		"region": "North America"
 	},
 	{
 		"code": "CAF",
@@ -538,16 +261,7 @@
 		"capital": "Bangui",
 		"lat": 5.63056,
 		"lon": 21.6407,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [5513000, 2025],
-			"gdp": [4816000000, 2025],
-			"growth": [5.509, 2025],
-			"inflation": [1.005, 2025],
-			"military": [74190000, 2025],
-			"militaryShare": [2.332, 2025],
-			"refugees": [674200, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "TCD",
@@ -555,16 +269,7 @@
 		"capital": "N'Djamena",
 		"lat": 12.1048,
 		"lon": 15.0445,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [21000000, 2025],
-			"gdp": [21470000000, 2025],
-			"growth": [5.91, 2025],
-			"inflation": [-3.912, 2025],
-			"military": [648800000, 2025],
-			"militaryShare": [3.185, 2025],
-			"refugees": [15280, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "CHL",
@@ -572,16 +277,7 @@
 		"capital": "Santiago",
 		"lat": -33.475,
 		"lon": -70.6475,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [19860000, 2025],
-			"gdp": [357400000000, 2025],
-			"growth": [2.459, 2025],
-			"inflation": [4.213, 2025],
-			"military": [5328000000, 2025],
-			"militaryShare": [1.52, 2025],
-			"refugees": [5358, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "CHN",
@@ -589,16 +285,7 @@
 		"capital": "Beijing",
 		"lat": 40.0495,
 		"lon": 116.286,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [1407000000, 2025],
-			"gdp": [19500000000000, 2025],
-			"growth": [4.96, 2025],
-			"inflation": [0.05956, 2025],
-			"military": [335500000000, 2025],
-			"militaryShare": [1.725, 2025],
-			"refugees": [154000, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "COL",
@@ -606,16 +293,7 @@
 		"capital": "Bogota",
 		"lat": 4.60987,
 		"lon": -74.082,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [53430000, 2025],
-			"gdp": [457100000000, 2025],
-			"growth": [2.57, 2025],
-			"inflation": [5.142, 2025],
-			"military": [14500000000, 2025],
-			"militaryShare": [3.202, 2025],
-			"refugees": [79670, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "COM",
@@ -623,14 +301,7 @@
 		"capital": "Moroni",
 		"lat": -11.6986,
 		"lon": 43.2418,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [882800, 2025],
-			"gdp": [1796000000, 2025],
-			"growth": [3.7, 2025],
-			"inflation": [3.249, 2025],
-			"refugees": [2338, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "COG",
@@ -638,16 +309,7 @@
 		"capital": "Brazzaville",
 		"lat": -4.2767,
 		"lon": 15.2662,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [6484000, 2025],
-			"gdp": [16310000000, 2025],
-			"growth": [3.083, 2025],
-			"inflation": [2.401, 2025],
-			"military": [204900000, 2025],
-			"militaryShare": [1.309, 2025],
-			"refugees": [13130, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "COD",
@@ -655,16 +317,7 @@
 		"capital": "Kinshasa",
 		"lat": -4.325,
 		"lon": 15.3222,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [112800000, 2025],
-			"gdp": [92830000000, 2025],
-			"growth": [5.711, 2025],
-			"inflation": [2.886, 2016],
-			"military": [1225000000, 2025],
-			"militaryShare": [1.375, 2025],
-			"refugees": [1176000, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "CRI",
@@ -672,16 +325,7 @@
 		"capital": "San Jose",
 		"lat": 9.63701,
 		"lon": -84.0089,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [5153000, 2025],
-			"gdp": [102900000000, 2025],
-			"growth": [4.56, 2025],
-			"inflation": [-0.07367, 2025],
-			"military": [0, 2025],
-			"militaryShare": [0, 2025],
-			"refugees": [367, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "CIV",
@@ -689,16 +333,7 @@
 		"capital": "Yamoussoukro",
 		"lat": 5.332,
 		"lon": -4.0305,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [32710000, 2025],
-			"gdp": [99770000000, 2025],
-			"growth": [6.5, 2025],
-			"inflation": [0.125, 2025],
-			"military": [759400000, 2025],
-			"militaryShare": [0.7749, 2025],
-			"refugees": [32510, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "HRV",
@@ -706,16 +341,7 @@
 		"capital": "Zagreb",
 		"lat": 45.8069,
 		"lon": 15.9614,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [3875000, 2025],
-			"gdp": [106200000000, 2025],
-			"growth": [3.538, 2025],
-			"inflation": [3.692, 2025],
-			"military": [2102000000, 2025],
-			"militaryShare": [2.019, 2025],
-			"refugees": [17210, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "CUB",
@@ -723,15 +349,7 @@
 		"capital": "Havana",
 		"lat": 23.1333,
 		"lon": -82.3667,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [10940000, 2025],
-			"gdp": [107400000000, 2020],
-			"growth": [-1.062, 2024],
-			"military": [128600000, 2018],
-			"militaryShare": [2.876, 2018],
-			"refugees": [29400, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "CYP",
@@ -739,16 +357,7 @@
 		"capital": "Nicosia",
 		"lat": 35.1676,
 		"lon": 33.3736,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [1371000, 2025],
-			"gdp": [43290000000, 2025],
-			"growth": [4.786, 2025],
-			"inflation": [0.1265, 2025],
-			"military": [663300000, 2025],
-			"militaryShare": [1.605, 2025],
-			"refugees": [15, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "CZE",
@@ -756,16 +365,7 @@
 		"capital": "Prague",
 		"lat": 50.0878,
 		"lon": 14.4205,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [10910000, 2025],
-			"gdp": [391000000000, 2025],
-			"growth": [2.58, 2025],
-			"inflation": [2.46, 2025],
-			"military": [7051000000, 2025],
-			"militaryShare": [1.836, 2025],
-			"refugees": [794, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "DNK",
@@ -773,16 +373,7 @@
 		"capital": "Copenhagen",
 		"lat": 55.6763,
 		"lon": 12.5681,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [6009000, 2025],
-			"gdp": [470900000000, 2025],
-			"growth": [3.454, 2025],
-			"inflation": [1.89, 2025],
-			"military": [14950000000, 2025],
-			"militaryShare": [3.253, 2025],
-			"refugees": [21, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "DJI",
@@ -790,16 +381,7 @@
 		"capital": "Djibouti",
 		"lat": 11.5806,
 		"lon": 43.1425,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [1184000, 2025],
-			"gdp": [4489000000, 2025],
-			"growth": [4.851, 2025],
-			"inflation": [-0.3137, 2025],
-			"military": [36270000, 2008],
-			"militaryShare": [2.628, 2008],
-			"refugees": [2223, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "DMA",
@@ -807,14 +389,7 @@
 		"capital": "Roseau",
 		"lat": 15.2976,
 		"lon": -61.39,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [65870, 2025],
-			"gdp": [738200000, 2025],
-			"growth": [3.725, 2025],
-			"inflation": [2.534, 2025],
-			"refugees": [97, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "DOM",
@@ -822,16 +397,7 @@
 		"capital": "Santo Domingo",
 		"lat": 18.479,
 		"lon": -69.8908,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [11520000, 2025],
-			"gdp": [127400000000, 2025],
-			"growth": [2.117, 2025],
-			"inflation": [3.873, 2025],
-			"military": [1037000000, 2025],
-			"militaryShare": [0.8023, 2025],
-			"refugees": [1240, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "ECU",
@@ -839,16 +405,7 @@
 		"capital": "Quito",
 		"lat": -0.229498,
 		"lon": -78.5243,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [18290000, 2025],
-			"gdp": [130300000000, 2025],
-			"growth": [3.726, 2025],
-			"inflation": [0.7105, 2025],
-			"military": [2736000000, 2025],
-			"militaryShare": [2.096, 2025],
-			"refugees": [5723, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "EGY",
@@ -856,16 +413,7 @@
 		"capital": "Cairo",
 		"lat": 30.0982,
 		"lon": 31.2461,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [118400000, 2025],
-			"gdp": [365300000000, 2025],
-			"growth": [4.392, 2025],
-			"inflation": [14.07, 2025],
-			"military": [2502000000, 2025],
-			"militaryShare": [0.6056, 2025],
-			"refugees": [23760, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "SLV",
@@ -873,16 +421,7 @@
 		"capital": "San Salvador",
 		"lat": 13.7034,
 		"lon": -89.2073,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [6366000, 2025],
-			"gdp": [36710000000, 2025],
-			"growth": [3.906, 2025],
-			"inflation": [0.2576, 2025],
-			"military": [490000000, 2025],
-			"militaryShare": [1.339, 2025],
-			"refugees": [68180, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "GNQ",
@@ -890,16 +429,7 @@
 		"capital": "Malabo",
 		"lat": 3.7523,
 		"lon": 8.7741,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [1938000, 2025],
-			"gdp": [12820000000, 2025],
-			"growth": [-5.847, 2025],
-			"inflation": [2.367, 2025],
-			"military": [120700000, 2025],
-			"militaryShare": [0.8976, 2025],
-			"refugees": [424, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "ERI",
@@ -907,15 +437,7 @@
 		"capital": "Asmara",
 		"lat": 15.3315,
 		"lon": 38.9183,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [3607000, 2025],
-			"gdp": [2065000000, 2011],
-			"growth": [8.68, 2011],
-			"military": [181600000, 2003],
-			"militaryShare": [20.87, 2003],
-			"refugees": [554900, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "EST",
@@ -923,16 +445,7 @@
 		"capital": "Tallinn",
 		"lat": 59.4392,
 		"lon": 24.7586,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [1365000, 2025],
-			"gdp": [47320000000, 2025],
-			"growth": [1.282, 2025],
-			"inflation": [4.829, 2025],
-			"military": [1576000000, 2025],
-			"militaryShare": [3.374, 2025],
-			"refugees": [86, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "SWZ",
@@ -940,16 +453,7 @@
 		"capital": "Mbabane",
 		"lat": -26.5225,
 		"lon": 31.4659,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [1256000, 2025],
-			"gdp": [5401000000, 2025],
-			"growth": [4.841, 2025],
-			"inflation": [2.598, 2019],
-			"military": [93360000, 2025],
-			"militaryShare": [1.602, 2025],
-			"refugees": [220, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "ETH",
@@ -957,16 +461,7 @@
 		"capital": "Addis Ababa",
 		"lat": 9.02274,
 		"lon": 38.7468,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [135500000, 2025],
-			"gdp": [126400000000, 2025],
-			"growth": [9.772, 2025],
-			"inflation": [13.23, 2025],
-			"military": [528100000, 2025],
-			"militaryShare": [0.4937, 2025],
-			"refugees": [164200, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "FJI",
@@ -974,16 +469,7 @@
 		"capital": "Suva",
 		"lat": -18.1149,
 		"lon": 178.399,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [933200, 2025],
-			"gdp": [6175000000, 2025],
-			"growth": [2.524, 2025],
-			"inflation": [-1.383, 2025],
-			"military": [81160000, 2025],
-			"militaryShare": [1.33, 2025],
-			"refugees": [343, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "FIN",
@@ -991,16 +477,7 @@
 		"capital": "Helsinki",
 		"lat": 60.1608,
 		"lon": 24.9525,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [5644000, 2025],
-			"gdp": [318400000000, 2025],
-			"growth": [0.8428, 2025],
-			"inflation": [0.3328, 2025],
-			"military": [8082000000, 2025],
-			"militaryShare": [2.571, 2025],
-			"refugees": [5, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "FRA",
@@ -1008,16 +485,7 @@
 		"capital": "Paris",
 		"lat": 48.8566,
 		"lon": 2.35097,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [69000000, 2025],
-			"gdp": [3380000000000, 2025],
-			"growth": [0.8045, 2025],
-			"inflation": [0.9438, 2025],
-			"military": [68010000000, 2025],
-			"militaryShare": [2.027, 2025],
-			"refugees": [166, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "GAB",
@@ -1025,16 +493,7 @@
 		"capital": "Libreville",
 		"lat": 0.38832,
 		"lon": 9.45162,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [2593000, 2025],
-			"gdp": [23750000000, 2025],
-			"growth": [3.232, 2025],
-			"inflation": [1.768, 2025],
-			"military": [356100000, 2025],
-			"militaryShare": [1.662, 2025],
-			"refugees": [984, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "GMB",
@@ -1042,16 +501,7 @@
 		"capital": "Banjul",
 		"lat": 13.4495,
 		"lon": -16.5885,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [2822000, 2025],
-			"gdp": [2802000000, 2025],
-			"growth": [5.732, 2025],
-			"inflation": [11.56, 2024],
-			"military": [14740000, 2025],
-			"militaryShare": [0.5698, 2025],
-			"refugees": [6728, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "GEO",
@@ -1059,16 +509,7 @@
 		"capital": "Tbilisi",
 		"lat": 41.71,
 		"lon": 44.793,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [3936000, 2025],
-			"gdp": [39540000000, 2025],
-			"growth": [8.439, 2025],
-			"inflation": [3.869, 2025],
-			"military": [657900000, 2025],
-			"militaryShare": [1.746, 2025],
-			"refugees": [17300, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "DEU",
@@ -1076,16 +517,7 @@
 		"capital": "Berlin",
 		"lat": 52.5235,
 		"lon": 13.4115,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [83520000, 2025],
-			"gdp": [5118000000000, 2025],
-			"growth": [0.2289, 2025],
-			"inflation": [2.172, 2025],
-			"military": [113600000000, 2025],
-			"militaryShare": [2.269, 2025],
-			"refugees": [327, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "GHA",
@@ -1093,16 +525,7 @@
 		"capital": "Accra",
 		"lat": 5.57045,
 		"lon": -0.20795,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [35060000, 2025],
-			"gdp": [114200000000, 2025],
-			"growth": [5.954, 2025],
-			"inflation": [14.2, 2025],
-			"military": [506700000, 2025],
-			"militaryShare": [0.4768, 2025],
-			"refugees": [16030, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "GRC",
@@ -1110,16 +533,7 @@
 		"capital": "Athens",
 		"lat": 37.9792,
 		"lon": 23.7166,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [10370000, 2025],
-			"gdp": [280600000000, 2025],
-			"growth": [2.073, 2025],
-			"inflation": [2.482, 2025],
-			"military": [8388000000, 2025],
-			"militaryShare": [2.989, 2025],
-			"refugees": [94, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "GRL",
@@ -1127,12 +541,7 @@
 		"capital": "Nuuk",
 		"lat": 64.1836,
 		"lon": -51.7214,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [56830, 2025],
-			"gdp": [3327000000, 2023],
-			"growth": [0.866, 2023]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "GRD",
@@ -1140,14 +549,7 @@
 		"capital": "Saint George's",
 		"lat": 12.0653,
 		"lon": -61.7449,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [117300, 2025],
-			"gdp": [1460000000, 2025],
-			"growth": [5.8, 2025],
-			"inflation": [0.6103, 2025],
-			"refugees": [117, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "GTM",
@@ -1155,16 +557,7 @@
 		"capital": "Guatemala City",
 		"lat": 14.6248,
 		"lon": -90.5328,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [18690000, 2025],
-			"gdp": [123300000000, 2025],
-			"growth": [4.28, 2025],
-			"inflation": [1.488, 2025],
-			"military": [632900000, 2025],
-			"militaryShare": [0.5231, 2025],
-			"refugees": [34990, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "GIN",
@@ -1172,16 +565,7 @@
 		"capital": "Conakry",
 		"lat": 9.51667,
 		"lon": -13.7,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [15100000, 2025],
-			"gdp": [42450000000, 2025],
-			"growth": [7.27, 2025],
-			"inflation": [3.571, 2025],
-			"military": [600500000, 2025],
-			"militaryShare": [2.028, 2025],
-			"refugees": [47690, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "GNB",
@@ -1189,16 +573,7 @@
 		"capital": "Bissau",
 		"lat": 11.8037,
 		"lon": -15.1804,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [2250000, 2025],
-			"gdp": [2525000000, 2025],
-			"growth": [5.739, 2025],
-			"inflation": [0.8749, 2025],
-			"military": [22360000, 2025],
-			"militaryShare": [0.887, 2025],
-			"refugees": [1800, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "GUY",
@@ -1206,16 +581,7 @@
 		"capital": "Georgetown",
 		"lat": 6.80461,
 		"lon": -58.1548,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [836000, 2025],
-			"gdp": [26760000000, 2025],
-			"growth": [19.31, 2025],
-			"inflation": [3.33, 2025],
-			"military": [247600000, 2025],
-			"militaryShare": [0.9914, 2025],
-			"refugees": [342, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "HTI",
@@ -1223,16 +589,7 @@
 		"capital": "Port-au-Prince",
 		"lat": 18.5392,
 		"lon": -72.3288,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [11910000, 2025],
-			"gdp": [32080000000, 2025],
-			"growth": [-2.713, 2025],
-			"inflation": [28.64, 2025],
-			"military": [39140000, 2025],
-			"militaryShare": [0.1212, 2025],
-			"refugees": [180700, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "HND",
@@ -1240,16 +597,7 @@
 		"capital": "Tegucigalpa",
 		"lat": 15.1333,
 		"lon": -87.4667,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [11010000, 2025],
-			"gdp": [39600000000, 2025],
-			"growth": [3.751, 2025],
-			"inflation": [4.597, 2025],
-			"military": [580200000, 2025],
-			"militaryShare": [1.463, 2025],
-			"refugees": [94450, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "HUN",
@@ -1257,16 +605,7 @@
 		"capital": "Budapest",
 		"lat": 47.4984,
 		"lon": 19.0408,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [9514000, 2025],
-			"gdp": [246500000000, 2025],
-			"growth": [0.5095, 2025],
-			"inflation": [4.412, 2025],
-			"military": [5002000000, 2025],
-			"militaryShare": [2.037, 2025],
-			"refugees": [2055, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "ISL",
@@ -1274,16 +613,7 @@
 		"capital": "Reykjavik",
 		"lat": 64.1353,
 		"lon": -21.8952,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [391900, 2025],
-			"gdp": [38470000000, 2025],
-			"growth": [1.086, 2025],
-			"inflation": [4.091, 2025],
-			"military": [0, 2025],
-			"militaryShare": [0, 2025],
-			"refugees": [0, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "IND",
@@ -1291,16 +621,7 @@
 		"capital": "New Delhi",
 		"lat": 28.6353,
 		"lon": 77.225,
-		"region": "South Asia",
-		"facts": {
-			"population": [1464000000, 2025],
-			"gdp": [3909000000000, 2025],
-			"growth": [7.819, 2025],
-			"inflation": [2.399, 2025],
-			"military": [92060000000, 2025],
-			"militaryShare": [2.295, 2025],
-			"refugees": [42610, 2025]
-		}
+		"region": "South Asia"
 	},
 	{
 		"code": "IDN",
@@ -1308,16 +629,7 @@
 		"capital": "Jakarta",
 		"lat": -6.19752,
 		"lon": 106.83,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [285700000, 2025],
-			"gdp": [1446000000000, 2025],
-			"growth": [5.108, 2025],
-			"inflation": [1.913, 2025],
-			"military": [15030000000, 2025],
-			"militaryShare": [1.045, 2025],
-			"refugees": [9215, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "IRN",
@@ -1325,16 +637,7 @@
 		"capital": "Tehran",
 		"lat": 35.6878,
 		"lon": 51.4447,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [92420000, 2025],
-			"gdp": [443200000000, 2025],
-			"growth": [-0.9825, 2025],
-			"inflation": [42.17, 2025],
-			"military": [7396000000, 2025],
-			"militaryShare": [2.092, 2025],
-			"refugees": [157900, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "IRQ",
@@ -1342,16 +645,7 @@
 		"capital": "Baghdad",
 		"lat": 33.3302,
 		"lon": 44.394,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [47020000, 2025],
-			"gdp": [229200000000, 2025],
-			"growth": [-2.156, 2025],
-			"inflation": [0.3035, 2025],
-			"military": [6448000000, 2025],
-			"militaryShare": [2.447, 2025],
-			"refugees": [270700, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "IRL",
@@ -1359,16 +653,7 @@
 		"capital": "Dublin",
 		"lat": 53.3441,
 		"lon": -6.26749,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [5475000, 2025],
-			"gdp": [680700000000, 2025],
-			"growth": [7.97, 2025],
-			"inflation": [2.21, 2025],
-			"military": [1551000000, 2025],
-			"militaryShare": [0.2191, 2025],
-			"refugees": [69, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "ISR",
@@ -1376,16 +661,7 @@
 		"capital": "Jerusalem",
 		"lat": 31.77,
 		"lon": 35.21,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [10120000, 2025],
-			"gdp": [616600000000, 2025],
-			"growth": [3.486, 2025],
-			"inflation": [3.041, 2025],
-			"military": [48280000000, 2025],
-			"militaryShare": [7.809, 2025],
-			"refugees": [1265, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "ITA",
@@ -1393,16 +669,7 @@
 		"capital": "Rome",
 		"lat": 41.8955,
 		"lon": 12.4823,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [58940000, 2025],
-			"gdp": [2559000000000, 2025],
-			"growth": [0.6177, 2025],
-			"inflation": [1.532, 2025],
-			"military": [48140000000, 2025],
-			"militaryShare": [1.889, 2025],
-			"refugees": [266, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "JAM",
@@ -1410,16 +677,7 @@
 		"capital": "Kingston",
 		"lat": 17.9927,
 		"lon": -76.792,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [2837000, 2025],
-			"gdp": [22700000000, 2025],
-			"growth": [0.2, 2025],
-			"inflation": [4.005, 2025],
-			"military": [286600000, 2025],
-			"militaryShare": [1.368, 2025],
-			"refugees": [2642, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "JPN",
@@ -1427,16 +685,7 @@
 		"capital": "Tokyo",
 		"lat": 35.67,
 		"lon": 139.77,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [123400000, 2025],
-			"gdp": [4435000000000, 2025],
-			"growth": [1.193, 2025],
-			"inflation": [3.173, 2025],
-			"military": [62160000000, 2025],
-			"militaryShare": [1.412, 2025],
-			"refugees": [56, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "JOR",
@@ -1444,16 +693,7 @@
 		"capital": "Amman",
 		"lat": 31.9497,
 		"lon": 35.9263,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [11520000, 2025],
-			"gdp": [61610000000, 2025],
-			"growth": [2.827, 2025],
-			"inflation": [1.766, 2025],
-			"military": [2555000000, 2025],
-			"militaryShare": [4.557, 2025],
-			"refugees": [5471, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "KAZ",
@@ -1461,16 +701,7 @@
 		"capital": "Astana",
 		"lat": 51.1879,
 		"lon": 71.4382,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [20840000, 2025],
-			"gdp": [306300000000, 2025],
-			"growth": [6.5, 2025],
-			"inflation": [11.38, 2025],
-			"military": [1309000000, 2025],
-			"militaryShare": [0.4303, 2025],
-			"refugees": [4144, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "KEN",
@@ -1478,16 +709,7 @@
 		"capital": "Nairobi",
 		"lat": -1.27975,
 		"lon": 36.8126,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [57530000, 2025],
-			"gdp": [135900000000, 2025],
-			"growth": [4.633, 2025],
-			"inflation": [4.069, 2025],
-			"military": [1470000000, 2025],
-			"militaryShare": [1.068, 2025],
-			"refugees": [13330, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "PRK",
@@ -1495,12 +717,7 @@
 		"capital": "Pyongyang",
 		"lat": 39.0319,
 		"lon": 125.754,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [26570000, 2025],
-			"military": [1604000000, 2018],
-			"refugees": [263, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "KOR",
@@ -1508,16 +725,7 @@
 		"capital": "Seoul",
 		"lat": 37.5323,
 		"lon": 126.957,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [51680000, 2025],
-			"gdp": [1882000000000, 2025],
-			"growth": [1.139, 2025],
-			"inflation": [2.123, 2025],
-			"military": [47770000000, 2025],
-			"militaryShare": [2.601, 2025],
-			"refugees": [117, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "XKX",
@@ -1525,15 +733,7 @@
 		"capital": "Pristina",
 		"lat": 42.565,
 		"lon": 20.926,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [1584000, 2025],
-			"gdp": [12480000000, 2025],
-			"growth": [3.781, 2025],
-			"inflation": [3.86, 2025],
-			"military": [234500000, 2025],
-			"militaryShare": [1.853, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "KWT",
@@ -1541,16 +741,7 @@
 		"capital": "Kuwait City",
 		"lat": 29.3721,
 		"lon": 47.9824,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [4865000, 2025],
-			"gdp": [157200000000, 2025],
-			"growth": [2.732, 2025],
-			"inflation": [2.362, 2025],
-			"military": [8088000000, 2025],
-			"militaryShare": [4.688, 2025],
-			"refugees": [3369, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "KGZ",
@@ -1558,16 +749,7 @@
 		"capital": "Bishkek",
 		"lat": 42.8851,
 		"lon": 74.6057,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [7343000, 2025],
-			"gdp": [22620000000, 2025],
-			"growth": [11.1, 2025],
-			"inflation": [8.215, 2025],
-			"military": [601100000, 2025],
-			"militaryShare": [2.917, 2025],
-			"refugees": [3337, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "LAO",
@@ -1575,16 +757,7 @@
 		"capital": "Vientiane",
 		"lat": 18.5826,
 		"lon": 102.177,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [7873000, 2025],
-			"gdp": [18300000000, 2025],
-			"growth": [4.829, 2025],
-			"inflation": [7.742, 2025],
-			"military": [22760000, 2013],
-			"militaryShare": [0.1899, 2013],
-			"refugees": [6489, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "LVA",
@@ -1592,16 +765,7 @@
 		"capital": "Riga",
 		"lat": 56.9465,
 		"lon": 24.1048,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [1853000, 2025],
-			"gdp": [49330000000, 2025],
-			"growth": [2.443, 2025],
-			"inflation": [3.746, 2025],
-			"military": [1732000000, 2025],
-			"militaryShare": [3.608, 2025],
-			"refugees": [189, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "LBN",
@@ -1609,16 +773,7 @@
 		"capital": "Beirut",
 		"lat": 33.8872,
 		"lon": 35.5134,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [5849000, 2025],
-			"gdp": [36880000000, 2025],
-			"growth": [4.224, 2025],
-			"inflation": [14.6, 2025],
-			"military": [828300000, 2025],
-			"militaryShare": [2.51, 2025],
-			"refugees": [9568, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "LSO",
@@ -1626,16 +781,7 @@
 		"capital": "Maseru",
 		"lat": -29.5208,
 		"lon": 27.7167,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [2363000, 2025],
-			"gdp": [2519000000, 2025],
-			"growth": [3.874, 2025],
-			"inflation": [4.27, 2025],
-			"military": [39910000, 2025],
-			"militaryShare": [1.629, 2025],
-			"refugees": [27, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "LBR",
@@ -1643,16 +789,7 @@
 		"capital": "Monrovia",
 		"lat": 6.30039,
 		"lon": -10.7957,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [5731000, 2025],
-			"gdp": [5216000000, 2025],
-			"growth": [5.048, 2025],
-			"inflation": [8.316, 2025],
-			"military": [44210000, 2025],
-			"militaryShare": [0.8531, 2025],
-			"refugees": [5117, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "LBY",
@@ -1660,16 +797,7 @@
 		"capital": "Tripoli",
 		"lat": 32.8578,
 		"lon": 13.1072,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [7459000, 2025],
-			"gdp": [44550000000, 2025],
-			"growth": [15.87, 2025],
-			"inflation": [2.126, 2024],
-			"military": [1573000000, 2023],
-			"militaryShare": [3.572, 2023],
-			"refugees": [17160, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "LIE",
@@ -1677,13 +805,7 @@
 		"capital": "Vaduz",
 		"lat": 47.1411,
 		"lon": 9.52148,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [41060, 2025],
-			"gdp": [8906000000, 2024],
-			"growth": [-1.157, 2009],
-			"refugees": [5, 2022]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "LTU",
@@ -1691,16 +813,7 @@
 		"capital": "Vilnius",
 		"lat": 54.6896,
 		"lon": 25.2799,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [2889000, 2025],
-			"gdp": [96180000000, 2025],
-			"growth": [3.003, 2025],
-			"inflation": [3.791, 2025],
-			"military": [2952000000, 2025],
-			"militaryShare": [3.08, 2025],
-			"refugees": [101, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "LUX",
@@ -1708,16 +821,7 @@
 		"capital": "Luxembourg",
 		"lat": 49.61,
 		"lon": 6.1296,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [686500, 2025],
-			"gdp": [101200000000, 2025],
-			"growth": [0.6379, 2025],
-			"inflation": [2.256, 2025],
-			"military": [855400000, 2025],
-			"militaryShare": [0.8511, 2025],
-			"refugees": [20, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "MDG",
@@ -1725,16 +829,7 @@
 		"capital": "Antananarivo",
 		"lat": -20.4667,
 		"lon": 45.7167,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [32740000, 2025],
-			"gdp": [19480000000, 2025],
-			"growth": [3.003, 2025],
-			"inflation": [8.051, 2025],
-			"military": [119700000, 2025],
-			"militaryShare": [0.6189, 2025],
-			"refugees": [637, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "MWI",
@@ -1742,16 +837,7 @@
 		"capital": "Lilongwe",
 		"lat": -13.9899,
 		"lon": 33.7703,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [22220000, 2025],
-			"gdp": [14140000000, 2025],
-			"growth": [2.462, 2025],
-			"inflation": [28.37, 2025],
-			"military": [162800000, 2025],
-			"militaryShare": [1.145, 2025],
-			"refugees": [551, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "MYS",
@@ -1759,16 +845,7 @@
 		"capital": "Kuala Lumpur",
 		"lat": 3.12433,
 		"lon": 101.684,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [35980000, 2025],
-			"gdp": [472700000000, 2025],
-			"growth": [5.151, 2025],
-			"inflation": [1.381, 2025],
-			"military": [4933000000, 2025],
-			"militaryShare": [1.036, 2025],
-			"refugees": [2477, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "MDV",
@@ -1776,14 +853,7 @@
 		"capital": "Male",
 		"lat": 4.1742,
 		"lon": 73.5109,
-		"region": "South Asia",
-		"facts": {
-			"population": [529700, 2025],
-			"gdp": [7742000000, 2025],
-			"growth": [6.317, 2025],
-			"inflation": [4.006, 2025],
-			"refugees": [62, 2025]
-		}
+		"region": "South Asia"
 	},
 	{
 		"code": "MLI",
@@ -1791,16 +861,7 @@
 		"capital": "Bamako",
 		"lat": 13.5667,
 		"lon": -7.50034,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [25200000, 2025],
-			"gdp": [30130000000, 2025],
-			"growth": [5.604, 2025],
-			"inflation": [3.278, 2025],
-			"military": [952900000, 2025],
-			"militaryShare": [3.874, 2025],
-			"refugees": [519700, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "MLT",
@@ -1808,16 +869,7 @@
 		"capital": "Valletta",
 		"lat": 35.9042,
 		"lon": 14.5189,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [581300, 2025],
-			"gdp": [27900000000, 2025],
-			"growth": [4.723, 2025],
-			"inflation": [2.364, 2025],
-			"military": [124700000, 2025],
-			"militaryShare": [0.4488, 2025],
-			"refugees": [11, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "MRT",
@@ -1825,16 +877,7 @@
 		"capital": "Nouakchott",
 		"lat": 18.2367,
 		"lon": -15.9824,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [5315000, 2025],
-			"gdp": [12360000000, 2025],
-			"growth": [3.564, 2025],
-			"inflation": [1.548, 2025],
-			"military": [321800000, 2025],
-			"militaryShare": [2.748, 2025],
-			"refugees": [43910, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "MUS",
@@ -1842,16 +885,7 @@
 		"capital": "Port Louis",
 		"lat": -20.1605,
 		"lon": 57.4977,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [1244000, 2025],
-			"gdp": [17620000000, 2025],
-			"growth": [3.51, 2025],
-			"inflation": [3.674, 2025],
-			"military": [23840000, 2025],
-			"militaryShare": [0.1455, 2025],
-			"refugees": [283, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "MEX",
@@ -1859,16 +893,7 @@
 		"capital": "Mexico City",
 		"lat": 19.427,
 		"lon": -99.1276,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [131900000, 2025],
-			"gdp": [1835000000000, 2025],
-			"growth": [0.497, 2025],
-			"inflation": [3.81, 2025],
-			"military": [13650000000, 2025],
-			"militaryShare": [0.7368, 2025],
-			"refugees": [41310, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "FSM",
@@ -1876,14 +901,7 @@
 		"capital": "Palikir",
 		"lat": 6.91771,
 		"lon": 158.185,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [113700, 2025],
-			"gdp": [514500000, 2025],
-			"growth": [2.081, 2025],
-			"inflation": [5.409, 2022],
-			"refugees": [0, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "MDA",
@@ -1891,16 +909,7 @@
 		"capital": "Chisinau",
 		"lat": 47.0167,
 		"lon": 28.8497,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [2377000, 2025],
-			"gdp": [20350000000, 2025],
-			"growth": [2.416, 2025],
-			"inflation": [7.759, 2025],
-			"military": [113300000, 2025],
-			"militaryShare": [0.5603, 2025],
-			"refugees": [5846, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "MCO",
@@ -1908,13 +917,7 @@
 		"capital": "Monaco",
 		"lat": 43.7325,
 		"lon": 7.41891,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [38340, 2025],
-			"gdp": [11970000000, 2025],
-			"growth": [1.748, 2025],
-			"refugees": [5, 2019]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "MNG",
@@ -1922,16 +925,7 @@
 		"capital": "Ulaanbaatar",
 		"lat": 47.9129,
 		"lon": 106.937,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [3573000, 2025],
-			"gdp": [25370000000, 2025],
-			"growth": [6.844, 2025],
-			"inflation": [8.605, 2025],
-			"military": [221300000, 2025],
-			"militaryShare": [0.8827, 2025],
-			"refugees": [2403, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "MNE",
@@ -1939,16 +933,7 @@
 		"capital": "Podgorica",
 		"lat": 42.4602,
 		"lon": 19.2595,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [623100, 2025],
-			"gdp": [9344000000, 2025],
-			"growth": [3.329, 2025],
-			"inflation": [3.899, 2025],
-			"military": [176500000, 2025],
-			"militaryShare": [1.89, 2025],
-			"refugees": [696, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "MAR",
@@ -1956,16 +941,7 @@
 		"capital": "Rabat",
 		"lat": 33.9905,
 		"lon": -6.8704,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [38430000, 2025],
-			"gdp": [184000000000, 2025],
-			"growth": [4.859, 2025],
-			"inflation": [0.7019, 2025],
-			"military": [6331000000, 2025],
-			"militaryShare": [3.543, 2025],
-			"refugees": [10400, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "MOZ",
@@ -1973,16 +949,7 @@
 		"capital": "Maputo",
 		"lat": -25.9664,
 		"lon": 32.5713,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [35630000, 2025],
-			"gdp": [23540000000, 2025],
-			"growth": [-0.1687, 2025],
-			"inflation": [4.368, 2025],
-			"military": [468100000, 2025],
-			"militaryShare": [1.865, 2025],
-			"refugees": [119, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "MMR",
@@ -1990,16 +957,7 @@
 		"capital": "Naypyidaw",
 		"lat": 21.914,
 		"lon": 95.9562,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [54850000, 2025],
-			"gdp": [84500000000, 2025],
-			"growth": [-2.012, 2025],
-			"inflation": [8.825, 2019],
-			"military": [5011000000, 2024],
-			"militaryShare": [6.605, 2024],
-			"refugees": [1524000, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "NAM",
@@ -2007,16 +965,7 @@
 		"capital": "Windhoek",
 		"lat": -22.5648,
 		"lon": 17.0931,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [3093000, 2025],
-			"gdp": [15080000000, 2025],
-			"growth": [1.73, 2025],
-			"inflation": [3.511, 2025],
-			"military": [410500000, 2025],
-			"militaryShare": [2.766, 2025],
-			"refugees": [685, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "NPL",
@@ -2024,16 +973,7 @@
 		"capital": "Kathmandu",
 		"lat": 27.6939,
 		"lon": 85.3157,
-		"region": "South Asia",
-		"facts": {
-			"population": [29620000, 2025],
-			"gdp": [45490000000, 2025],
-			"growth": [4.431, 2025],
-			"inflation": [8.79, 2016],
-			"military": [428300000, 2025],
-			"militaryShare": [0.9657, 2025],
-			"refugees": [8019, 2025]
-		}
+		"region": "South Asia"
 	},
 	{
 		"code": "NLD",
@@ -2041,16 +981,7 @@
 		"capital": "Amsterdam",
 		"lat": 52.3738,
 		"lon": 4.89095,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [18090000, 2025],
-			"gdp": [1323000000000, 2025],
-			"growth": [1.565, 2025],
-			"inflation": [3.204, 2025],
-			"military": [28940000000, 2025],
-			"militaryShare": [2.195, 2025],
-			"refugees": [159, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "NCL",
@@ -2058,13 +989,7 @@
 		"capital": "Noum'ea",
 		"lat": -22.2677,
 		"lon": 166.464,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [295300, 2025],
-			"gdp": [8643000000, 2025],
-			"growth": [0.7, 2025],
-			"inflation": [0.5783, 2016]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "NZL",
@@ -2072,16 +997,7 @@
 		"capital": "Wellington",
 		"lat": -41.2865,
 		"lon": 174.776,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [5325000, 2025],
-			"gdp": [264100000000, 2025],
-			"growth": [0.4629, 2025],
-			"inflation": [2.84, 2025],
-			"military": [2856000000, 2025],
-			"militaryShare": [1.102, 2025],
-			"refugees": [58, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "NIC",
@@ -2089,16 +1005,7 @@
 		"capital": "Managua",
 		"lat": 12.1475,
 		"lon": -86.2734,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [7008000, 2025],
-			"gdp": [22240000000, 2025],
-			"growth": [4.924, 2025],
-			"inflation": [2.081, 2025],
-			"military": [116400000, 2025],
-			"militaryShare": [0.5648, 2025],
-			"refugees": [35340, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "NER",
@@ -2106,16 +1013,7 @@
 		"capital": "Niamey",
 		"lat": 13.514,
 		"lon": 2.1073,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [27920000, 2025],
-			"gdp": [21230000000, 2025],
-			"growth": [6.893, 2025],
-			"inflation": [-4.455, 2025],
-			"military": [488900000, 2025],
-			"militaryShare": [2.136, 2025],
-			"refugees": [85590, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "NGA",
@@ -2123,16 +1021,7 @@
 		"capital": "Abuja",
 		"lat": 9.05804,
 		"lon": 7.48906,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [237500000, 2025],
-			"gdp": [290800000000, 2025],
-			"growth": [4.013, 2025],
-			"inflation": [23.01, 2025],
-			"military": [2102000000, 2025],
-			"militaryShare": [0.9094, 2025],
-			"refugees": [478200, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "MKD",
@@ -2140,16 +1029,7 @@
 		"capital": "Skopje",
 		"lat": 42.0024,
 		"lon": 21.4361,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [1821000, 2025],
-			"gdp": [20220000000, 2025],
-			"growth": [3.848, 2025],
-			"inflation": [4.072, 2025],
-			"military": [374800000, 2025],
-			"militaryShare": [1.966, 2025],
-			"refugees": [1886, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "NOR",
@@ -2157,16 +1037,7 @@
 		"capital": "Oslo",
 		"lat": 59.9138,
 		"lon": 10.7387,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [5611000, 2025],
-			"gdp": [530800000000, 2025],
-			"growth": [1.085, 2025],
-			"inflation": [3.04, 2025],
-			"military": [17030000000, 2025],
-			"militaryShare": [3.278, 2025],
-			"refugees": [20, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "OMN",
@@ -2174,16 +1045,7 @@
 		"capital": "Muscat",
 		"lat": 23.6105,
 		"lon": 58.5874,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [5495000, 2025],
-			"gdp": [109700000000, 2025],
-			"growth": [2.316, 2025],
-			"inflation": [0.9677, 2025],
-			"military": [5988000000, 2025],
-			"militaryShare": [5.682, 2025],
-			"refugees": [133, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "PAK",
@@ -2191,16 +1053,7 @@
 		"capital": "Islamabad",
 		"lat": 30.5167,
 		"lon": 72.8,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [255200000, 2025],
-			"gdp": [408600000000, 2025],
-			"growth": [3.744, 2025],
-			"inflation": [3.546, 2025],
-			"military": [11870000000, 2025],
-			"militaryShare": [2.914, 2025],
-			"refugees": [90500, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "PSE",
@@ -2208,14 +1061,7 @@
 		"capital": "Ramallah",
 		"lat": 31.5,
 		"lon": 34.47,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [5414000, 2025],
-			"gdp": [17170000000, 2025],
-			"growth": [4.344, 2025],
-			"inflation": [9.808, 2025],
-			"refugees": [48320, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "PAN",
@@ -2223,16 +1069,7 @@
 		"capital": "Panama City",
 		"lat": 8.99427,
 		"lon": -79.5188,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [4571000, 2025],
-			"gdp": [90700000000, 2025],
-			"growth": [4.366, 2025],
-			"inflation": [-0.188, 2025],
-			"military": [0, 2025],
-			"militaryShare": [0, 2025],
-			"refugees": [375, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "PNG",
@@ -2240,16 +1077,7 @@
 		"capital": "Port Moresby",
 		"lat": -9.47357,
 		"lon": 147.194,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [10760000, 2025],
-			"gdp": [33110000000, 2025],
-			"growth": [6.214, 2025],
-			"inflation": [4.421, 2025],
-			"military": [106500000, 2025],
-			"militaryShare": [0.3503, 2025],
-			"refugees": [644, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "PRY",
@@ -2257,16 +1085,7 @@
 		"capital": "Asuncion",
 		"lat": -25.3005,
 		"lon": -57.6362,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [7013000, 2025],
-			"gdp": [49280000000, 2025],
-			"growth": [6.643, 2025],
-			"inflation": [4.038, 2025],
-			"military": [421100000, 2025],
-			"militaryShare": [0.8756, 2025],
-			"refugees": [162, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "PER",
@@ -2274,16 +1093,7 @@
 		"capital": "Lima",
 		"lat": -12.0931,
 		"lon": -77.0465,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [34580000, 2025],
-			"gdp": [334900000000, 2025],
-			"growth": [3.431, 2025],
-			"inflation": [1.531, 2025],
-			"military": [2596000000, 2025],
-			"militaryShare": [0.8124, 2025],
-			"refugees": [7885, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "PHL",
@@ -2291,16 +1101,7 @@
 		"capital": "Manila",
 		"lat": 14.5515,
 		"lon": 121.035,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [116800000, 2025],
-			"gdp": [487100000000, 2025],
-			"growth": [4.402, 2025],
-			"inflation": [1.659, 2025],
-			"military": [6379000000, 2025],
-			"militaryShare": [1.295, 2025],
-			"refugees": [807, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "POL",
@@ -2308,16 +1109,7 @@
 		"capital": "Warsaw",
 		"lat": 52.26,
 		"lon": 21.02,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [36420000, 2025],
-			"gdp": [1041000000000, 2025],
-			"growth": [3.828, 2025],
-			"inflation": [3.814, 2025],
-			"military": [46760000000, 2025],
-			"militaryShare": [4.497, 2025],
-			"refugees": [1368, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "PRT",
@@ -2325,16 +1117,7 @@
 		"capital": "Lisbon",
 		"lat": 38.7072,
 		"lon": -9.13552,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [11410000, 2025],
-			"gdp": [348600000000, 2025],
-			"growth": [1.884, 2025],
-			"inflation": [2.336, 2025],
-			"military": [5861000000, 2025],
-			"militaryShare": [1.711, 2025],
-			"refugees": [109, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "PRI",
@@ -2342,13 +1125,7 @@
 		"capital": "San Juan",
 		"lat": 18.23,
 		"lon": -66,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [3185000, 2025],
-			"gdp": [129400000000, 2025],
-			"growth": [0.3177, 2025],
-			"refugees": [0, 2024]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "QAT",
@@ -2356,16 +1133,7 @@
 		"capital": "Doha",
 		"lat": 25.2948,
 		"lon": 51.5082,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [2873000, 2025],
-			"gdp": [215600000000, 2025],
-			"growth": [1.868, 2025],
-			"inflation": [1.267, 2024],
-			"military": [15410000000, 2022],
-			"militaryShare": [6.5, 2022],
-			"refugees": [73, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "ROU",
@@ -2373,16 +1141,7 @@
 		"capital": "Bucharest",
 		"lat": 44.4479,
 		"lon": 26.0979,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [19040000, 2025],
-			"gdp": [431700000000, 2025],
-			"growth": [0.7567, 2025],
-			"inflation": [7.189, 2025],
-			"military": [9725000000, 2025],
-			"militaryShare": [2.281, 2025],
-			"refugees": [3130, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "RUS",
@@ -2390,16 +1149,7 @@
 		"capital": "Moscow",
 		"lat": 55.7558,
 		"lon": 37.6176,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [143500000, 2025],
-			"gdp": [2561000000000, 2025],
-			"growth": [1.001, 2025],
-			"inflation": [8.72, 2025],
-			"military": [190400000000, 2025],
-			"militaryShare": [7.501, 2025],
-			"refugees": [99360, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "RWA",
@@ -2407,16 +1157,7 @@
 		"capital": "Kigali",
 		"lat": -1.95325,
 		"lon": 30.0587,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [14570000, 2025],
-			"gdp": [16370000000, 2025],
-			"growth": [9.376, 2025],
-			"inflation": [5.913, 2025],
-			"military": [191200000, 2025],
-			"militaryShare": [1.286, 2025],
-			"refugees": [244400, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "LCA",
@@ -2424,14 +1165,7 @@
 		"capital": "Castries",
 		"lat": 14,
 		"lon": -60.9832,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [180100, 2025],
-			"gdp": [2656000000, 2025],
-			"growth": [-0.5746, 2025],
-			"inflation": [2.027, 2025],
-			"refugees": [199, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "WSM",
@@ -2439,14 +1173,7 @@
 		"capital": "Apia",
 		"lat": -13.8314,
 		"lon": -171.752,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [219300, 2025],
-			"gdp": [1288000000, 2025],
-			"growth": [4.204, 2025],
-			"inflation": [2.212, 2025],
-			"refugees": [17, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "STP",
@@ -2454,14 +1181,7 @@
 		"capital": "Sao Tome",
 		"lat": 0.20618,
 		"lon": 6.6071,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [240300, 2025],
-			"gdp": [971600000, 2025],
-			"growth": [1.028, 2025],
-			"inflation": [11.05, 2025],
-			"refugees": [8, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "SAU",
@@ -2469,16 +1189,7 @@
 		"capital": "Riyadh",
 		"lat": 24.6748,
 		"lon": 46.6977,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [36970000, 2025],
-			"gdp": [1274000000000, 2025],
-			"growth": [4.595, 2025],
-			"inflation": [2.036, 2025],
-			"military": [83180000000, 2025],
-			"militaryShare": [6.482, 2025],
-			"refugees": [2368, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "SEN",
@@ -2486,16 +1197,7 @@
 		"capital": "Dakar",
 		"lat": 14.7247,
 		"lon": -17.4734,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [18930000, 2025],
-			"gdp": [42490000000, 2025],
-			"growth": [6.471, 2025],
-			"inflation": [1.459, 2025],
-			"military": [566900000, 2025],
-			"militaryShare": [1.555, 2025],
-			"refugees": [13030, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "SRB",
@@ -2503,16 +1205,7 @@
 		"capital": "Belgrade",
 		"lat": 44.8024,
 		"lon": 20.4656,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [6550000, 2025],
-			"gdp": [101500000000, 2025],
-			"growth": [2.15, 2025],
-			"inflation": [3.89, 2025],
-			"military": [2781000000, 2025],
-			"militaryShare": [2.755, 2025],
-			"refugees": [29670, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "SYC",
@@ -2520,16 +1213,7 @@
 		"capital": "Victoria",
 		"lat": -4.6309,
 		"lon": 55.4466,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [122700, 2025],
-			"gdp": [2387000000, 2025],
-			"growth": [5.798, 2025],
-			"inflation": [0.2976, 2025],
-			"military": [28380000, 2025],
-			"militaryShare": [1.244, 2025],
-			"refugees": [10, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "SLE",
@@ -2537,16 +1221,7 @@
 		"capital": "Freetown",
 		"lat": 8.4821,
 		"lon": -13.2134,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [8820000, 2025],
-			"gdp": [7464000000, 2025],
-			"growth": [4.609, 2025],
-			"inflation": [7.488, 2025],
-			"military": [32180000, 2025],
-			"militaryShare": [0.3703, 2025],
-			"refugees": [8925, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "SGP",
@@ -2554,16 +1229,7 @@
 		"capital": "Singapore",
 		"lat": 1.28941,
 		"lon": 103.85,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [6111000, 2025],
-			"gdp": [603900000000, 2025],
-			"growth": [5.026, 2025],
-			"inflation": [0.903, 2025],
-			"military": [17440000000, 2025],
-			"militaryShare": [3.046, 2025],
-			"refugees": [43, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "SVK",
@@ -2571,16 +1237,7 @@
 		"capital": "Bratislava",
 		"lat": 48.1484,
 		"lon": 17.1073,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [5414000, 2025],
-			"gdp": [154500000000, 2025],
-			"growth": [0.8074, 2025],
-			"inflation": [4, 2025],
-			"military": [3118000000, 2025],
-			"militaryShare": [2.032, 2025],
-			"refugees": [625, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "SVN",
@@ -2588,16 +1245,7 @@
 		"capital": "Ljubljana",
 		"lat": 46.0546,
 		"lon": 14.5044,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [2133000, 2025],
-			"gdp": [80420000000, 2025],
-			"growth": [1.545, 2025],
-			"inflation": [2.374, 2025],
-			"military": [1222000000, 2025],
-			"militaryShare": [1.544, 2025],
-			"refugees": [12, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "SLB",
@@ -2605,14 +1253,7 @@
 		"capital": "Honiara",
 		"lat": -9.42676,
 		"lon": 159.949,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [838600, 2025],
-			"gdp": [1750000000, 2025],
-			"growth": [3.617, 2025],
-			"inflation": [3.365, 2025],
-			"refugees": [73, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "SOM",
@@ -2620,15 +1261,7 @@
 		"capital": "Mogadishu",
 		"lat": 2.07515,
 		"lon": 45.3254,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [19650000, 2025],
-			"gdp": [13230000000, 2025],
-			"growth": [3.081, 2025],
-			"military": [199500000, 2025],
-			"militaryShare": [1.541, 2025],
-			"refugees": [892000, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "ZAF",
@@ -2636,16 +1269,7 @@
 		"capital": "Pretoria",
 		"lat": -25.746,
 		"lon": 28.1871,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [64750000, 2025],
-			"gdp": [449700000000, 2025],
-			"growth": [0.9461, 2025],
-			"inflation": [3.206, 2025],
-			"military": [3174000000, 2025],
-			"militaryShare": [0.7374, 2025],
-			"refugees": [1319, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "SSD",
@@ -2653,16 +1277,7 @@
 		"capital": "Juba",
 		"lat": 4.85,
 		"lon": 31.6,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [12190000, 2025],
-			"gdp": [12000000000, 2015],
-			"growth": [-10.79, 2015],
-			"inflation": [91.44, 2024],
-			"military": [178400000, 2025],
-			"militaryShare": [3.425, 2025],
-			"refugees": [2386000, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "ESP",
@@ -2670,16 +1285,7 @@
 		"capital": "Madrid",
 		"lat": 40.4167,
 		"lon": -3.70327,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [49360000, 2025],
-			"gdp": [1910000000000, 2025],
-			"growth": [2.592, 2025],
-			"inflation": [2.673, 2025],
-			"military": [40210000000, 2025],
-			"militaryShare": [2.129, 2025],
-			"refugees": [186, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "LKA",
@@ -2687,16 +1293,7 @@
 		"capital": "Colombo",
 		"lat": 6.92148,
 		"lon": 79.8528,
-		"region": "South Asia",
-		"facts": {
-			"population": [21760000, 2025],
-			"gdp": [108800000000, 2025],
-			"growth": [4.953, 2025],
-			"inflation": [-4.764, 2025],
-			"military": [1391000000, 2025],
-			"militaryShare": [1.311, 2025],
-			"refugees": [148400, 2025]
-		}
+		"region": "South Asia"
 	},
 	{
 		"code": "SDN",
@@ -2704,16 +1301,7 @@
 		"capital": "Khartoum",
 		"lat": 15.5932,
 		"lon": 32.5363,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [51660000, 2025],
-			"gdp": [60160000000, 2025],
-			"growth": [3.064, 2025],
-			"inflation": [138.8, 2022],
-			"military": [369400000, 2021],
-			"militaryShare": [0.9254, 2021],
-			"refugees": [2821000, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "SUR",
@@ -2721,14 +1309,7 @@
 		"capital": "Paramaribo",
 		"lat": 5.8232,
 		"lon": -55.1679,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [639900, 2025],
-			"gdp": [4745000000, 2025],
-			"growth": [4.01, 2025],
-			"inflation": [9.205, 2025],
-			"refugees": [56, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "SWE",
@@ -2736,16 +1317,7 @@
 		"capital": "Stockholm",
 		"lat": 59.3327,
 		"lon": 18.0645,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [10600000, 2025],
-			"gdp": [676500000000, 2025],
-			"growth": [1.397, 2025],
-			"inflation": [0.679, 2025],
-			"military": [16470000000, 2025],
-			"militaryShare": [2.471, 2025],
-			"refugees": [128, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "CHE",
@@ -2753,16 +1325,7 @@
 		"capital": "Bern",
 		"lat": 46.948,
 		"lon": 7.44821,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [9088000, 2025],
-			"gdp": [1044000000000, 2025],
-			"growth": [1.3, 2025],
-			"inflation": [0.1544, 2025],
-			"military": [7591000000, 2025],
-			"militaryShare": [0.7569, 2025],
-			"refugees": [6, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "SYR",
@@ -2770,16 +1333,7 @@
 		"capital": "Damascus",
 		"lat": 33.5146,
 		"lon": 36.3119,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [25730000, 2025],
-			"gdp": [23740000000, 2022],
-			"growth": [-0.2025, 2022],
-			"inflation": [13.42, 2019],
-			"military": [2495000000, 2011],
-			"militaryShare": [4.056, 2010],
-			"refugees": [4866000, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "TWN",
@@ -2787,8 +1341,7 @@
 		"capital": "Taipei",
 		"lat": 25.03,
 		"lon": 121.56,
-		"region": "East Asia & Pacific",
-		"facts": {}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "TJK",
@@ -2796,16 +1349,7 @@
 		"capital": "Dushanbe",
 		"lat": 38.5878,
 		"lon": 68.7864,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [10790000, 2025],
-			"gdp": [17660000000, 2025],
-			"growth": [8.4, 2025],
-			"inflation": [3.389, 2025],
-			"military": [246900000, 2025],
-			"militaryShare": [1.474, 2025],
-			"refugees": [4163, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "TZA",
@@ -2813,16 +1357,7 @@
 		"capital": "Dodoma",
 		"lat": -6.17486,
 		"lon": 35.7382,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [70550000, 2025],
-			"gdp": [95900000000, 2025],
-			"growth": [5.943, 2025],
-			"inflation": [3.327, 2025],
-			"military": [1030000000, 2025],
-			"militaryShare": [1.157, 2025],
-			"refugees": [1592, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "THA",
@@ -2830,16 +1365,7 @@
 		"capital": "Bangkok",
 		"lat": 13.7308,
 		"lon": 100.521,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [71620000, 2025],
-			"gdp": [576900000000, 2025],
-			"growth": [2.441, 2025],
-			"inflation": [-0.1336, 2025],
-			"military": [5984000000, 2025],
-			"militaryShare": [1.038, 2025],
-			"refugees": [327, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "TLS",
@@ -2847,16 +1373,7 @@
 		"capital": "Dili",
 		"lat": -8.56667,
 		"lon": 125.567,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [1419000, 2025],
-			"gdp": [2001000000, 2025],
-			"growth": [6.916, 2025],
-			"inflation": [0.4283, 2025],
-			"military": [47920000, 2025],
-			"militaryShare": [2.255, 2025],
-			"refugees": [15, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "TGO",
@@ -2864,16 +1381,7 @@
 		"capital": "Lome",
 		"lat": 6.1228,
 		"lon": 1.2255,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [8592000, 2025],
-			"gdp": [11890000000, 2025],
-			"growth": [6.31, 2025],
-			"inflation": [0.4332, 2025],
-			"military": [204900000, 2025],
-			"militaryShare": [1.874, 2025],
-			"refugees": [12660, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "TON",
@@ -2881,14 +1389,7 @@
 		"capital": "Nuku'alofa",
 		"lat": -21.136,
 		"lon": -175.216,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [103700, 2025],
-			"gdp": [684000000, 2025],
-			"growth": [4.406, 2025],
-			"inflation": [5.593, 2025],
-			"refugees": [65, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "TTO",
@@ -2896,16 +1397,7 @@
 		"capital": "Port-of-Spain",
 		"lat": 10.6596,
 		"lon": -61.4789,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [1368000, 2025],
-			"gdp": [25930000000, 2025],
-			"growth": [-0.4906, 2025],
-			"inflation": [0.9945, 2025],
-			"military": [229900000, 2025],
-			"militaryShare": [0.9393, 2025],
-			"refugees": [576, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "TUN",
@@ -2913,16 +1405,7 @@
 		"capital": "Tunis",
 		"lat": 36.7899,
 		"lon": 10.21,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [12350000, 2025],
-			"gdp": [57280000000, 2025],
-			"growth": [2.493, 2025],
-			"inflation": [5.151, 2025],
-			"military": [1485000000, 2025],
-			"militaryShare": [2.495, 2025],
-			"refugees": [3711, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "TUR",
@@ -2930,16 +1413,7 @@
 		"capital": "Ankara",
 		"lat": 39.7153,
 		"lon": 32.3606,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [85880000, 2025],
-			"gdp": [1603000000000, 2025],
-			"growth": [3.737, 2025],
-			"inflation": [34.88, 2025],
-			"military": [29990000000, 2025],
-			"militaryShare": [1.908, 2025],
-			"refugees": [149400, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "TKM",
@@ -2947,15 +1421,7 @@
 		"capital": "Ashgabat",
 		"lat": 37.9509,
 		"lon": 58.3794,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [7619000, 2025],
-			"gdp": [49830000000, 2025],
-			"growth": [6.3, 2025],
-			"military": [111900000, 1999],
-			"militaryShare": [3.114, 1999],
-			"refugees": [1864, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "UGA",
@@ -2963,16 +1429,7 @@
 		"capital": "Kampala",
 		"lat": 0.314269,
 		"lon": 32.5729,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [51380000, 2025],
-			"gdp": [61990000000, 2025],
-			"growth": [6.332, 2025],
-			"inflation": [3.581, 2025],
-			"military": [1297000000, 2025],
-			"militaryShare": [1.957, 2025],
-			"refugees": [12790, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "UKR",
@@ -2980,16 +1437,7 @@
 		"capital": "Kyiv",
 		"lat": 50.4536,
 		"lon": 30.5038,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [38980000, 2025],
-			"gdp": [214200000000, 2025],
-			"growth": [1.822, 2025],
-			"inflation": [12.73, 2025],
-			"military": [84110000000, 2025],
-			"militaryShare": [39.56, 2025],
-			"refugees": [5224000, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "ARE",
@@ -2997,16 +1445,7 @@
 		"capital": "Abu Dhabi",
 		"lat": 24.4764,
 		"lon": 54.3705,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [11510000, 2025],
-			"gdp": [614400000000, 2025],
-			"growth": [6.234, 2025],
-			"inflation": [1.251, 2025],
-			"military": [22760000000, 2014],
-			"militaryShare": [5.644, 2014],
-			"refugees": [252, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "GBR",
@@ -3014,16 +1453,7 @@
 		"capital": "London",
 		"lat": 51.5002,
 		"lon": -0.126236,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [69500000, 2025],
-			"gdp": [4009000000000, 2025],
-			"growth": [1.315, 2025],
-			"inflation": [3.883, 2025],
-			"military": [88980000000, 2025],
-			"militaryShare": [2.353, 2025],
-			"refugees": [517, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "USA",
@@ -3031,16 +1461,7 @@
 		"capital": "Washington D.C.",
 		"lat": 38.8895,
 		"lon": -77.032,
-		"region": "North America",
-		"facts": {
-			"population": [341800000, 2025],
-			"gdp": [30770000000000, 2025],
-			"growth": [2.161, 2025],
-			"inflation": [2.95, 2024],
-			"military": [954400000000, 2025],
-			"militaryShare": [3.117, 2025],
-			"refugees": [3667, 2025]
-		}
+		"region": "North America"
 	},
 	{
 		"code": "URY",
@@ -3048,16 +1469,7 @@
 		"capital": "Montevideo",
 		"lat": -34.8941,
 		"lon": -56.0675,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [3385000, 2025],
-			"gdp": [85350000000, 2025],
-			"growth": [1.785, 2025],
-			"inflation": [4.65, 2025],
-			"military": [1954000000, 2025],
-			"militaryShare": [2.284, 2025],
-			"refugees": [126, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "UZB",
@@ -3065,16 +1477,7 @@
 		"capital": "Tashkent",
 		"lat": 41.3052,
 		"lon": 69.269,
-		"region": "Europe & Central Asia",
-		"facts": {
-			"population": [37050000, 2025],
-			"gdp": [169100000000, 2025],
-			"growth": [7.832, 2025],
-			"inflation": [8.796, 2025],
-			"military": [1440000000, 2018],
-			"militaryShare": [2.49, 2018],
-			"refugees": [5164, 2025]
-		}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "VUT",
@@ -3082,14 +1485,7 @@
 		"capital": "Port-Vila",
 		"lat": -17.7404,
 		"lon": 168.321,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [335200, 2025],
-			"gdp": [1344000000, 2025],
-			"growth": [3.661, 2025],
-			"inflation": [0.6565, 2025],
-			"refugees": [13, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "VAT",
@@ -3097,8 +1493,7 @@
 		"capital": "Vatican City",
 		"lat": 41.9,
 		"lon": 12.45,
-		"region": "Europe & Central Asia",
-		"facts": {}
+		"region": "Europe & Central Asia"
 	},
 	{
 		"code": "VEN",
@@ -3106,16 +1501,7 @@
 		"capital": "Caracas",
 		"lat": 9.08165,
 		"lon": -69.8371,
-		"region": "Latin America & Caribbean",
-		"facts": {
-			"population": [28520000, 2025],
-			"gdp": [99660000000, 2025],
-			"growth": [1.571, 2025],
-			"inflation": [252, 2025],
-			"military": [2128000000, 2017],
-			"militaryShare": [2.233, 2017],
-			"refugees": [417000, 2025]
-		}
+		"region": "Latin America & Caribbean"
 	},
 	{
 		"code": "VNM",
@@ -3123,16 +1509,7 @@
 		"capital": "Hanoi",
 		"lat": 21.0069,
 		"lon": 105.825,
-		"region": "East Asia & Pacific",
-		"facts": {
-			"population": [101600000, 2025],
-			"gdp": [514700000000, 2025],
-			"growth": [8.019, 2025],
-			"inflation": [3.31, 2025],
-			"military": [10490000000, 2025],
-			"militaryShare": [2.154, 2025],
-			"refugees": [20640, 2025]
-		}
+		"region": "East Asia & Pacific"
 	},
 	{
 		"code": "ESH",
@@ -3140,8 +1517,7 @@
 		"capital": "Laayoune",
 		"lat": 27.15,
 		"lon": -13.2,
-		"region": "Middle East & North Africa",
-		"facts": {}
+		"region": "Middle East & North Africa"
 	},
 	{
 		"code": "YEM",
@@ -3149,16 +1525,7 @@
 		"capital": "Sana'a",
 		"lat": 15.352,
 		"lon": 44.2075,
-		"region": "Middle East, North Africa, Afghanistan & Pakistan",
-		"facts": {
-			"population": [41770000, 2025],
-			"gdp": [21610000000, 2018],
-			"growth": [0.7524, 2018],
-			"inflation": [8.105, 2014],
-			"military": [1715000000, 2014],
-			"militaryShare": [3.967, 2014],
-			"refugees": [57330, 2025]
-		}
+		"region": "Middle East, North Africa, Afghanistan & Pakistan"
 	},
 	{
 		"code": "ZMB",
@@ -3166,16 +1533,7 @@
 		"capital": "Lusaka",
 		"lat": -15.3982,
 		"lon": 28.2937,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [21910000, 2025],
-			"gdp": [31280000000, 2025],
-			"growth": [5.386, 2025],
-			"inflation": [13.91, 2025],
-			"military": [405900000, 2025],
-			"militaryShare": [1.26, 2025],
-			"refugees": [346, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	},
 	{
 		"code": "ZWE",
@@ -3183,15 +1541,6 @@
 		"capital": "Harare",
 		"lat": -17.8312,
 		"lon": 31.0672,
-		"region": "Sub-Saharan Africa",
-		"facts": {
-			"population": [16950000, 2025],
-			"gdp": [48760000000, 2025],
-			"growth": [8.287, 2025],
-			"inflation": [104.7, 2022],
-			"military": [159600000, 2025],
-			"militaryShare": [0.5646, 2025],
-			"refugees": [6632, 2025]
-		}
+		"region": "Sub-Saharan Africa"
 	}
 ]

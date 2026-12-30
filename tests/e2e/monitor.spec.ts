@@ -122,7 +122,10 @@ function archive(name: string): unknown {
 		};
 	}
 	if (name === 'signals') {
-		const kinds = ['fires', 'aircraft', 'shipping', 'advice', 'sanctions', 'deaths'];
+		const kinds = [
+			...['fires', 'aircraft', 'shipping', 'advice', 'sanctions', 'deaths'],
+			...['ukAdvice', 'facts']
+		];
 		return {
 			fetched: Object.fromEntries(kinds.map((k) => [k, at])),
 			fires: { countries: { UKR: [90, 20] }, cells: [[48.1, 37.8, 12, 80]] },
@@ -172,7 +175,9 @@ function archive(name: string): unknown {
 				countries: { UKR: [200, 4600, 280, 6000] },
 				places: [['Kharkiv', 'UKR', 50, 36.2, 40, 3]]
 			},
-			outages: null
+			outages: null,
+			ukAdvice: { UKR: { slug: 'ukraine', changed: '2026-12-01', level: 4 } },
+			facts: { UKR: { population: [38980000, 2025] } }
 		};
 	}
 	if (name === 'changes') {
@@ -283,7 +288,6 @@ test('choosing a country on the map opens it and can be undone', async ({ page }
 	await expect(page).toHaveURL(/country=BRA/);
 	const panel = page.getByRole('region', { name: 'Brazil' });
 	await expect(panel.getByText('Brasilia')).toBeVisible();
-	await expect(panel.getByText('GDP growth')).toBeVisible();
 	await page.goBack();
 	await expect(panel).toHaveCount(0);
 });
@@ -448,6 +452,39 @@ test('the new pages say so when their data is missing', async ({ page }) => {
 	await expect(page.getByRole('button', { name: /^Disasters/ })).toBeVisible();
 	await page.goto('./sea-air');
 	await expect(page.getByText('Ship counts are not available right now')).toBeVisible();
+});
+
+test('travel advice and country figures come from the collector, not the site', async ({
+	page
+}) => {
+	const panel = page.getByRole('region', { name: 'Ukraine' });
+	await page.goto('./?country=UKR');
+	await expect(panel.getByRole('heading', { name: 'Ukraine' })).toBeVisible();
+	await expect(panel.getByText('UK travel advice')).toBeHidden();
+	await expect(panel.getByText('Population')).toBeHidden();
+	await mockArchive(page);
+	await page.reload();
+	await expect(panel.getByText('Avoid all travel.')).toBeVisible();
+	await expect(panel.getByText('39M')).toBeVisible();
+});
+
+test('topics come from what the headlines share', async ({ page }) => {
+	await page.goto('./topics');
+	await expect(page.getByText('No name is shared by enough headlines')).toBeVisible();
+	const titles = [
+		'Envoys praise the Geneva Accord as Russia truce holds',
+		'What the Geneva Accord means for farmers in Ukraine',
+		'Rebels in Sudan say the Geneva Accord is dead'
+	];
+	titles.forEach((title, i) => post([...OUTLETS.keys()][i], title, i + 1));
+	const topic = page.getByRole('region', { name: 'Geneva Accord' });
+	await expect(topic.getByText('3 headlines in the last 6 hours')).toBeVisible();
+	await expect(topic.getByText(titles[1])).toBeVisible();
+	await page.keyboard.press('/');
+	await page.getByRole('combobox').fill('accord');
+	await expect(
+		page.getByRole('option', { name: /Geneva Accord\s*Topic|Topic\s*Geneva Accord/ })
+	).toBeVisible();
 });
 
 test('threats are told apart from violence', async ({ page }) => {
@@ -665,7 +702,7 @@ test('says so when nothing loads', async ({ page }) => {
 	await page.goto('./');
 	await expect(stories(page).getByText('No headlines arrived')).toBeVisible();
 	await page.goto('./topics');
-	await expect(page.getByText('No tracked topic')).toBeVisible();
+	await expect(page.getByText('No name is shared by enough headlines')).toBeVisible();
 	await page.goto('./markets');
 	await expect(page.getByText('Polymarket is not answering')).toBeVisible();
 });

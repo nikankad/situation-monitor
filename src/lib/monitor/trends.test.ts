@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countryPairs, risingNames } from './trends';
+import { countryPairs, risingNames, topicRows } from './trends';
 import type { StoryItem } from './types';
 
 const NOW = Date.UTC(2026, 11, 27, 20);
@@ -53,6 +53,64 @@ describe('risingNames', () => {
 
 	it('says nothing without earlier headlines to compare with', () => {
 		expect(risingNames(recent, NOW)).toEqual([]);
+	});
+});
+
+describe('topicRows', () => {
+	const truce = [
+		at(1, 'Envoys praise Geneva Accord as truce holds'),
+		at(2, 'What the Geneva Accord means for farmers'),
+		at(3, 'Rebels say the Geneva Accord is dead'),
+		at(8, 'Rival leaders sign the Geneva Accord at last')
+	];
+
+	it('finds topics in the headlines, with nothing to look for', () => {
+		const [topic, ...rest] = topicRows(truce, NOW);
+		expect(rest).toEqual([]);
+		expect(topic).toMatchObject({ name: 'Geneva Accord', recent: 3, previous: 1 });
+		expect(topic.items).toHaveLength(4);
+		expect(topicRows([], NOW)).toEqual([]);
+	});
+
+	it('lists one topic for names that come together', () => {
+		const news = [1, 2, 3, 4].map((h) =>
+			at(h, `Judge jails Jane Example over Acme fraud, day ${h}`)
+		);
+		expect(topicRows([...truce, ...news], NOW)).toHaveLength(2);
+	});
+
+	it('leaves out half a name whose other half stands for a country', () => {
+		const news = [
+			at(1, 'Senators question President Donald Trump over tariffs'),
+			at(2, 'What President Donald Trump said about the tariffs'),
+			at(3, 'Allies press President Donald Trump for answers')
+		];
+		expect(topicRows(news, NOW)).toEqual([]);
+	});
+
+	it('leaves countries and their parts to the country lists', () => {
+		const news = [
+			at(1, 'Fire in Hong Kong tower kills dozens'),
+			at(2, 'Mourning in Hong Kong after tower fire'),
+			at(3, 'Why the Hong Kong fire spread so fast')
+		];
+		expect(topicRows(news, NOW)).toEqual([]);
+	});
+
+	it('keeps a name with “of” together', () => {
+		const news = [
+			at(1, 'Tankers avoid the Strait of Hormuz again'),
+			at(2, 'Ships return to Strait of Hormuz after warning'),
+			at(3, 'Insurers raise prices for Strait of Hormuz trips')
+		];
+		expect(topicRows(news, NOW).map((t) => t.name)).toEqual(['Strait of Hormuz']);
+	});
+
+	it('leaves GDELT articles out of hourly counts but keeps their outlets', () => {
+		const found = { ...at(2, 'Geneva Accord faces first test', 'Late'), id: 'gdelt-1' };
+		const [topic] = topicRows([...truce, found], NOW);
+		expect(topic.recent).toBe(3);
+		expect(topic.sources).toContain('Late');
 	});
 });
 

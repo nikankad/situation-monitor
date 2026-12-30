@@ -64,6 +64,7 @@ class Archive {
 		if (!ARCHIVE_URL) return;
 		try {
 			const latest = await fetchArchive<Latest>('latest');
+			if (Date.now() - latest.at > DAY) throw new Error('Too old to be called today');
 			if (latest.at !== this.latest?.at) {
 				this.latest = latest;
 				live.addArchive(headlinesFrom(latest));

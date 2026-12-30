@@ -1,16 +1,14 @@
 /**
  * UK government travel advice (GOV.UK content API, open to browsers, Open Government Licence).
  *
- * The site ships with a snapshot of every country. One request then lists when each page last
- * changed, and only pages newer than the snapshot are fetched again.
+ * One request lists when each country's page last changed. A page is read again only when that
+ * time differs from the copy at hand: the collector's, or the one this browser read earlier.
  */
 
-import snapshot from './data/advice.json';
+import { COUNTRY_NAMES } from './names';
 
 const INDEX_URL = 'https://www.gov.uk/api/content/foreign-travel-advice';
-const CACHE_KEY = 'monitor_advice_v1';
-/** Pages to fetch in one round, in case a very old snapshot is live. */
-const MAX_PAGES = 60;
+const CACHE_KEY = 'monitor_advice_v2';
 
 /** From "no warning" up to "avoid all travel". */
 export type AdviceLevel = 0 | 1 | 2 | 3 | 4;
@@ -36,65 +34,95 @@ export function adviceLevel(status: string[]): AdviceLevel {
 
 export type AdviceLevels = Record<string, AdviceLevel>;
 
-const pages = snapshot.levels as Record<string, { slug: string; status: string[] }>;
-
-export const SNAPSHOT_LEVELS: AdviceLevels = Object.fromEntries(
-	Object.entries(pages).map(([code, p]) => [code, adviceLevel(p.status)])
-);
-
-interface Cached {
-	[code: string]: { changed: string; status: string[] };
+export interface AdvicePage {
+	/** Page name on GOV.UK */
+	slug: string;
+	/** When the page last changed, as GOV.UK writes it */
+	changed: string;
+	level: AdviceLevel;
 }
+/** By country code */
+export type AdvicePages = Record<string, AdvicePage>;
+
+export const adviceLink = (page: AdvicePage) =>
+	`https://www.gov.uk/foreign-travel-advice/${page.slug}`;
+
+export const levelsOf = (pages: AdvicePages): AdviceLevels =>
+	Object.fromEntries(Object.entries(pages).map(([code, p]) => [code, p.level]));
 
 interface IndexPage {
 	public_updated_at: string;
 	api_url: string;
-	details: { country: { slug: string } };
+	details: { country: { name: string; slug: string } };
 }
 
+const codeByName = new Map(
+	Object.entries(COUNTRY_NAMES).flatMap(([code, names]) => names.split('|').map((n) => [n, code]))
+);
+/** Pages whose name isn't in names.ts, or means something else there */
+const CODES: Record<string, string> = {
+	congo: 'COG',
+	'cote-d-ivoire': 'CIV',
+	georgia: 'GEO',
+	myanmar: 'MMR'
+};
+
+/** Undefined for small territories, which the monitor doesn't follow. */
+const codeFor = ({ name, slug }: { name: string; slug: string }) =>
+	CODES[slug] ?? codeByName.get(name.replace(/^The /, ''));
+
 async function json<T>(url: string): Promise<T> {
-	const response = await fetch(url);
+	const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
 	if (!response.ok) throw new Error(`HTTP ${response.status}`);
 	return response.json() as Promise<T>;
 }
 
-/** Current levels for every country. Throws if GOV.UK can't be reached. */
-export async function fetchAdvice(): Promise<AdviceLevels> {
+/**
+ * Current advice, starting from the pages already known. Reads at most `most` changed pages,
+ * newest first, and leaves out those it couldn't read. Throws if GOV.UK can't be reached.
+ */
+export async function fetchAdvice(known: AdvicePages, most = Infinity): Promise<AdvicePages> {
 	const index = await json<{ links: { children: IndexPage[] } }>(INDEX_URL);
-	const codes = new Map(Object.entries(pages).map(([code, p]) => [p.slug, code]));
-	const old = readCache();
-	const cache: Cached = {};
-	const stale: Array<{ code: string; page: IndexPage }> = [];
-
+	const saved = readCache();
+	const current: AdvicePages = {};
+	const queue: Array<{ code: string; page: IndexPage }> = [];
 	for (const page of index.links.children) {
-		const code = codes.get(page.details.country.slug);
-		if (!code || page.public_updated_at <= snapshot.taken) continue;
-		if (old[code]?.changed === page.public_updated_at) cache[code] = old[code];
-		else stale.push({ code, page });
+		const code = codeFor(page.details.country);
+		if (!code) continue;
+		const copy = [known[code], saved[code]].find((c) => c?.changed === page.public_updated_at);
+		if (copy) current[code] = copy;
+		else queue.push({ code, page });
 	}
+	queue.sort((a, b) => b.page.public_updated_at.localeCompare(a.page.public_updated_at));
+	queue.splice(most);
 
-	const queue = stale.slice(0, MAX_PAGES);
 	const worker = async () => {
 		for (let next; (next = queue.shift());) {
 			const { code, page } = next;
-			const { details } = await json<{ details: { alert_status: string[] } }>(page.api_url);
-			cache[code] = { changed: page.public_updated_at, status: details.alert_status };
+			const found = await json<{ details: { alert_status: string[] } }>(page.api_url).catch(
+				() => null
+			);
+			if (!found) continue;
+			current[code] = {
+				slug: page.details.country.slug,
+				changed: page.public_updated_at,
+				level: adviceLevel(found.details.alert_status)
+			};
 		}
 	};
-	await Promise.all([worker(), worker(), worker()]);
+	await Promise.all([worker(), worker(), worker(), worker()]);
 
 	try {
-		localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+		localStorage.setItem(CACHE_KEY, JSON.stringify(current));
 	} catch {
-		// Storage is blocked; the pages are fetched again next time
+		// Storage is blocked, or this is the collector, which keeps its own copy
 	}
-	const changed = Object.entries(cache).map(([code, c]) => [code, adviceLevel(c.status)]);
-	return { ...SNAPSHOT_LEVELS, ...Object.fromEntries(changed) };
+	return current;
 }
 
-function readCache(): Cached {
+function readCache(): AdvicePages {
 	try {
-		return (JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as Cached | null) ?? {};
+		return (JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as AdvicePages | null) ?? {};
 	} catch {
 		return {};
 	}

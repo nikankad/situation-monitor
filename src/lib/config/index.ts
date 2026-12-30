@@ -50,25 +50,7 @@ export {
 } from './analysis';
 
 // Map configuration
-export {
-	HOTSPOTS,
-	CHOKEPOINTS,
-	CABLE_LANDINGS,
-	NUCLEAR_SITES,
-	MILITARY_BASES,
-	OCEANS,
-	SANCTIONED_COUNTRY_IDS,
-	THREAT_COLORS,
-	WEATHER_CODES,
-	type WeatherCondition,
-	type WeatherIcon,
-	type Hotspot,
-	type Chokepoint,
-	type CableLanding,
-	type NuclearSite,
-	type MilitaryBase,
-	type Ocean
-} from './map';
+export { OCEANS, THREAT_COLORS, type Ocean } from './map';
 
 // API configuration
 export {
@@ -80,6 +62,3 @@ export {
 	FINNHUB_API_KEY,
 	FINNHUB_BASE_URL
 } from './api';
-
-// World leaders configuration
-export { WORLD_LEADERS } from './leaders';

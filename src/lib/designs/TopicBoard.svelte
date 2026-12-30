@@ -1,6 +1,6 @@
 <!--
 	Design C: Topic board. A table of topics by hour.
-	Answers "what is building up, and when did it start?" Each row is one tracked topic.
+	Answers "what is building up, and when did it start?" Each row is a name that many headlines share.
 -->
 <script lang="ts">
 	import DayRange from './DayRange.svelte';
@@ -15,38 +15,18 @@
 		formatMillions,
 		formatPrice,
 		groupStories,
-		historyEnd,
 		hourLabel,
-		sum,
-		topicRows,
-		type TopicRow
+		sum
 	} from '$lib/monitor/derive';
+	import { topicRows } from '$lib/monitor/trends';
 	import type { DesignProps } from '$lib/monitor/types';
 
-	let {
-		news,
-		markets,
-		predictions,
-		contracts,
-		now,
-		history,
-		sample = false
-	}: DesignProps = $props();
+	let { news, markets, predictions, contracts, now }: DesignProps = $props();
 
 	/** Heat steps for headline counts: 0, 1, 2, 3, 4, 5 or more. */
 	const COUNT_STEPS = ['0', '1', '2', '3', '4', '5+'];
-	/** Heat steps for article counts, where topics differ too much in size to share one scale:
-	 *  each hour is compared with the topic's own average hour. */
-	const RATIO_LIMITS = [0.5, 0.8, 1.1, 1.5, 2];
-	const RATIO_STEPS = ['Under half', '', 'Average', '', '', 'Double or more'];
 
-	const end = $derived(historyEnd(history, now));
-
-	function heat(row: TopicRow, value: number): number {
-		if (row.unit === 'headlines') return Math.min(value, COUNT_STEPS.length - 1);
-		const ratio = value / (sum(row.hourly) / row.hourly.length);
-		return RATIO_LIMITS.filter((limit) => ratio >= limit).length;
-	}
+	const heat = (value: number) => Math.min(value, COUNT_STEPS.length - 1);
 
 	type SortKey = 'recent' | 'change' | 'sources';
 	const SORTS: Array<{ id: SortKey; label: string }> = [
@@ -58,7 +38,7 @@
 	let sort = $state<SortKey>('recent');
 	let chosenId = $state<string | null>(null);
 
-	const topics = $derived(topicRows(news, now, history));
+	const topics = $derived(topicRows(news, now));
 	const rows = $derived(
 		[...topics].sort((a, b) => {
 			if (sort === 'sources') return b.sources.length - a.sources.length;
@@ -81,7 +61,7 @@
 				<button aria-pressed={sort === s.id} onclick={() => (sort = s.id)}>{s.label}</button>
 			{/each}
 		</div>
-		<p class="stamp">{sample ? 'Sample data, ' : ''}{clock(now)}</p>
+		<p class="stamp">{clock(now)}</p>
 	</header>
 
 	<ul class="tape" aria-label="Markets">
@@ -107,12 +87,10 @@
 					<th scope="col" style="width: 15%">Topic</th>
 					<th scope="col" style="width: 47%">
 						<div class="axis">
-							{#each [0, 6, 12, 18] as i (i)}<span>{hourLabel(i, end)}</span>{/each}
+							{#each [0, 6, 12, 18] as i (i)}<span>{hourLabel(i, now)}</span>{/each}
 						</div>
 					</th>
-					<th scope="col" class="num" style="width: 7%"
-						>{history ? `6h to ${clock(end)}` : 'Last 6h'}</th
-					>
+					<th scope="col" class="num" style="width: 7%">Last 6h</th>
 					<th scope="col" class="num" style="width: 7%">Change</th>
 					<th scope="col" class="num" style="width: 7%">Outlets</th>
 					<th scope="col" class="tone-cell" style="width: 17%">Headline tone</th>
@@ -130,22 +108,18 @@
 							<div
 								class="heat"
 								role="img"
-								aria-label="{count(sum(row.hourly))} {row.unit} in 24 hours"
+								aria-label="{count(sum(row.hourly))} headlines in 24 hours"
 							>
 								{#each row.hourly as value, i (i)}
 									<span
-										class="heat-{heat(row, value)}"
-										title="{row.name}, {hourLabel(i, end)}: {count(value)} {row.unit}"
+										class="heat-{heat(value)}"
+										title="{row.name}, {hourLabel(i, now)}: {count(value)} headlines"
 									></span>
 								{/each}
 							</div>
 						</td>
 						<td class="num strong">{count(row.recent)}</td>
-						<td class="num"
-							>{row.unit === 'articles'
-								? formatChange((row.ratio - 1) * 100).replace(/\.\d/, '')
-								: signed(row.recent - row.previous)}</td
-						>
+						<td class="num">{signed(row.recent - row.previous)}</td>
 						<td class="num">{row.sources.length}</td>
 						<td class="tone-cell">
 							<div
@@ -176,10 +150,8 @@
 	</div>
 
 	<div class="legend">
-		<span
-			>{history ? 'Articles per hour, against the topic’s own average' : 'Headlines per hour'}</span
-		>
-		{#each history ? RATIO_STEPS : COUNT_STEPS as label, i (i)}
+		<span>Headlines per hour</span>
+		{#each COUNT_STEPS as label, i (i)}
 			<span><i class="heat-{i}"></i>{label}</span>
 		{/each}
 		<span class="tone-key"><i class="negative"></i>Negative</span>
@@ -204,8 +176,8 @@
 					{/each}
 				</ol>
 			{:else}
-				<h2>No tracked topics yet</h2>
-				<p>Topics appear here once headlines match them.</p>
+				<h2>No topics yet</h2>
+				<p>Topics appear here once several outlets write about the same name.</p>
 			{/if}
 		</section>
 		{#if predictions.length > 0}

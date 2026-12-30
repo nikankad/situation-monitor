@@ -6,7 +6,13 @@
 import { compare, pastTrends } from '$lib/archive/baseline';
 import { headlinesFrom } from '$lib/archive/load';
 import type { Change, History, Latest, Route, Signals } from '$lib/archive/types';
-import { ADVICE_TEXT, fetchAdvice, type AdviceLevels } from '$lib/monitor/advice';
+import {
+	ADVICE_TEXT,
+	adviceLink,
+	levelsOf,
+	type AdviceLevels,
+	type AdvicePages
+} from '$lib/monitor/advice';
 import { COUNTRIES, country } from '$lib/monitor/countries';
 import { groupStories } from '$lib/monitor/derive';
 import { fetchDisasters, type Disaster } from '$lib/monitor/disasters';
@@ -65,11 +71,12 @@ export function trackLevels(state: ChangeState, rows: CountryRow[], now: number)
 
 export function trackAdvice(
 	state: ChangeState,
-	uk: AdviceLevels | null,
+	uk: AdvicePages,
 	us: Signals['advice'],
 	now: number
 ): void {
-	for (const [code, level] of Object.entries(uk ?? {})) {
+	for (const [code, page] of Object.entries(uk)) {
+		const { level } = page;
 		const before = state.uk[code];
 		if (before !== undefined && before !== level) {
 			state.log.push({
@@ -79,7 +86,7 @@ export function trackAdvice(
 				countries: [code],
 				title: `The UK ${level > before ? 'raised' : 'lowered'} its travel warning for ${nameOf([code], true)}`,
 				detail: `Now: ${ADVICE_TEXT[level].toLowerCase()}. Before: ${ADVICE_TEXT[before].toLowerCase()}.`,
-				link: `https://www.gov.uk/foreign-travel-advice/${country(code)?.adviceSlug ?? ''}`,
+				link: adviceLink(page),
 				worse: level > before
 			});
 		}
@@ -284,11 +291,9 @@ export async function collectChanges(
 	now = Date.now()
 ): Promise<{ state: ChangeState; changes: Change[]; since: number }> {
 	const state: ChangeState = before ?? { since: now, levels: {}, uk: {}, us: {}, log: [] };
-	const [uk, disasters] = await Promise.all([
-		fetchAdvice().catch(() => null),
-		fetchDisasters().catch(() => null)
-	]);
-	trackAdvice(state, uk, signals.advice, now);
+	const uk = signals.ukAdvice;
+	const disasters = await fetchDisasters().catch(() => null);
+	trackAdvice(state, uk ?? {}, signals.advice, now);
 	// Without every source the levels would drop, which isn't a change in the world
 	if (uk && disasters) {
 		const stories = groupStories(headlinesFrom(latest), latest.at)
@@ -296,7 +301,7 @@ export async function collectChanges(
 			.filter((s) => s.items.some((i) => aboutWorld(i)));
 		trackLevels(
 			state,
-			rateCountries({ stories, advice: uk, disasters, history, now: latest.at }),
+			rateCountries({ stories, advice: levelsOf(uk), disasters, history, now: latest.at }),
 			now
 		);
 	}

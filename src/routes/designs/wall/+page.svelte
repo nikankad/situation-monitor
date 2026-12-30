@@ -10,7 +10,7 @@
 	/>
 </svelte:head>
 
-<LiveDesign needsFresh note={false}>
+<LiveDesign note={false}>
 	{#snippet children(props)}
 		<Wallboard {...props} />
 	{/snippet}

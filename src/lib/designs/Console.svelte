@@ -24,14 +24,7 @@
 	} from '$lib/monitor/derive';
 	import type { DesignProps } from '$lib/monitor/types';
 
-	let {
-		news: allNews,
-		markets,
-		predictions,
-		contracts,
-		now,
-		sample = false
-	}: DesignProps = $props();
+	let { news: allNews, markets, predictions, contracts, now }: DesignProps = $props();
 
 	const news = $derived(lastDay(allNews, now));
 
@@ -186,7 +179,7 @@
 				>
 			{/if}
 		</p>
-		<p class="stamp">{sample ? 'Sample data, ' : ''}{clock(now)}</p>
+		<p class="stamp">{clock(now)}</p>
 	</header>
 
 	<section class="queue" aria-label="Stories">

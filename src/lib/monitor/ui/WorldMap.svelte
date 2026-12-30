@@ -23,7 +23,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { feature } from 'topojson-client';
 	import type { GeometryCollection, Topology } from 'topojson-specification';
-	import { ADVICE_TEXT, type AdviceLevel } from '../advice';
+	import { ADVICE_TEXT } from '../advice';
 	import { countryForShape } from '../countries';
 	import type { Disaster } from '../disasters';
 	import { LEVEL_NAMES, type WatchLevel } from '../level';
@@ -127,7 +127,11 @@
 	function fill(row: CountryRow | undefined): string {
 		if (!row) return 'var(--land)';
 		const step =
-			measure === 'level' ? row.level : measure === 'news' ? newsStep(row.headlines) : row.advice;
+			measure === 'level'
+				? row.level
+				: measure === 'news'
+					? newsStep(row.headlines)
+					: (row.advice ?? 0);
 		return step === 0 ? 'var(--land)' : `var(--${measure}-${step})`;
 	}
 
@@ -275,7 +279,7 @@
 		return [
 			`Watch level: ${LEVEL_NAMES[row.level]}`,
 			`${row.headlines} ${row.headlines === 1 ? 'headline' : 'headlines'} in 24 hours`,
-			row.advice > 0 ? ADVICE_TEXT[row.advice as AdviceLevel] : ''
+			row.advice ? ADVICE_TEXT[row.advice] : ''
 		].filter(Boolean);
 	}
 </script>

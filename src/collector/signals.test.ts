@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { History, Signals } from '$lib/archive/types';
+import type { AdviceLevel } from '$lib/monitor/advice';
 import type { CountryRow } from '$lib/monitor/rate';
 import { shippingChanges, trackAdvice, trackLevels, violence, type ChangeState } from './changes';
 import { countryAt } from './geo';
@@ -195,10 +196,11 @@ describe('changes', () => {
 		const state = fresh();
 		const us = (level: number) =>
 			({ FRA: { level, why: 'Unrest.', updated: 5, link: '' } }) as Signals['advice'];
-		trackAdvice(state, { FRA: 0 }, us(1), 0);
+		const uk = (level: AdviceLevel) => ({ FRA: { slug: 'france', changed: '', level } });
+		trackAdvice(state, uk(0), us(1), 0);
 		expect(state.log).toEqual([]);
-		trackAdvice(state, { FRA: 3 }, us(2), 1);
-		trackAdvice(state, null, us(2), 2);
+		trackAdvice(state, uk(3), us(2), 1);
+		trackAdvice(state, {}, us(2), 2);
 		expect(state.log.map((c) => c.title)).toEqual([
 			'The UK raised its travel warning for France',
 			'The US raised its travel warning for France'

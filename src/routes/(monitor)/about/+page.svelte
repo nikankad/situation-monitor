@@ -4,7 +4,7 @@
 	import { OUTLETS } from '$lib/config/outlets';
 	import { compare } from '$lib/archive/baseline';
 	import { COUNTRIES } from '$lib/monitor/countries';
-	import { ago, clock, count } from '$lib/monitor/derive';
+	import { clock, count } from '$lib/monitor/derive';
 	import { world } from '$lib/monitor/world.svelte';
 
 	const STATES = {
@@ -41,11 +41,9 @@
 	<h2>Where the news comes from</h2>
 	<p>
 		{#if archive.latest}
-			In the last 24 hours it counted {count(archive.latest.articles)} articles by {count(
-				archive.latest.outlets
-			)} outlets in {archive.latest.languages.length} languages, most of them {languages
-				.slice(0, 6)
-				.join(', ')}. That count was made {ago(archive.latest.at)}.
+			In the 24 hours to {clock(archive.latest.at)} it counted {count(archive.latest.articles)} articles
+			by {count(archive.latest.outlets)} outlets in {archive.latest.languages.length} languages, most
+			of them {languages.slice(0, 6).join(', ')}.
 		{/if}
 		The worldwide count comes from <a href="https://www.gdeltproject.org/">GDELT</a>, a public index
 		of online news. On top of that, {OUTLETS.size} outlets' own posts arrive within seconds of being published,
@@ -78,6 +76,20 @@
 		the site says threats are up and doesn't count it as violence.
 	</p>
 
+	<h2 id="fixed">What is fixed and what is live</h2>
+	<p>
+		Everything said about the news comes from recent headlines and the sources below, read again as
+		they change. There is no list of topics, hotspots or people to watch: a topic appears on the
+		Trends page because at least three outlets named it in the last 24 hours, and goes when they
+		stop. When a source doesn't answer, the site shows its last copy with the time it was read, or
+		leaves that part out.
+	</p>
+	<p>
+		Some things are set by hand, because the headlines can't be read without them: where each
+		country is and what it is called, which words mark a headline as conflict, politics or another
+		kind, which outlets to follow and who owns them, and the rules behind the watch levels.
+	</p>
+
 	<h2>What it shows besides news</h2>
 	<ul class="limits">
 		<li>
@@ -97,7 +109,12 @@
 			always hot, such as gas flares, are left out.
 		</li>
 		<li>
-			<b>US travel advice and sanctions</b> come from the State Department and the Federal Register.
+			<b>Travel advice and sanctions</b> come from the UK and US governments. The UK's is checked in your
+			browser every hour.
+		</li>
+		<li>
+			<b>Country figures</b>, such as population, come from the World Bank every three days. It
+			publishes them once a year, so each shows its year.
 		</li>
 	</ul>
 

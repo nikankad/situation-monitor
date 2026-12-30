@@ -13,7 +13,6 @@ export {
 } from './markets';
 export { fetchPolymarket, fetchGovContracts } from './misc';
 export type { Prediction, Contract } from './misc';
-export { fetchWorldLeaders } from './leaders';
 
 // GDELT conflict hotspots (derived from the DOC API)
 export { fetchConflictEventsFromGDELT } from './gdelt-conflicts';

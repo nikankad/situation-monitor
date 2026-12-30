@@ -8,14 +8,13 @@
 	import {
 		clock,
 		count,
-		countBetween,
 		formatChange,
 		formatPrice,
 		groupStories,
-		historyEnd,
-		movers,
-		topicRows
+		hasPublishTime,
+		movers
 	} from '$lib/monitor/derive';
+	import { topicRows } from '$lib/monitor/trends';
 	import type { DesignProps } from '$lib/monitor/types';
 
 	interface Props extends DesignProps {
@@ -23,32 +22,30 @@
 		since?: number;
 	}
 
-	let { news, markets, now, since, history, sample = false }: Props = $props();
+	let { news, markets, now, since }: Props = $props();
 
 	const HOUR = 60 * 60 * 1000;
 	const MAX_TOPICS = 5;
 
 	let step = $state(0);
 
-	const end = $derived(historyEnd(history, now));
 	/** Never more than a day, which is as far back as there is something to compare with. */
 	const from = $derived(Math.max(since ?? 0, now - (since ? 24 : 6) * HOUR));
 	const away = $derived(Math.max(1, Math.round((now - from) / HOUR)));
-	/** Bars to highlight; fewer than `away` when the counts end before now. */
-	const bars = $derived(Math.max(1, Math.round((end - from) / HOUR)));
 
 	const changes = $derived(
-		topicRows(news, now, history)
+		topicRows(news, now)
 			.map((topic) => {
-				const during = countBetween(topic, history, from, end);
-				const before = countBetween(topic, history, from - (end - from), from);
+				const times = topic.items.filter(hasPublishTime).map((i) => i.timestamp);
+				const during = times.filter((t) => t > from).length;
+				const before = times.filter((t) => t > from - (now - from) && t <= from).length;
 				const change = during - before;
 				return {
 					topic,
 					during,
 					before,
 					change,
-					// Large topics move by hundreds; this puts big and small on the same footing
+					// Puts big and small topics on the same footing
 					weight: Math.abs(change) / Math.sqrt(during + before || 1),
 					titles: groupStories(
 						topic.items.filter((i) => i.timestamp >= from),
@@ -73,7 +70,7 @@
 <div class="catchup">
 	<header>
 		<p class="brand">Situation Monitor</p>
-		<p>{sample ? 'Sample data, ' : ''}{clock(now)}</p>
+		<p>{clock(now)}</p>
 	</header>
 
 	<main class:cover={step === 0 || step === endStep}>
@@ -102,11 +99,11 @@
 			<p class="big">{count(card.during)}</p>
 			<h1>
 				{card.topic.name}
-				{card.topic.unit}, {card.change > 0 ? 'up' : 'down'} from {count(card.before)}
+				headlines, {card.change > 0 ? 'up' : 'down'} from {count(card.before)}
 			</h1>
 			<div class="chart">
-				<HourBars values={card.topic.hourly} now={end} height={72} recent={bars} />
-				<div class="left" style="left: {100 - (bars / 24) * 100}%">
+				<HourBars values={card.topic.hourly} {now} height={72} recent={away} />
+				<div class="left" style="left: {100 - (away / 24) * 100}%">
 					<span>{since ? 'You left' : clock(from)}</span>
 				</div>
 			</div>
